@@ -35,8 +35,8 @@ Everything is stored locally in `vendor/`, so the app doesn't need a CDN.
 A service worker doesn't run from `file://`, so serve the folder with any static web server:
 
 ```bash
-git clone https://github.com/Wesley-dev-tech/centje.git
-cd centje
+git clone https://github.com/Wesley-dev-tech/budget_app.git
+cd budget_app
 python3 -m http.server 8000
 ```
 
