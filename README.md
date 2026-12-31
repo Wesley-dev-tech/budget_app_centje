@@ -1,8 +1,6 @@
-# Centje
+# Budget_app_centje
 
-Fifteen years in administration and finance, now in pink.
-
-A personal budget app as an installable web app (PWA), made for the iPhone. You add your income and expenses, and the app works out the rest: what's left this month, where the money went and how the year is going. No account, no server and no tracking: everything stays on your own device. The interface is in Dutch.
+A  budget app as an installable web app (PWA), made for all mobile devices. You add your income and expenses, and the app works out the rest: what's left this month, where the money went and how the year is going. No account, no server and no tracking: everything stays on your own device. The interface is in Dutch.
 
 ![Four screens of Centje: the month overview, the calendar, adding an expense and the year overview](docs/screenshot.webp)
 
