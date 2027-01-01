@@ -9,7 +9,7 @@ It's a budget app for the iPhone, made as an installable web app (PWA). You add 
 
 ## Status
 
-The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, the fixed amounts, your profile, your password, the two color themes and deleting your account. The other screens and pop-ups show that they are coming soon. Geldwijs is not online yet.
+The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, the fixed amounts, your PIN code, your profile, your password, the two color themes and deleting your account. Only the login screens still get their final design. Geldwijs is not online yet.
 
 ## What it does
 
@@ -18,7 +18,8 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 - **Year:** a tile for every month with what was left, or the expenses of the whole year per category.
 - **Add and change:** an amount, a category, a day in the calendar and a description. An entry can come back every week or every month, and the calendar shows right away on which days. Change or delete a recurring entry once, from now on or everywhere.
 - **Fixed amounts:** everything that comes back every week or every month in one list, with the total of this month. A weekly amount shows how often it counts, like 4 x 42,00. Tap an amount to change or stop it.
-- **Settings:** open the app with a PIN code or Face ID, change your PIN code and log out.
+- **Settings:** open the app with a PIN code or Face ID, and log out.
+- **Your PIN code:** choose a new one in three steps. You can also let the app lock itself when you are away for a minute.
 - **Your profile:** your photo, name and e-mail address. A new address needs your password and a code from an e-mail.
 - **Your password:** while you type, you see what is still missing and whether the password is weak, good or strong.
 - **Delete your account:** the app shows what disappears and asks for your password. Everything is then removed, on the phone and in the database.
@@ -32,7 +33,7 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 
 ![Two pages of the PDF: a month on one page, and the first page of a year](docs/pdf.webp)
 
-Coming next: the last pop-ups of the settings and the login screens.
+Coming next: the login screens, and a layout for the desktop.
 
 Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old accounting habits die hard.
 
@@ -80,7 +81,7 @@ Every route is described there, with its input, its answers and the error messag
 - A password has at least 12 characters with a capital letter, a digit and a special character. The app shows whether it is weak, good or strong.
 - Limits on logins and codes.
 - A strict Content Security Policy, and only the app itself can change data from a browser.
-- The app opens with a PIN code or Face ID, and after 5 wrong codes the password is needed.
+- The app opens with a PIN code or Face ID, and after 3 wrong codes the password is needed.
 - Secret keys are only in `.env`, which never goes to GitHub.
 
 ## Run it locally
