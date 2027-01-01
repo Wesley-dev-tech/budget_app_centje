@@ -64,7 +64,7 @@ export class PasswordDialog {
     try {
       await this.account.changePassword(this.current(), this.next());
       this.dialogs.close();
-      this.notices.success('Wachtwoord gewijzigd', 'Meld je voortaan aan met je nieuwe wachtwoord.');
+      this.notices.success('Wachtwoord gewijzigd', { lines: ['Je nieuwe wachtwoord geldt vanaf nu.'] });
     } catch (error) {
       this.error.set(messageOf(error));
     } finally {

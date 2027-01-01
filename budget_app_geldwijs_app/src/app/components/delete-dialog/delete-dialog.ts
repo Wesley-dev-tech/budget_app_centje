@@ -56,7 +56,7 @@ export class DeleteDialog {
     try {
       await this.lock.deleteAccount(this.password());
       this.dialogs.close();
-      this.notices.success('Account verwijderd', 'Al je gegevens zijn gewist.');
+      this.notices.success('Account verwijderd', { lines: ['Al je gegevens zijn gewist.'] });
     } catch (error) {
       this.error.set(messageOf(error));
     } finally {

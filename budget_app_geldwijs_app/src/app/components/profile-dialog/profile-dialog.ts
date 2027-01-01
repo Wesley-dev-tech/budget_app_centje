@@ -156,7 +156,7 @@ export class ProfileDialog {
       await this.account.saveProfile({ name, avatar: photo, theme, isDark });
       this.dialogs.close();
       if (changed) return this.lock.show({ kind: 'code', purpose: 'email', email, name, password });
-      this.notices.success('Gegevens bewaard', 'Je account is bijgewerkt.');
+      this.notices.success('Gegevens bewaard', { lines: ['Je account is bijgewerkt.'] });
     } catch (error) {
       this.error.set(messageOf(error));
     } finally {

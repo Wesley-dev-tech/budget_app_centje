@@ -6,6 +6,7 @@ import { Changes } from '../../services/changes';
 import { Draft } from '../../services/draft';
 import { ICONS } from '../../services/icons';
 import { Ledger } from '../../services/ledger';
+import { NoticeText } from '../../services/notices';
 import { View } from '../../services/view';
 
 // Een eigen categorie maken, wijzigen of verwijderen: de naam, de eigen categorieen en een icoon
@@ -106,10 +107,10 @@ export class CategoryForm {
   }
 
   // Wat er na de wijziging met de categorie is, ook als ze ongedaan gemaakt wordt
-  private summary(category: Category): string {
+  private summary(category: Category): NoticeText {
     const current = this.ledger.category(category.id);
     const list = category.typeCode === 'income' ? 'inkomsten' : 'uitgaven';
-    if (current && !current.archived) return `${current.name} staat bij je ${list}.`;
-    return `${category.name} staat niet meer bij je ${list}.${current ? ' Je oude bedragen blijven bewaard.' : ''}`;
+    if (current && !current.archived) return { lines: [`${current.name} staat bij je ${list}.`] };
+    return { lines: [`${category.name} staat niet meer bij je ${list}.`, ...(current ? ['Je oude bedragen blijven bewaard.'] : [])] };
   }
 }

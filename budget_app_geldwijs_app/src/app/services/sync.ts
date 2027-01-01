@@ -122,7 +122,7 @@ export class Sync {
         this.ledger.setQueue(this.ledger.queue().filter((key) => key !== `${item.kind}:${item.id}`));
       }
     }
-    if (refused) this.notices.error('Niet alles is bewaard', `${refused} ${refused === 1 ? 'wijziging is' : 'wijzigingen zijn'} geweigerd. Kijk je laatste bedragen na.`);
+    if (refused) this.notices.error('Niet alles is bewaard', { lines: [`${refused} ${refused === 1 ? 'wijziging is' : 'wijzigingen zijn'} geweigerd.`, 'Kijk je laatste bedragen na.'] });
   }
 
   // Wat online staat, met daarover wat hier nog in de wachtrij zit

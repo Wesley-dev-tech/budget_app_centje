@@ -139,7 +139,7 @@ export class Lock {
     });
     if (!this.hasPin() && !this.hasFaceId()) return this.show({ kind: 'choose' });
     this.unlock();
-    if (wasOpen) this.notices.success('Wachtwoord bewaard', 'Meld je voortaan aan met je nieuwe wachtwoord.');
+    if (wasOpen) this.notices.success('Wachtwoord bewaard', { lines: ['Je nieuwe wachtwoord geldt vanaf nu.'] });
   }
 
   // Een foute pincode. Na te veel fouten vervalt de aanmelding ook op de server.
@@ -159,7 +159,7 @@ export class Lock {
   async signOut() {
     await this.sync.run().catch(() => {});   // hieronder kijken we of alles online staat
     if (this.ledger.queue().length) {
-      return this.notices.error('Afmelden kan nu niet', 'Niet alles staat al online. Maak verbinding met internet en probeer opnieuw.');
+      return this.notices.error('Afmelden kan nu niet', { lines: ['Niet alles staat al online.', 'Maak verbinding en probeer opnieuw.'] });
     }
     await this.account.logout().catch((error) => {
       if (!(error instanceof ApiError) || error.status !== 401) throw error;   // 401: de aanmelding was al vervallen

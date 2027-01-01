@@ -69,9 +69,10 @@ export class Settings {
   }
 
   protected askSignOut() {
-    const text = DEMO ? 'Je meldt je daarna opnieuw aan met je wachtwoord.' : 'Je gegevens verdwijnen van dit toestel en staan veilig online. Ze komen terug als je je weer aanmeldt.';
-    this.notices.ask('Afmelden?', text, 'Afmelden', () => {
-      this.lock.signOut().catch((error) => this.notices.error('Afmelden is niet gelukt', messageOf(error)));
+    const stored = DEMO ? [] : ['Je gegevens verdwijnen van dit toestel.', 'Online blijft alles bewaard.'];
+    const lines = [...stored, 'Aanmelden doe je met je wachtwoord.'];
+    this.notices.ask('Afmelden?', { lines }, 'Afmelden', () => {
+      this.lock.signOut().catch((error) => this.notices.error('Afmelden is niet gelukt', { lines: [messageOf(error)] }));
     });
   }
 
@@ -90,12 +91,12 @@ export class Settings {
     try {
       this.account.update({ faceId: await this.faceId.register(this.account.name()) });
     } catch {
-      this.notices.error('Face ID is niet ingesteld', 'Probeer het opnieuw.');
+      this.notices.error('Face ID is niet ingesteld', { lines: ['Probeer het opnieuw.'] });
     }
   }
 
   private keepOne(other: string) {
-    this.notices.error('Dit kan niet uit', `Zet eerst ${other} aan. Zo blijft ${APP_NAME} altijd op slot.`);
+    this.notices.error('Dit kan niet uit', { lines: [`Zet eerst ${other} aan.`, `Zo blijft ${APP_NAME} altijd op slot.`] });
   }
 
   protected openFixed() {

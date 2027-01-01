@@ -124,7 +124,7 @@ export class PdfDialog {
       const result = await saveFile(pdf.toPdf(pages, `${APP_NAME} ${name}`, this.theme.paper()), `${APP_NAME} ${name}.pdf`);
       if (result === 'cancelled') return;
       this.dialogs.close();
-      if (result === 'saved') this.notices.success('De pdf is klaar', `Het overzicht van ${name.toLowerCase()} is bewaard.`);
+      if (result === 'saved') this.notices.success('De pdf is klaar', { lines: [`Het overzicht van ${name.toLowerCase()} is bewaard.`] });
     } catch {
       this.error.set('De pdf kon niet bewaard worden');
     }

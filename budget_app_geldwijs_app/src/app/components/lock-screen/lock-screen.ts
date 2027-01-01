@@ -198,7 +198,7 @@ export class LockScreenView {
         if (screen.purpose === 'email') {
           await this.account.confirmEmail(screen.email, code);
           this.lock.leave();
-          return this.notices.success('Gegevens bewaard', `Meld je voortaan aan met ${screen.email}.`);
+          return this.notices.success('Gegevens bewaard', { lines: ['Meld je voortaan aan met', screen.email] });
         }
         try {
           if (screen.purpose === 'register') await this.account.confirmRegistration(screen.email, code, name, password);
@@ -299,7 +299,7 @@ export class LockScreenView {
     this.account.update({ pin: await makeSecret(pin), failures: 0 });
     const fromSettings = this.lock.unlocked();
     this.lock.unlock();
-    if (fromSettings) this.notices.success('Pincode bewaard', 'Gebruik voortaan je nieuwe pincode.');
+    if (fromSettings) this.notices.success('Pincode bewaard', { lines: ['Gebruik voortaan je nieuwe pincode.'] });
   };
 
   private refuse(message: string) {

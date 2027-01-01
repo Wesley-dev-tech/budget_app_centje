@@ -8,11 +8,11 @@ import { DescriptionDialog } from '../../components/description-dialog/descripti
 import { MonthCalendar } from '../../components/month-calendar/month-calendar';
 import { YearMonths } from '../../components/year-months/year-months';
 import { Changes } from '../../services/changes';
-import { dayOf, monthName, monthOf, shortDate } from '../../services/dates';
+import { dayOf, formatDate, monthName, monthOf, shortDate } from '../../services/dates';
 import { Draft } from '../../services/draft';
 import { Ledger } from '../../services/ledger';
 import { euro, parseAmount, plain } from '../../services/money';
-import { Notices } from '../../services/notices';
+import { NoticeText, Notices } from '../../services/notices';
 import { Scope, changeSeries, datesIn, newTransaction } from '../../services/series';
 import { View } from '../../services/view';
 
@@ -185,7 +185,7 @@ export class TransactionForm {
     // Vanuit Maand: daarna staat de maand van dit bedrag er
     if (next && this.draft.returnTo === 'maand' && !(occurrence?.recurrence && scope === 'all')) this.view.chosenMonth.set(monthOf(next.date));
     this.back();
-    if (occurrence && !old) return this.notices.error('Niet gevonden', 'Dit bedrag bestaat niet meer.');
+    if (occurrence && !old) return this.notices.error('Niet gevonden', { lines: ['Dit bedrag bestaat niet meer.'] });
     let changes: Change[];
     if (!occurrence || !old) {
       const created = newTransaction(next!);
@@ -199,11 +199,11 @@ export class TransactionForm {
     this.changes.perform(changes, title, () => text);
   }
 
-  // Bv. "Huur, € 700,00 op 1 januari 2027, elke maand."
-  private summary({ amountCents, categoryId, date, recurrence }: Values, scope: Scope): string {
+  // Wat er in de melding staat: het bedrag, met eronder de categorie, de omschrijving en de datum
+  private summary({ amountCents, categoryId, description, date, recurrence }: Values, scope: Scope): NoticeText {
     const category = this.ledger.category(categoryId)?.name ?? 'Andere';
-    const day = shortDate(date, { day: 'numeric', month: 'long', year: 'numeric' });
     const repeats = recurrence && scope !== 'one' ? `, ${RHYTHM[recurrence.frequencyCode].toLowerCase()}` : '';
-    return `${category}, ${euro(amountCents)} op ${day}${repeats}.`;
+    const day = formatDate(date, { day: 'numeric', month: 'long', year: 'numeric' });
+    return { amount: euro(amountCents), lines: [category + repeats, description, day].filter(Boolean) };
   }
 }

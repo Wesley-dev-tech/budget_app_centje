@@ -327,9 +327,10 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .periodetegel i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--framboos);background:var(--wit)}.periodetegel b{display:block;font:700 15px/20px var(--kop)}.periodetegel small{display:block;line-height:1.2}
 /* elke melding: een tegel met een icoon, een titel en een zin van hoogstens 3 regels, eronder de knoppen. Het icoon staat zo altijd op dezelfde plaats. */
 .berichtvak{flex:1;min-height:0;margin:14px 14px 0;padding:14px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:14px;text-align:center;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}
-.berichtvak h2{font-size:20px}.berichtvak p{max-width:28ch;min-height:4.35em;margin:0;font-size:15px;line-height:1.45;overflow-wrap:anywhere;text-wrap:balance}
+.berichtvak h2{font-size:20px}.berichtvak p{display:grid;gap:2px;align-content:start;min-height:76px;margin:4px 0 0;font-size:15px;line-height:22px;overflow-wrap:anywhere;text-wrap:balance}.berichtvak p b{font:700 18px/25px var(--kop)}
 .berichtlogo{flex:none;width:72px;height:72px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:var(--wit);background:var(--framboos);box-shadow:var(--licht-binnen)}
 .bericht .venster-voet{padding-top:10px}
+@container venster (max-height:379px){.berichtlogo{width:56px;height:56px;margin-bottom:2px;font-size:22px}}
 /* mijn gegevens: een donkere tegel met de foto, eronder 4 even grote tegels, waarvan 2 met een schakelaar */
 .profieltegels{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:8px;margin:0 14px}
 .venster .detailtegel{border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}.venster .detailtegel[aria-pressed=true]{background:var(--framboos);color:var(--wit)}.detailtegel[aria-pressed=true]>i{color:var(--wit);background:#ffffff33}
