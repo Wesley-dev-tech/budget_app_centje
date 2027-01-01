@@ -1,6 +1,6 @@
-# Budget_app_geldwijs
+# Geldwijs
 
-Geldwijs is a budget app for the iPhone, made as an installable web app (PWA). You add your income and expenses, and the app works out the rest: what's left this month, where the money went and how the year is going. The interface is in Dutch.
+Its a budget app for the iPhone, made as an installable web app (PWA). You add your income and expenses, and the app works out the rest: what's left this month, where the money went and how the year is going. The interface is in Dutch.
 
 - `budget_app_geldwijs_api`: the REST API, built with Node.js and Express 5.
 - `budget_app_geldwijs_app`: the Angular 22 app, which uses the REST API.
