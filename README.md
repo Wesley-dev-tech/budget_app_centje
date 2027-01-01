@@ -82,7 +82,7 @@ Every route is described there, with its input, its answers and the error messag
 - Row Level Security in the database: even with a mistake in a query, a user only gets their own rows.
 - The API connects with a limited database role that can only do what the app needs.
 - All queries use parameters, and every input is checked by the API and again by the database.
-- A password has at least 12 characters with a capital letter, a digit and a special character. The app shows whether it is weak, good or strong.
+- A password has at least 12 characters with a capital letter, a digit and a special character. The app shows whether it is weak, good or strong. A new password can never be the current one.
 - Limits on logins and codes.
 - A strict Content Security Policy, and only the app itself can change data from a browser.
 - The app opens with a PIN code or Face ID, and after 3 wrong codes the password is needed, followed by a new PIN code.
