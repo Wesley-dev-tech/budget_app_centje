@@ -2,6 +2,7 @@ import { Component, ElementRef, computed, inject, signal, viewChild } from '@ang
 import { Calendar } from '../../components/calendar/calendar';
 import { Bar, CategoryBars } from '../../components/category-bars/category-bars';
 import { ExampleBar } from '../../components/example-bar/example-bar';
+import { PeriodBar } from '../../components/period-bar/period-bar';
 import { ScrollHint } from '../../directives/scroll-hint';
 import { Swipe, slideIn } from '../../directives/swipe';
 import { Clock } from '../../services/clock';
@@ -15,11 +16,11 @@ import { View } from '../../services/view';
 // Maand: inkomsten, uitgaven en wat er over is, de kalender, en de uitgaven per week of per categorie
 @Component({
   selector: 'app-month',
-  imports: [Calendar, CategoryBars, ExampleBar, ScrollHint, Swipe],
+  imports: [Calendar, CategoryBars, ExampleBar, PeriodBar, ScrollHint, Swipe],
   host: { class: 'scherm overzicht' },
   template: `
     <div class="maandvak" [style.--langste]="longest()" (appSwipe)="move($event)">
-      <div class="maandbalk glas"><button type="button" aria-label="Vorige maand" (click)="move(-1)"><span class="gezicht"><i class="fa-solid fa-chevron-left"></i></span></button><h1 aria-live="polite">{{ title() }}</h1><button type="button" aria-label="Volgende maand" (click)="move(1)"><span class="gezicht"><i class="fa-solid fa-chevron-right"></i></span></button></div>
+      <app-period-bar [title]="title()" unit="maand" (moved)="move($event)" />
       <div class="cijfers">
         <button type="button" class="cijfer glas" [attr.aria-label]="'Inkomsten ' + euro(income()) + ', toon alles'" (click)="sheets.openType('income', period())"><small>Inkomsten</small><b>{{ euro(income()) }}</b></button>
         <button type="button" class="cijfer glas" [attr.aria-label]="'Uitgaven ' + euro(expense()) + ', toon alles'" (click)="sheets.openType('expense', period())"><small>Uitgaven</small><b>{{ euro(expense()) }}</b></button>
