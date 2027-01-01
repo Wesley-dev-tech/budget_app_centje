@@ -14,7 +14,7 @@ import { View } from './view';
 
 export const PIN_LENGTH = 6;
 export const MAX_FAILURES = 5;          // daarna is het wachtwoord nodig
-const LOCK_AFTER = 60 * 1000;           // zo lang buiten de app, dan gaat ze op slot
+const LOCK_AFTER = 60 * 1000;           // met automatisch vergrendelen: zo lang buiten de app, dan gaat ze op slot
 const PENDING_TIME = 60 * 60 * 1000;    // zo lang werkt een code uit de mail
 
 // Het scherm dat over de app ligt
@@ -67,7 +67,7 @@ export class Lock {
     document.addEventListener('visibilitychange', () => {
       document.body.classList.toggle('weg', document.hidden && this.unlocked());
       if (document.hidden) this.awaySince = Date.now();
-      else if (this.unlocked() && this.awaySince && Date.now() - this.awaySince >= LOCK_AFTER) this.lock();
+      else if (this.account.current()?.autoLock && this.unlocked() && this.awaySince && Date.now() - this.awaySince >= LOCK_AFTER) this.lock();
     });
   }
 

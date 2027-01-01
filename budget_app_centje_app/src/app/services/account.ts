@@ -17,9 +17,10 @@ export interface DeviceAccount {
   faceId: string | null;          // het id van de passkey op dit toestel
   failures: number;               // foute pincodes na elkaar
   signedIn: boolean;
+  autoLock: boolean;              // op slot na een tijdje buiten de app, standaard uit
 }
 
-const NEW_ACCOUNT: DeviceAccount = { name: '', email: '', avatar: '', avatarVersion: null, pin: null, faceId: null, failures: 0, signedIn: false };
+const NEW_ACCOUNT: DeviceAccount = { name: '', email: '', avatar: '', avatarVersion: null, pin: null, faceId: null, failures: 0, signedIn: false, autoLock: false };
 
 // De gebruiker: aanmelden, afmelden en het profiel
 @Service()
