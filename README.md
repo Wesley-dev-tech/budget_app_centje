@@ -9,7 +9,7 @@ Centje is a budget app for the iPhone, made as an installable web app (PWA). You
 
 ## Status
 
-The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, and saving a month or a year as a PDF. The other screens and pop-ups show that they are coming soon. Centje is not online yet.
+The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, your profile and the two color themes. The other screens and pop-ups show that they are coming soon. Centje is not online yet.
 
 ## What it does
 
@@ -18,14 +18,18 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 - **Year:** a tile for every month with what was left, or the expenses of the whole year per category.
 - **Add and change:** an amount, a category, a day in the calendar and a description. An entry can come back every week or every month, and the calendar shows right away on which days. Change or delete a recurring entry once, from now on or everywhere.
 - **Settings:** open the app with a PIN code or Face ID, change your PIN code and log out.
+- **Your profile:** your photo, name and e-mail address. A new address needs your password and a code from an e-mail.
+- **Two color themes:** pink or olive, both in light and dark. You see the theme right away, and it is saved with your account.
 - **Your own categories:** a name and one of 60 icons. Change or delete them later: entries that already use a deleted category keep its name.
-- **Save as PDF:** a month or a whole year as a document with the same tiles as the app: the totals, the expenses per category and every entry by date. A quiet month fits on one page, a busy one continues on the next. The pop-up shows the document before you save it.
+- **Save as PDF:** a month or a whole year as a document with the same tiles as the app: the totals, the expenses per category and every entry by date. A quiet month fits on one page, a busy one continues on the next. It uses the colors of your theme, and the pop-up shows it before you save it.
 - **Details everywhere:** tap an amount, a day, a week or a category and a pop-up shows every entry behind it.
 - **Offline first:** every change is saved on the phone and then sent to the database, as soon as there is a connection.
 
+![The two themes in light and dark: the home screen, the month, the year and the pop-up with your profile](docs/themes.webp)
+
 ![Two pages of the PDF: a month on one page, and the first page of a year](docs/pdf.webp)
 
-Coming next: a second color theme, both themes in light and dark, and the pop-ups of the settings.
+Coming next: the other pop-ups of the settings.
 
 Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old accounting habits die hard.
 
@@ -39,7 +43,7 @@ Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old ac
 | E-mail | Resend, for the codes to confirm an e-mail address or choose a new password |
 | API documentation | Swagger UI (`public/docs.html` with `openapi.yaml`) and `requests.http` with examples |
 | App | Angular 22 with signals, one folder per component |
-| Look | Bootstrap 5.3, Font Awesome Free 6.7, Quicksand and Figtree, palette from [Coolors](https://coolors.co/4a1230-b5305f-e38fae-f7d9e3-fdf3f6-ffffff) |
+| Look | Bootstrap 5.3, Font Awesome Free 6.7, Quicksand and Figtree, palettes from Coolors: [pink](https://coolors.co/4a1230-b5305f-e38fae-f7d9e3-fdf3f6-ffffff) and [olive](https://coolors.co/606c38-283618-fefae0-dda15e-bc6c25) |
 | PDF | drawn by the app itself, without a library and also offline |
 | PWA | the Angular service worker and a web app manifest |
 
