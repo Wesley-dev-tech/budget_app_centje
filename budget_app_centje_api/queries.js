@@ -71,16 +71,18 @@ export async function findTransactions(query, id = null) {
 
 // Bewaart een verrichting: nieuw, of gewijzigd als het id al bestaat.
 // Zo is het geen probleem als de app na een slechte verbinding iets 2 keer stuurt.
-export async function saveTransaction(query, userId, id, { categoryId, amountCents, description, date, recurrence }) {
+// createdAt telt enkel bij een nieuwe: zo blijft de volgorde juist van wat zonder internet ingevuld is.
+export async function saveTransaction(query, userId, id, { categoryId, amountCents, description, date, recurrence, createdAt }) {
   const [category] = await query('SELECT id FROM categories WHERE id = $1', [categoryId]);
   if (!category) {
     throw new HttpError(400, 'Deze categorie bestaat niet');
   }
   await query(
-    `INSERT INTO transactions (id, user_id, category_id, amount_cents, description, date) VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO transactions (id, user_id, category_id, amount_cents, description, date, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, coalesce($7::timestamptz, now()))
      ON CONFLICT (id) DO UPDATE SET category_id = excluded.category_id, amount_cents = excluded.amount_cents,
        description = excluded.description, date = excluded.date`,
-    [id, userId, categoryId, amountCents, description, date]
+    [id, userId, categoryId, amountCents, description, date, createdAt ?? null]
   );
   await query('DELETE FROM recurrences WHERE transaction_id = $1', [id]);
   if (recurrence) {

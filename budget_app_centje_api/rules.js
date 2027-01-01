@@ -93,13 +93,21 @@ export function checkCategory(category) {
   return null;
 }
 
-// Een verrichting: { categoryId, amountCents, description, date, recurrence }
+// Is dit een tijdstip zoals JavaScript het schrijft (2027-01-05T10:30:00.000Z), niet later dan morgen?
+// Een dag speling: de klok van een toestel kan verkeerd staan.
+function isTimestamp(value) {
+  return typeof value === 'string' && /^20\d\d-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?Z$/.test(value)
+    && Date.parse(value) <= Date.now() + 24 * 60 * 60 * 1000;
+}
+
+// Een verrichting: { categoryId, amountCents, description, date, recurrence, createdAt }
 // recurrence is null, of { frequencyCode: 'week' | 'month', dayOfMonth, endDate }
+// createdAt mag ontbreken: dan telt het moment waarop de API de verrichting bewaart
 export function checkTransaction(transaction) {
   if (typeof transaction !== 'object' || transaction === null) {
     return 'Vul een verrichting in';
   }
-  const { categoryId, amountCents, description, date, recurrence } = transaction;
+  const { categoryId, amountCents, description, date, recurrence, createdAt } = transaction;
   if (!isId(categoryId)) {
     return 'Kies een categorie';
   }
@@ -111,6 +119,9 @@ export function checkTransaction(transaction) {
   }
   if (!isDate(date)) {
     return 'Kies een geldige datum';
+  }
+  if (createdAt !== undefined && !isTimestamp(createdAt)) {
+    return 'Het tijdstip is niet geldig';
   }
   if (recurrence === null || recurrence === undefined) {
     return null;

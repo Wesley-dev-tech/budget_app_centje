@@ -240,6 +240,10 @@ components:
           format: date
         recurrence:
           $ref: '#/components/schemas/Recurrence'
+        createdAt:
+          type: string
+          format: date-time
+          description: Only used for a new transaction, so the order of entries made offline is kept. Without it the current time is used.
     Transaction:
       allOf:
         - $ref: '#/components/schemas/TransactionInput'
@@ -248,9 +252,6 @@ components:
             id:
               type: string
               format: uuid
-            createdAt:
-              type: string
-              format: date-time
 
 paths:
 
@@ -890,7 +891,7 @@ paths:
       summary: Create or change a transaction
       description: |
         Creates the transaction, or changes it if the id already exists. Sending it twice does no harm.
-        400: "Het id is niet geldig", "Vul een verrichting in", "Kies een categorie", "Deze categorie bestaat niet", "Vul een geldig bedrag in", "De omschrijving is niet geldig (maximaal 60 tekens)", "Kies een geldige datum", "Kies elke week of elke maand", "Een dag van de maand hoort enkel bij elke maand", "De dag van de maand klopt niet met de datum", "De einddatum moet na de eerste datum vallen".
+        400: "Het id is niet geldig", "Vul een verrichting in", "Kies een categorie", "Deze categorie bestaat niet", "Vul een geldig bedrag in", "De omschrijving is niet geldig (maximaal 60 tekens)", "Kies een geldige datum", "Het tijdstip is niet geldig", "Kies elke week of elke maand", "Een dag van de maand hoort enkel bij elke maand", "De dag van de maand klopt niet met de datum", "De einddatum moet na de eerste datum vallen".
         404: "Dit bestaat niet" (the id belongs to another user).
       operationId: saveTransaction
       requestBody:
