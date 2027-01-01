@@ -93,6 +93,8 @@ export async function prepare(): Promise<void> {
       name: profile.name, email: profile.email, avatar: profile.avatar, avatarVersion: profile.avatarVersion,
       pin: account['pin']?.cijfers === 6 ? oldSecret(account['pin']) : null, faceId: null, failures: 0, signedIn: !!account['aangemeld'],
     }));
+    saveDevice();
+    await saveProfile({});   // voortaan telt deze, niet meer die van de vorige testversie
   }
 }
 
