@@ -10,7 +10,6 @@ import { assertValid, HttpError } from '../errors.js';
 import { sendMail } from '../mail.js';
 import { auth, clearCookies, setCookies } from '../middleware/auth.js';
 import { clearAttempts, countAttempt, countMail } from '../middleware/limit.js';
-import { checkLeaked } from '../passwords.js';
 import { checkCode, checkEmail, checkName, checkPassword, cleanEmail } from '../rules.js';
 import { admin, userAuth } from '../supabase.js';
 
@@ -75,7 +74,7 @@ async function requestCode(req, res, type) {
 async function confirmCode(req, type) {
   const email = cleanEmail(req.body?.email);
   const { code, password } = req.body ?? {};
-  assertValid(checkEmail(email) || checkCode(code) || checkPassword(password) || await checkLeaked(password));
+  assertValid(checkEmail(email) || checkCode(code) || checkPassword(password));
   await countAttempt('code', email, 5, 15);
 
   const client = userAuth();

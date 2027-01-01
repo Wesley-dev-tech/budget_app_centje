@@ -8,7 +8,6 @@ import { assertValid, HttpError } from '../errors.js';
 import { sendMail } from '../mail.js';
 import { auth, clearCookies, setCookies } from '../middleware/auth.js';
 import { clearAttempts, countAttempt, countMail, secretHash } from '../middleware/limit.js';
-import { checkLeaked } from '../passwords.js';
 import { checkAvatar, checkCode, checkEmail, checkName, checkPassword, checkTheme, cleanEmail } from '../rules.js';
 import { admin, userAuth } from '../supabase.js';
 import { startWithPassword } from './auth.js';
@@ -91,7 +90,6 @@ router.put('/me/password', auth, async (req, res) => {
   if (currentPassword === newPassword) {
     throw new HttpError(400, 'Kies een ander wachtwoord dan het huidige');
   }
-  assertValid(await checkLeaked(newPassword));
   const { session } = await startWithPassword(req.user, newPassword);
   setCookies(res, session);
   res.status(204).end();

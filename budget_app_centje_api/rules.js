@@ -45,10 +45,14 @@ export function checkEmail(email) {
   return null;
 }
 
-// Wachtwoord: minstens 8 tekens, maximaal 72 bytes (bcrypt kijkt enkel naar de eerste 72)
+// Wachtwoord: minstens 12 tekens met een hoofdletter, een cijfer en een speciaal teken, maximaal 72 bytes (bcrypt kijkt enkel naar de eerste 72).
+// Een speciaal teken is alles wat geen letter, cijfer of spatie is. De app toont vooraf wat er ontbreekt (services/rules.ts).
 export function checkPassword(password) {
-  if (typeof password !== 'string' || password.length < 8) {
-    return 'Het wachtwoord moet minstens 8 tekens lang zijn';
+  if (typeof password !== 'string' || password.length < 12) {
+    return 'Het wachtwoord moet minstens 12 tekens lang zijn';
+  }
+  if (!/\p{Lu}/u.test(password) || !/\d/.test(password) || !/[^\p{L}\p{N}\s]/u.test(password)) {
+    return 'Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig';
   }
   if (Buffer.byteLength(password) > 72) {
     return 'Het wachtwoord mag maximaal 72 tekens lang zijn';
