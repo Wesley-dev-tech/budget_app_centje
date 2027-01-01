@@ -2,7 +2,7 @@ import { Service, effect, inject, signal, untracked } from '@angular/core';
 import { Notices } from './notices';
 import { View } from './view';
 
-export type DialogName = 'pdf' | 'profile' | 'password' | 'delete' | 'fixed';
+export type DialogName = 'pdf' | 'profile' | 'password' | 'pin' | 'delete' | 'fixed';
 
 // Welke pop-up met een formulier er open staat. Zo kan ook een ander scherm ze openen, bv. na de code uit de mail.
 @Service()

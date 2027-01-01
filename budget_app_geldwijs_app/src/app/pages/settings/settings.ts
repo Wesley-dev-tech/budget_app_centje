@@ -31,7 +31,7 @@ interface Tile {
   template: `
     <button type="button" class="donker profieltegel" aria-label="Mijn gegevens" (click)="dialogs.open.set('profile')"><app-face [photo]="account.avatar()" /><span><b>{{ account.name() }}</b><small>{{ account.current()?.email }}</small></span><i class="fa-solid fa-chevron-right"></i></button>
     <div class="insteltegels">
-      <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met een pincode" [attr.aria-checked]="lock.hasPin()" (click)="togglePin()"><span class="vak"><i class="fa-solid fa-hashtag"></i></span><span class="schakel"></span><span class="tekst"><b>Pincode</b><small>{{ pinLength }} cijfers</small></span></button>
+      <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met een pincode" [attr.aria-checked]="lock.hasPin()" (click)="togglePin()"><span class="vak"><i class="fa-solid fa-lock"></i></span><span class="schakel"></span><span class="tekst"><b>Pincode</b><small>{{ pinLength }} cijfers</small></span></button>
       <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met Face ID" [attr.aria-checked]="lock.hasFaceId()" [disabled]="!faceId.available()" (click)="toggleFaceId()"><span class="vak"><i class="fa-solid fa-face-smile"></i></span><span class="schakel"></span><span class="tekst"><b>Face ID</b><small>{{ faceId.available() ? 'Met je gezicht' : 'Niet in deze weergave' }}</small></span></button>
       @for (tile of tiles(); track tile.name) {
         <button type="button" class="insteltegel glas" [attr.aria-label]="tile.label" [disabled]="tile.disabled" (click)="tile.run()"><span class="vak"><i class="fa-solid" [class]="'fa-' + tile.icon"></i></span><i class="fa-solid fa-chevron-right pijltje"></i><span class="tekst"><b>{{ tile.name }}</b><small>{{ tile.detail }}</small></span></button>
@@ -55,7 +55,7 @@ export class Settings {
 
   // De tegels onder de twee schakelaars
   protected readonly tiles = computed<Tile[]>(() => [
-    { icon: 'lock', name: 'Pincode wijzigen', detail: 'Kies een nieuwe', label: 'Pincode wijzigen', disabled: !this.lock.hasPin(), run: () => this.lock.show({ kind: 'currentPin' }) },
+    { icon: 'lock', name: 'Pincode wijzigen', detail: 'Kies een nieuwe', label: 'Pincode wijzigen', disabled: false, run: () => this.dialogs.open.set('pin') },
     { icon: 'key', name: 'Wachtwoord', detail: 'Kies een nieuw', label: 'Wachtwoord wijzigen', disabled: false, run: () => this.dialogs.open.set('password') },
     { icon: 'plus', name: 'Inkomsten', detail: this.countOf('income'), label: 'Categorieën voor inkomsten', disabled: false, run: () => this.openCategories('income') },
     { icon: 'minus', name: 'Uitgaven', detail: this.countOf('expense'), label: 'Categorieën voor uitgaven', disabled: false, run: () => this.openCategories('expense') },
@@ -78,7 +78,7 @@ export class Settings {
 
   // Er blijft altijd minstens 1 manier over om de app te openen
   protected togglePin() {
-    if (!this.lock.hasPin()) return this.lock.show({ kind: 'newPin', first: '', message: '' });
+    if (!this.lock.hasPin()) return this.dialogs.open.set('pin');
     if (!this.lock.hasFaceId()) return this.keepOne('Face ID');
     this.account.update({ pin: null });
   }

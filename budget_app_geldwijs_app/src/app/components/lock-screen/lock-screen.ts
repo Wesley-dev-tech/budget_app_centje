@@ -63,7 +63,7 @@ type FieldName = 'name' | 'email' | 'password' | 'newPassword' | 'code';
           }
           @case ('choose') {
             <div class="kader glas slotform">
-              <button type="button" class="keuzekaart" role="checkbox" [attr.aria-checked]="usePin()" (click)="usePin.set(!usePin())"><span class="vak"><i class="fa-solid fa-hashtag"></i></span><span><b>Pincode</b><small>{{ pinLength }} cijfers</small></span><span class="vink"><i class="fa-solid fa-check"></i></span></button>
+              <button type="button" class="keuzekaart" role="checkbox" [attr.aria-checked]="usePin()" (click)="usePin.set(!usePin())"><span class="vak"><i class="fa-solid fa-lock"></i></span><span><b>Pincode</b><small>{{ pinLength }} cijfers</small></span><span class="vink"><i class="fa-solid fa-check"></i></span></button>
               <button type="button" class="keuzekaart" role="checkbox" [attr.aria-checked]="useFaceId()" [disabled]="!faceId.available()" (click)="useFaceId.set(!useFaceId())"><span class="vak"><i class="fa-solid fa-face-smile"></i></span><span><b>Face ID</b><small>{{ faceId.available() ? 'Met je gezicht' : 'Kan niet in deze weergave' }}</small></span><span class="vink"><i class="fa-solid fa-check"></i></span></button>
               <button type="button" class="knop framboos" [disabled]="busy() || (!usePin() && !useFaceId())" (click)="confirmChoice()">Verder</button>
             </div>
@@ -73,8 +73,7 @@ type FieldName = 'name' | 'email' | 'password' | 'newPassword' | 'code';
               <app-pin-pad [check]="checkPin" [left]="lock.hasFaceId() ? 'face' : 'none'" (leftChosen)="openWithFace()" (typed)="lock.message.set('')" />
             } @else { <button type="button" class="knop framboos" (click)="openWithFace()"><i class="fa-solid fa-face-smile"></i>Openen met Face ID</button> }
           }
-          @case ('currentPin') { <app-pin-pad [check]="checkPin" left="cancel" (leftChosen)="lock.leave()" (typed)="lock.message.set('')" /> }
-          @case ('newPin') { <app-pin-pad [check]="setPin" [left]="lock.unlocked() ? 'cancel' : 'none'" (leftChosen)="lock.leave()" (typed)="lock.message.set('')" /> }
+          @case ('newPin') { <app-pin-pad [check]="setPin" (typed)="lock.message.set('')" /> }
         }
       </div>
       <p class="fout slotfout" role="alert">{{ lock.message() }}</p>
@@ -127,7 +126,6 @@ export class LockScreenView {
       };
       case 'choose': return { title: hello, text: `Hoe wil je ${APP_NAME} openen? Kies er een of allebei.` };
       case 'open': return { title: hello, photo: true, link: 'Aanmelden met wachtwoord', text: !this.lock.hasPin() ? 'Gebruik Face ID om te openen' : this.lock.hasFaceId() ? 'Geef je pincode in of gebruik Face ID' : 'Geef je pincode in' };
-      case 'currentPin': return { title: 'Huidige pincode', text: 'Geef eerst je huidige pincode in' };
       case 'newPin': return screen.first ? { title: 'Nog een keer', text: 'Geef dezelfde pincode in' } : { title: 'Nieuwe pincode', text: `Kies ${PIN_LENGTH} cijfers` };
     }
   });
@@ -280,8 +278,7 @@ export class LockScreenView {
   protected readonly checkPin = async (pin: string) => {
     if (await matches(pin, this.account.current()?.pin ?? null)) {
       if (this.account.current()?.failures) this.account.update({ failures: 0 });
-      if (this.kind() === 'currentPin') this.lock.show({ kind: 'newPin', first: '', message: '' }); else this.lock.unlock();
-      return;
+      return this.lock.unlock();
     }
     const left = this.lock.countFailure();
     if (left > 0) this.refuse(`Verkeerde pincode, nog ${left} ${left === 1 ? 'poging' : 'pogingen'}`);
@@ -297,9 +294,7 @@ export class LockScreenView {
       return this.refuse('De pincodes zijn niet gelijk. Begin opnieuw.');
     }
     this.account.update({ pin: await makeSecret(pin), failures: 0 });
-    const fromSettings = this.lock.unlocked();
     this.lock.unlock();
-    if (fromSettings) this.notices.success('Pincode bewaard', { lines: ['Gebruik voortaan je nieuwe pincode.'] });
   };
 
   private refuse(message: string) {

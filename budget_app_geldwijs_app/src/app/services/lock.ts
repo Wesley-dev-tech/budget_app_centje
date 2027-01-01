@@ -13,7 +13,7 @@ import { Sync } from './sync';
 import { View } from './view';
 
 export const PIN_LENGTH = 6;
-export const MAX_FAILURES = 5;          // daarna is het wachtwoord nodig
+export const MAX_FAILURES = 3;          // daarna is het wachtwoord nodig
 const LOCK_AFTER = 60 * 1000;           // met automatisch vergrendelen: zo lang buiten de app, dan gaat ze op slot
 const PENDING_TIME = 60 * 60 * 1000;    // zo lang werkt een code uit de mail
 
@@ -27,7 +27,6 @@ export type LockScreen =
   | { kind: 'forgot'; email: string }
   | { kind: 'choose' }
   | { kind: 'open' }
-  | { kind: 'currentPin' }
   | { kind: 'newPin'; first: string; message: string };
 
 // Halverwege een account of een nieuw wachtwoord: de app kan afgesloten zijn terwijl je de code in je mail opzocht.
@@ -150,6 +149,7 @@ export class Lock {
       this.account.update({ signedIn: false });
       if (!DEMO) this.account.logout().catch(() => {});
       this.unlocked.set(false);
+      this.dialogs.close();
       this.showFirst();
     }
     return MAX_FAILURES - failures;

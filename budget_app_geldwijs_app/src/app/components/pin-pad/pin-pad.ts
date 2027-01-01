@@ -2,16 +2,16 @@ import { Component, ElementRef, input, output, signal, viewChild } from '@angula
 import { PIN_LENGTH } from '../../services/lock';
 
 // De bolletjes en het cijferklavier voor de pincode. Na het laatste cijfer volgt check.
+// In een pop-up zijn de toetsen plat en staat er een tekst naast de bolletjes.
 @Component({
   selector: 'app-pin-pad',
-  host: { '(document:keydown)': 'key($event)' },
+  host: { '[class.plat]': 'flat()', '(document:keydown)': 'key($event)' },
   template: `
-    <div class="punten" role="status" [attr.aria-label]="pin().length + ' van ' + length + ' cijfers'" #dots>@for (dot of places; track $index) {<i [class.vol]="$index < pin().length"></i>}</div>
+    <div class="puntenkop" [class.donker]="flat()"><ng-content /><div class="punten" role="status" [attr.aria-label]="pin().length + ' van ' + length + ' cijfers'" #dots>@for (dot of places; track $index) {<i [class.vol]="$index < pin().length"></i>}</div></div>
     <div class="toetsenblok">
       @for (digit of digits; track digit) { <button type="button" class="toets" (click)="add(digit)">{{ digit }}</button> }
       @switch (left()) {
         @case ('face') { <button type="button" class="toets kaal" aria-label="Openen met Face ID" (click)="leftChosen.emit()"><i class="fa-solid fa-face-smile"></i></button> }
-        @case ('cancel') { <button type="button" class="toets kaal klein" (click)="leftChosen.emit()">Annuleren</button> }
         @default { <span></span> }
       }
       <button type="button" class="toets" (click)="add('0')">0</button>
@@ -21,7 +21,8 @@ import { PIN_LENGTH } from '../../services/lock';
 })
 export class PinPad {
   readonly check = input.required<(pin: string) => Promise<void>>();
-  readonly left = input<'none' | 'face' | 'cancel'>('none');
+  readonly left = input<'none' | 'face'>('none');
+  readonly flat = input(false);
   readonly leftChosen = output<void>();
   readonly typed = output<void>();
   private readonly dots = viewChild.required<ElementRef<HTMLElement>>('dots');
