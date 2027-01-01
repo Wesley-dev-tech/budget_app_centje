@@ -18,10 +18,11 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 - **Year:** a tile for every month with what was left, or the expenses of the whole year per category.
 - **Add and change:** an amount, a category, a day in the calendar and a description. An entry can come back every week or every month, and the calendar shows right away on which days. Change or delete a recurring entry once, from now on or everywhere.
 - **Settings:** open the app with a PIN code or Face ID, change your PIN code and log out.
+- **Your own categories:** a name and one of 60 icons. Change or delete them later: entries that already use a deleted category keep its name.
 - **Details everywhere:** tap an amount, a day, a week or a category and a pop-up shows every entry behind it.
 - **Offline first:** every change is saved on the phone and then sent to the database, as soon as there is a connection.
 
-Coming next: your own categories, the pop-ups of the settings and saving a month or a year as a PDF.
+Coming next: the pop-ups of the settings and saving a month or a year as a PDF.
 
 Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old accounting habits die hard.
 
