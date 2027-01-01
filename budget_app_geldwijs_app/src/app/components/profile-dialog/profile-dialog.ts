@@ -36,7 +36,7 @@ import { Logo } from '../logo/logo';
               @if (photo()) { <button type="button" class="rond" aria-label="Foto wissen" (click)="photo.set('')"><i class="fa-solid fa-trash-can"></i></button> }
               <button type="button" class="rond" aria-label="Foto kiezen" (click)="file.click()"><i class="fa-solid fa-camera"></i></button>
             </div>
-            <button type="button" class="detailtegel" (click)="edit('name')"><i class="fa-solid fa-pen"></i><small>Naam</small><b>{{ name() }}</b></button>
+            <button type="button" class="detailtegel" (click)="edit('name')"><i class="fa-solid fa-pen"></i><small>Naam</small><b>Wijzigen</b></button>
             <button type="button" class="detailtegel" (click)="edit('email')"><i class="fa-solid fa-envelope"></i><small>E-mailadres</small><b>Wijzigen</b></button>
             <div class="detailtegel wisseltegel"><small>Thema</small><div class="wissel" role="group" aria-label="Thema" [attr.data-stand]="theme.code() === 'olive' ? 1 : 0">@for (code of CODES; track code) { <button type="button" [attr.aria-pressed]="theme.code() === code" (click)="choose(code, theme.isDark())">{{ THEMES[code].name }}</button> }</div></div>
             <div class="detailtegel wisseltegel"><small>Weergave</small><div class="wissel" role="group" aria-label="Weergave" [attr.data-stand]="theme.isDark() ? 1 : 0"><button type="button" [attr.aria-pressed]="!theme.isDark()" (click)="choose(theme.code(), false)">Licht</button><button type="button" [attr.aria-pressed]="theme.isDark()" (click)="choose(theme.code(), true)">Donker</button></div></div>
