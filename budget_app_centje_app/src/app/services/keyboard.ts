@@ -1,6 +1,6 @@
 import { Service } from '@angular/core';
 
-const FIELD = '.drieluik input:not([type=radio])';
+const FIELD = '.scherm input:not([type=radio])';
 
 // Het toetsenbord van de iPhone. De app past zich aan de vrije hoogte aan en de kaders blijven even groot:
 // het scherm scrolt naar het veld dat open staat.
@@ -12,8 +12,11 @@ export class Keyboard {
     document.addEventListener('pointerup', (event) => {
       const field = document.activeElement as HTMLElement | null;
       const target = event.target as HTMLElement;
-      if (field?.matches(FIELD) && (target.closest('.klaar') || !target.closest('input:not([type=radio]), label.veldrij, .bedrag'))) field.blur();
+      if (field?.matches(FIELD) && (target.closest('.klaar') || !target.closest('input:not([type=radio]), label'))) field.blur();
     }, true);
+
+    // De iPhone schuift de pagina soms op voor het toetsenbord. Daarna staat ze weer bovenaan.
+    document.addEventListener('focusout', () => setTimeout(() => document.activeElement?.matches('input:not([type=radio]), textarea') || scrollTo(0, 0), 50));
 
     const viewport = window.visualViewport;
     if (!viewport || window.top !== window) return;
@@ -25,7 +28,7 @@ export class Keyboard {
   }
 
   private resize(open: boolean, height: number) {
-    const frames = [...document.querySelectorAll<HTMLElement>('.drieluik > .kader')];
+    const frames = [...document.querySelectorAll<HTMLElement>('.drieluik > .kader, .invoer > *')];
     if (open && !document.body.classList.contains('toetsen')) {
       const heights = frames.map((frame) => frame.offsetHeight);
       frames.forEach((frame, i) => {

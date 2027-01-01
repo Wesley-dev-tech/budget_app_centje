@@ -1,63 +1,56 @@
-import { Component, ElementRef, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
-import { ScrollHint, scrollToChosen } from '../../directives/scroll-hint';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { TypeCode } from '../../models/category';
 import { Change } from '../../models/change';
 import { FrequencyCode, Recurrence, Transaction } from '../../models/transaction';
-import { DatePicker } from '../../components/date-picker/date-picker';
+import { CategoryStrip } from '../../components/category-strip/category-strip';
+import { Choice, ChoiceDialog } from '../../components/choice-dialog/choice-dialog';
+import { DescriptionDialog } from '../../components/description-dialog/description-dialog';
+import { MonthCalendar } from '../../components/month-calendar/month-calendar';
+import { YearMonths } from '../../components/year-months/year-months';
 import { Changes } from '../../services/changes';
-import { capitalize, dayOf, formatDate, monthName, monthOf } from '../../services/dates';
+import { dayOf, monthName, monthOf, shortDate } from '../../services/dates';
 import { Draft } from '../../services/draft';
 import { Ledger } from '../../services/ledger';
 import { euro, parseAmount, plain } from '../../services/money';
 import { Notices } from '../../services/notices';
-import { Scope, changeSeries, newTransaction } from '../../services/series';
+import { Scope, changeSeries, datesIn, newTransaction } from '../../services/series';
 import { View } from '../../services/view';
 
 type Values = Omit<Transaction, 'id' | 'createdAt'>;
 
-// Inkomsten of uitgaven toevoegen of wijzigen: het bedrag, de categorie, en daaronder de details
+const RHYTHM = { never: 'Nooit', week: 'Elke week', month: 'Elke maand' };
+
+// Inkomsten of uitgaven toevoegen of wijzigen: het bedrag, de categorie, de datum, en twee tegels met de details
 @Component({
   selector: 'app-transaction-form',
-  imports: [DatePicker, ScrollHint],
+  imports: [CategoryStrip, ChoiceDialog, DescriptionDialog, MonthCalendar, YearMonths],
   host: { style: 'display:contents' },
   template: `
-    <form class="scherm drieluik" novalidate (submit)="save($event)">
-      <section class="kader glas">
-        <div class="titelrij"><button type="button" class="pijl" aria-label="Terug" (click)="back()"><i class="fa-solid fa-chevron-left"></i></button><h1>{{ name() }} {{ draft.editing() ? 'wijzigen' : 'toevoegen' }}</h1></div>
-        <div class="bedrag"><span aria-hidden="true">€</span><input inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0,00" aria-label="Bedrag" aria-describedby="amount-error" [value]="draft.amount()" (input)="draft.amount.set($any($event.target).value); amountError.set('')" (blur)="tidyAmount()" (keydown.enter)="finish($event)"><button type="button" class="klaar" aria-label="Bedrag bevestigen"><i class="fa-solid fa-check"></i></button></div>
-        <div class="fout" id="amount-error" role="alert">{{ amountError() }}</div>
-      </section>
-      <section class="kader glas smal">
-        <fieldset class="keuzevak" aria-label="Categorie" [attr.data-rijen]="rows()"><div class="keuzes" appScrollHint #choices>
-          @for (category of categories(); track category.id) {
-            <input type="radio" class="btn-check" name="category" [id]="'category-' + category.id" [checked]="category.id === draft.categoryId()" (change)="draft.categoryId.set(category.id); categoryError.set('')"><label class="tegel" [attr.for]="'category-' + category.id"><i class="fa-solid" [class]="'fa-' + category.icon"></i><span>{{ category.name }}</span></label>
-          }
-          <button type="button" class="tegel nieuw" (click)="newCategory()"><i class="fa-solid fa-plus"></i><span>Nieuwe</span></button>
-          @for (empty of fillers(); track $index) { <span class="tegel leeg"></span> }
-        </div></fieldset>
-        <div class="fout" role="alert">{{ categoryError() }}</div>
-      </section>
-      <section class="kader glas velden">
-        <label class="veldrij"><i class="fa-solid fa-pen"></i><input maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Omschrijving" aria-label="Omschrijving" [value]="draft.description()" (input)="draft.description.set($any($event.target).value)" (keydown.enter)="finish($event)"></label>
-        <app-date-picker [(date)]="draft.date" />
-        <div class="veldrij" role="group" aria-label="Herhalen"><i class="fa-solid fa-repeat"></i><span>Herhalen</span><div class="ritme">
-          @for (option of rhythms; track option.label) {
-            <input type="radio" class="btn-check" name="rhythm" [id]="'rhythm-' + option.label" [checked]="option.value === draft.rhythm()" (change)="draft.rhythm.set(option.value)"><label [attr.for]="'rhythm-' + option.label">{{ option.label }}</label>
-          }
-        </div></div>
-        @if (scopes().length) {
-          <fieldset aria-label="Wijzigen of verwijderen voor"><div class="bereik">
-            @for (option of scopes(); track option.value) {
-              <input type="radio" class="btn-check" name="scope" [id]="'scope-' + option.value" [checked]="option.value === draft.scope()" (change)="draft.scope.set(option.value)"><label class="tegel" [attr.for]="'scope-' + option.value">{{ option.label }}</label>
-            }
-          </div></fieldset>
-        }
-        <div class="row g-2">
-          @if (draft.editing()) { <div class="col-6"><button type="button" class="knop licht" [disabled]="!ledger.isReady()" (click)="remove()"><i class="fa-solid fa-trash-can"></i>Verwijderen</button></div> }
-          <div class="col"><button type="submit" class="knop framboos" [disabled]="!ledger.isReady()"><i class="fa-solid fa-check"></i>Bewaren</button></div>
-        </div>
-      </section>
+    <form class="scherm invoer" novalidate (submit)="save($event)">
+      <div class="maandbalk glas"><button type="button" aria-label="Terug" (click)="back()"><span class="gezicht"><i class="fa-solid fa-chevron-left"></i></span></button><h1>{{ name() }} {{ draft.editing() ? 'wijzigen' : 'toevoegen' }}</h1></div>
+      <label class="donker bedragtegel"><small id="amount-error" aria-live="polite" [class.mis]="amountError()">{{ amountError() || 'Bedrag' }}</small>
+        <span class="bedragveld"><span aria-hidden="true">€</span><input inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0,00" aria-label="Bedrag" aria-describedby="amount-error" [value]="draft.amount()" (input)="draft.amount.set($any($event.target).value); amountError.set('')" (blur)="tidyAmount()" (keydown.enter)="finish($event)"><button type="button" class="klaar" aria-label="Bedrag bevestigen"><i class="fa-solid fa-check"></i></button></span>
+      </label>
+      <app-category-strip [categories]="categories()" [chosen]="draft.categoryId()" [error]="categoryError()" (picked)="draft.categoryId.set($event); categoryError.set('')" (created)="newCategory()" />
+      <section class="kader glas datumkader" role="group" aria-label="Datum"><app-month-calendar [date]="draft.date()" (picked)="draft.date.set($event)" /></section>
+      <div class="detailtegels">
+        <button type="button" class="glas detailtegel" (click)="openRhythm()"><i class="fa-solid fa-repeat"></i><small>Herhalen</small><b>{{ rhythmText() }}</b></button>
+        <button type="button" class="glas detailtegel" (click)="dialog.set('description')"><i class="fa-solid fa-pen"></i><small>Omschrijving</small><b [class.leeg]="!draft.description()">{{ draft.description() || 'Geen' }}</b></button>
+      </div>
+      <div class="knoppen">
+        @if (draft.editing()) { <button type="button" class="knop licht" [disabled]="!ledger.isReady()" (click)="remove()"><i class="fa-solid fa-trash-can"></i>Verwijderen</button> }
+        <button type="submit" class="knop framboos" [disabled]="!ledger.isReady()"><i class="fa-solid fa-check"></i>Bewaren</button>
+      </div>
     </form>
+    <app-description-dialog [open]="dialog() === 'description'" [text]="draft.description()" (saved)="draft.description.set($event); dialog.set(null)" (closed)="dialog.set(null)" />
+    <app-choice-dialog icon="repeat" title="Herhalen" subtitle="Hoe vaak komt dit bedrag terug?" [open]="dialog() === 'rhythm'" [choices]="rhythms" [(chosen)]="rhythm" (confirmed)="draft.rhythm.set(rhythm()); dialog.set(null)" (closed)="dialog.set(null)">
+      <app-month-calendar [date]="draft.date()" [marked]="repeated()" [readOnly]="true" />
+    </app-choice-dialog>
+    <app-choice-dialog [icon]="next() ? 'pen' : 'trash-can'" [title]="name() + (next() ? ' wijzigen' : ' verwijderen')" [subtitle]="scopeQuestion()" [button]="next() ? 'Bewaren' : 'Verwijderen'" [buttonIcon]="next() ? 'check' : 'trash-can'" [open]="dialog() === 'scope'" [choices]="scopes()" [(chosen)]="scope" (confirmed)="complete(next(), scope())" (closed)="dialog.set(null)">
+      @if (draft.editing(); as occurrence) {
+        @if (isWeekly()) { <app-month-calendar [date]="occurrence.date" [marked]="affected()" [readOnly]="true" /> } @else { <app-year-months [date]="occurrence.date" [marked]="affected()" /> }
+      }
+    </app-choice-dialog>
   `,
 })
 export class TransactionForm {
@@ -67,12 +60,12 @@ export class TransactionForm {
   private readonly changes = inject(Changes);
   private readonly notices = inject(Notices);
   private readonly view = inject(View);
-  private readonly choices = viewChild.required<ElementRef<HTMLElement>>('choices');
 
+  protected readonly dialog = signal<'description' | 'rhythm' | 'scope' | null>(null);
+  protected readonly next = signal<Values | null>(null);   // wat er bewaard wordt, null = verwijderen
   protected readonly amountError = signal('');
   protected readonly categoryError = signal('');
   protected readonly name = computed(() => (this.draft.type() === 'income' ? 'Inkomsten' : 'Uitgaven'));
-  protected readonly rhythms: { value: FrequencyCode | null; label: string }[] = [{ value: null, label: 'Nooit' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Maand' }];
 
   // Een verwijderde categorie blijft kiesbaar bij wat er al mee bewaard is
   protected readonly categories = computed(() => {
@@ -80,27 +73,51 @@ export class TransactionForm {
     const used = this.draft.editing()?.category;
     return used?.id && !list.some((c) => c.id === used.id) ? [...list, used] : list;
   });
-  // Zo hoog blijft het kader, de rest scrolt. De lege vakjes vullen de laatste rij aan.
-  protected readonly rows = computed(() => (this.draft.editing()?.recurrence ? 2 : 3));
-  protected readonly fillers = computed(() => {
-    const count = this.categories().length + 1;
-    return Array(Math.max(this.rows() * 3, Math.ceil(count / 3) * 3) - count).fill(0);
+
+  protected readonly rhythmText = computed(() => RHYTHM[this.draft.rhythm() ?? 'never']);
+
+  // Dag 31 blijft dag 31, ook als je een keer wijzigt die op de 28ste viel
+  private readonly dayOfMonth = computed(() => {
+    const old = this.draft.editing();
+    const date = this.draft.date();
+    return old?.recurrence?.dayOfMonth && old.date === date ? old.recurrence.dayOfMonth : dayOf(date);
+  });
+
+  protected readonly rhythms: Choice<FrequencyCode | null>[] = [
+    { value: null, icon: 'calendar-day', name: RHYTHM.never },
+    { value: 'week', icon: 'calendar-week', name: RHYTHM.week },
+    { value: 'month', icon: 'calendar', name: RHYTHM.month },
+  ];
+
+  // De keuze in de pop-up, met de dagen waarop het bedrag dan terugkomt
+  protected readonly rhythm = signal<FrequencyCode | null>(null);
+  protected readonly repeated = computed(() => {
+    const rule = this.recurrence(this.rhythm());
+    return (month: string) => datesIn(month, this.draft.date(), rule);
   });
 
   // Waarvoor geldt de wijziging? Enkel bij iets dat terugkomt.
-  protected readonly scopes = computed<{ value: Scope; label: string }[]>(() => {
+  protected readonly scope = signal<Scope>('one');
+  protected readonly isWeekly = computed(() => this.draft.editing()?.recurrence?.frequencyCode === 'week');
+  protected readonly scopeQuestion = computed(() => {
+    const periods = this.isWeekly() ? 'weken' : 'maanden';
+    return this.next() ? `Voor welke ${periods} geldt dit?` : `Welke ${periods} wil je verwijderen?`;
+  });
+  protected readonly scopes = computed<Choice<Scope>[]>(() => {
     const occurrence = this.draft.editing();
     if (!occurrence?.recurrence) return [];
-    const weekly = occurrence.recurrence.frequencyCode === 'week';
-    const when = weekly ? formatDate(occurrence.date, { day: 'numeric', month: 'short' }).replace('.', '') : monthName(occurrence.date);
-    const one = { value: 'one' as const, label: 'Alleen ' + when };
-    if (!this.draft.isLater()) return [one, { value: 'all', label: 'Vanaf ' + when }];
-    return [one, { value: 'from', label: 'Vanaf ' + when }, { value: 'all', label: 'Alles' }];
+    const when = this.isWeekly() ? shortDate(occurrence.date, { day: 'numeric', month: 'short' }) : monthName(occurrence.date);
+    const one = { value: 'one' as const, icon: 'calendar-day', name: 'Alleen ' + when };
+    const later = { icon: 'forward', name: 'Vanaf ' + when };
+    if (!this.draft.isLater()) return [one, { ...later, value: 'all' }];
+    return [one, { ...later, value: 'from' }, { value: 'all', icon: 'layer-group', name: this.isWeekly() ? 'Alle weken' : 'Alle maanden' }];
   });
-
-  constructor() {
-    afterNextRender(() => scrollToChosen(this.choices().nativeElement));
-  }
+  protected readonly affected = computed(() => {
+    const occurrence = this.draft.editing()!;
+    const scope = this.scope();
+    return (month: string) => datesIn(month, occurrence.start, occurrence.recurrence)
+      .filter((date) => scope === 'all' || (scope === 'from' ? date >= occurrence.date : date === occurrence.date));
+  });
 
   // Rechtstreeks op deze pagina beland, bv. met de terugknop: dan begint er een leeg formulier
   ngOnInit() {
@@ -116,6 +133,11 @@ export class TransactionForm {
   protected finish(event: Event) {
     event.preventDefault();
     (event.target as HTMLElement).blur();
+  }
+
+  protected openRhythm() {
+    this.rhythm.set(this.draft.rhythm());
+    this.dialog.set('rhythm');
   }
 
   protected newCategory() {
@@ -137,33 +159,31 @@ export class TransactionForm {
     this.amountError.set(amountCents ? '' : 'Vul een bedrag in, bijvoorbeeld 12,50');
     this.categoryError.set(categoryId ? '' : 'Kies een categorie');
     if (!amountCents || !categoryId) return;
-    const date = this.draft.date();
-    const values: Values = { categoryId, amountCents, description: this.draft.description().trim(), date, recurrence: this.recurrence() };
-    const series = !!this.draft.editing()?.recurrence;
-    const title = this.draft.editing() ? 'Wijziging bewaard' : `${this.name()} toegevoegd`;
-    // Vanuit Maand: daarna staat de maand van dit bedrag er
-    if (this.draft.returnTo === 'maand' && !(series && this.draft.scope() === 'all')) this.view.chosenMonth.set(monthOf(date));
-    this.complete(values, title, values);
+    this.ask({ categoryId, amountCents, description: this.draft.description(), date: this.draft.date(), recurrence: this.recurrence(this.draft.rhythm()) });
   }
 
   protected remove() {
-    this.complete(null, `${this.name()} verwijderd`, this.draft.editing()!);
+    this.ask(null);
   }
 
-  // Dag 31 blijft dag 31, ook als je een keer wijzigt die op de 28ste viel
-  private recurrence(): Recurrence | null {
-    const frequencyCode = this.draft.rhythm();
-    if (!frequencyCode) return null;
-    const old = this.draft.editing();
-    const date = this.draft.date();
-    const dayOfMonth = old?.recurrence?.dayOfMonth && old.date === date ? old.recurrence.dayOfMonth : dayOf(date);
-    return { frequencyCode, dayOfMonth: frequencyCode === 'month' ? dayOfMonth : null, endDate: null };
+  // Komt dit terug, dan vraagt een pop-up eerst waarvoor het geldt
+  private ask(next: Values | null) {
+    this.next.set(next);
+    if (!this.draft.editing()?.recurrence) return this.complete(next, 'all');
+    this.scope.set('one');
+    this.dialog.set('scope');
   }
 
-  private complete(next: Values | null, title: string, shown: Values) {
+  private recurrence(frequencyCode: FrequencyCode | null): Recurrence | null {
+    return frequencyCode && { frequencyCode, dayOfMonth: frequencyCode === 'month' ? this.dayOfMonth() : null, endDate: null };
+  }
+
+  protected complete(next: Values | null, scope: Scope) {
     const occurrence = this.draft.editing();
     const old = occurrence && this.ledger.transaction(occurrence.id);
-    const scope = this.draft.scope();
+    const title = !next ? `${this.name()} verwijderd` : occurrence ? 'Wijziging bewaard' : `${this.name()} toegevoegd`;
+    // Vanuit Maand: daarna staat de maand van dit bedrag er
+    if (next && this.draft.returnTo === 'maand' && !(occurrence?.recurrence && scope === 'all')) this.view.chosenMonth.set(monthOf(next.date));
     this.back();
     if (occurrence && !old) return this.notices.error('Niet gevonden', 'Dit bedrag bestaat niet meer.');
     let changes: Change[];
@@ -175,15 +195,16 @@ export class TransactionForm {
     } else {
       changes = [{ kind: 'transaction', id: old.id, from: old, to: next && { ...next, id: old.id, createdAt: old.createdAt } }];
     }
-    this.changes.perform(changes, title, this.summary(shown));
+    this.changes.perform(changes, title, this.summary(next ?? occurrence!));
   }
 
-  private summary({ amountCents, categoryId, date, recurrence }: Values): [string, string][] {
+  private summary({ amountCents, categoryId, description, date, recurrence }: Values): [string, string][] {
     return [
       ['Bedrag', euro(amountCents)],
       ['Categorie', this.ledger.category(categoryId)?.name ?? 'Andere'],
-      ['Datum', capitalize(formatDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).replaceAll('.', ''))],
-      ['Herhalen', !recurrence ? 'Nooit' : recurrence.frequencyCode === 'week' ? 'Elke week' : 'Elke maand'],
+      ['Omschrijving', description || 'Geen'],
+      ['Datum', shortDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })],
+      ['Herhalen', RHYTHM[recurrence?.frequencyCode ?? 'never']],
     ];
   }
 }

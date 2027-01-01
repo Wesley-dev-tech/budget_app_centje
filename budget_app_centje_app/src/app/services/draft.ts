@@ -4,7 +4,6 @@ import { FrequencyCode, Occurrence } from '../models/transaction';
 import { Clock } from './clock';
 import { monthOf } from './dates';
 import { plain } from './money';
-import { Scope } from './series';
 import { View } from './view';
 
 // Wat er al ingevuld is als het formulier opent, bv. de dag waarop getikt is
@@ -27,7 +26,6 @@ export class Draft {
   readonly date = signal(this.clock.today());
   readonly categoryId = signal<string | null>(null);
   readonly rhythm = signal<FrequencyCode | null>(null);
-  readonly scope = signal<Scope>('all');
 
   // Is dit een latere keer van een reeks? Dan kan je ook vanaf deze keer wijzigen.
   readonly isLater = computed(() => {
@@ -53,6 +51,5 @@ export class Draft {
     this.date.set(prefill.date ?? editing?.date ?? this.clock.today());
     this.categoryId.set(prefill.categoryId ?? editing?.categoryId ?? null);
     this.rhythm.set(editing?.recurrence?.frequencyCode ?? null);
-    this.scope.set(this.isLater() ? 'from' : 'all');
   }
 }

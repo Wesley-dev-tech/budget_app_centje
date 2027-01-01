@@ -24,8 +24,8 @@ export class ComingSoon {
   private readonly view = inject(View);
   private readonly draft = inject(Draft);
 
-  // Vanuit een pop-up geopend: dan ga je terug naar die pop-up (services/sheets.ts)
+  // Terug naar het formulier of naar Instellingen
   protected back() {
-    this.view.go(this.view.page() === 'categorie' && this.draft.categoryFrom === 'settings' ? 'instellingen' : this.draft.returnTo);
+    this.view.go(this.draft.categoryFrom === 'settings' ? 'instellingen' : this.draft.type() === 'income' ? 'inkomsten' : 'uitgaven');
   }
 }
