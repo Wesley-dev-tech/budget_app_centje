@@ -9,7 +9,7 @@ Centje is a budget app for the iPhone, made as an installable web app (PWA). You
 
 ## Status
 
-The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, your profile and the two color themes. The other screens and pop-ups show that they are coming soon. Centje is not online yet.
+The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, your profile, your password and the two color themes. The other screens and pop-ups show that they are coming soon. Centje is not online yet.
 
 ## What it does
 
@@ -19,6 +19,7 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 - **Add and change:** an amount, a category, a day in the calendar and a description. An entry can come back every week or every month, and the calendar shows right away on which days. Change or delete a recurring entry once, from now on or everywhere.
 - **Settings:** open the app with a PIN code or Face ID, change your PIN code and log out.
 - **Your profile:** your photo, name and e-mail address. A new address needs your password and a code from an e-mail.
+- **Your password:** while you type, you see what is still missing and whether the password is weak, good or strong.
 - **Two color themes:** pink or olive, both in light and dark. You see the theme right away, and it is saved with your account.
 - **Your own categories:** a name and one of 60 icons. Change or delete them later: entries that already use a deleted category keep its name.
 - **Save as PDF:** a month or a whole year as a document with the same tiles as the app: the totals, the expenses per category and every entry by date. A quiet month fits on one page, a busy one continues on the next. It uses the colors of your theme, and the pop-up shows it before you save it.
@@ -29,7 +30,7 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 
 ![Two pages of the PDF: a month on one page, and the first page of a year](docs/pdf.webp)
 
-Coming next: the other pop-ups of the settings.
+Coming next: the last pop-ups of the settings and the login screens.
 
 Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old accounting habits die hard.
 
@@ -66,7 +67,8 @@ Fonts and icons are part of the app, so it doesn't load anything from a CDN.
 - Row Level Security in the database: even with a mistake in a query, a user only gets their own rows.
 - The API connects with a limited database role that can only do what the app needs.
 - All queries use parameters, and every input is checked by the API and again by the database.
-- Limits on logins and codes, and passwords that have leaked before are refused.
+- A password has at least 12 characters with a capital letter, a digit and a special character. The app shows whether it is weak, good or strong.
+- Limits on logins and codes.
 - A strict Content Security Policy, and only the app itself can change data from a browser.
 - The app opens with a PIN code or Face ID, and after 5 wrong codes the password is needed.
 - Secret keys are only in `.env`, which never goes to GitHub.
