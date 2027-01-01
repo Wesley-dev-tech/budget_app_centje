@@ -3,12 +3,9 @@ import { CategoryStrip } from '../../components/category-strip/category-strip';
 import { IconPicker } from '../../components/icon-picker/icon-picker';
 import { Category } from '../../models/category';
 import { Changes } from '../../services/changes';
-import { Clock } from '../../services/clock';
 import { Draft } from '../../services/draft';
 import { ICONS } from '../../services/icons';
 import { Ledger } from '../../services/ledger';
-import { euro } from '../../services/money';
-import { Card } from '../../services/notices';
 import { View } from '../../services/view';
 
 // Een eigen categorie maken, wijzigen of verwijderen: de naam, de eigen categorieen en een icoon
@@ -36,7 +33,6 @@ export class CategoryForm {
   private readonly draft = inject(Draft);
   private readonly changes = inject(Changes);
   private readonly view = inject(View);
-  private readonly clock = inject(Clock);
   private readonly picker = viewChild.required(IconPicker);
   private readonly strip = viewChild.required(CategoryStrip);
 
@@ -109,19 +105,11 @@ export class CategoryForm {
     }
   }
 
-  // De categorie zoals ze er na de wijziging uitziet, met wat ermee gebeurd is
-  private summary(category: Category): Card {
-    const { name, icon } = this.ledger.category(category.id) ?? category;
-    const { count, amountCents } = this.ledger.usageOf(category.id, this.clock.today());
-    const isIncome = category.typeCode === 'income';
-    return {
-      icon, name, label: 'Categorie',
-      tiles: [
-        { icon: isIncome ? 'plus' : 'minus', label: 'Soort', value: isIncome ? 'Inkomsten' : 'Uitgaven' },
-        { icon: 'list-ul', label: 'Categorieën', value: `${this.own().length} eigen` },
-        { icon: 'repeat', label: 'Gebruikt', value: count ? `${count} keer` : 'Nog niet' },
-        { icon: 'coins', label: 'Totaal', value: euro(amountCents) },
-      ],
-    };
+  // Wat er na de wijziging met de categorie is, ook als ze ongedaan gemaakt wordt
+  private summary(category: Category): string {
+    const current = this.ledger.category(category.id);
+    const list = category.typeCode === 'income' ? 'inkomsten' : 'uitgaven';
+    if (current && !current.archived) return `${current.name} staat bij je ${list}.`;
+    return `${category.name} staat niet meer bij je ${list}.${current ? ' Je oude bedragen blijven bewaard.' : ''}`;
   }
 }

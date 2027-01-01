@@ -1,7 +1,7 @@
 import { Service, inject } from '@angular/core';
 import { Change } from '../models/change';
 import { Ledger } from './ledger';
-import { Details, Notices } from './notices';
+import { Notices } from './notices';
 
 // Voert wijzigingen uit en toont de melding, met de mogelijkheid om ze ongedaan te maken
 @Service()
@@ -10,8 +10,8 @@ export class Changes {
   private readonly notices = inject(Notices);
 
   // Zonder titel komt er geen melding. Geeft terug of het gelukt is.
-  // De inhoud van de melding wordt pas na de wijziging bepaald, zo klopt ze ook na ongedaan maken.
-  perform(changes: Change[], title = '', details: () => Details = () => [], canUndo = true): boolean {
+  // De tekst van de melding wordt pas na de wijziging bepaald, zo klopt ze ook na ongedaan maken.
+  perform(changes: Change[], title = '', text: () => string = () => '', canUndo = true): boolean {
     const example = this.ledger.isExample();
     let done: Change[];
     try {
@@ -23,9 +23,9 @@ export class Changes {
     const undo = () => {
       if (this.ledger.isExample() !== example) return;   // intussen van of naar het voorbeeld gegaan
       const reversed = done.map((c) => ({ ...c, from: c.to, to: c.from }) as Change).reverse();
-      this.perform(reversed, 'Ongedaan gemaakt', details, false);
+      this.perform(reversed, 'Ongedaan gemaakt', text, false);
     };
-    if (title) this.notices.success(title, details(), canUndo ? undo : undefined);
+    if (title) this.notices.success(title, text(), canUndo ? undo : undefined);
     return true;
   }
 }

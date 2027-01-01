@@ -195,17 +195,15 @@ export class TransactionForm {
     } else {
       changes = [{ kind: 'transaction', id: old.id, from: old, to: next && { ...next, id: old.id, createdAt: old.createdAt } }];
     }
-    const details = this.summary(next ?? occurrence!);
-    this.changes.perform(changes, title, () => details);
+    const text = this.summary(next ?? occurrence!, scope);
+    this.changes.perform(changes, title, () => text);
   }
 
-  private summary({ amountCents, categoryId, description, date, recurrence }: Values): [string, string][] {
-    return [
-      ['Bedrag', euro(amountCents)],
-      ['Categorie', this.ledger.category(categoryId)?.name ?? 'Andere'],
-      ['Omschrijving', description || 'Geen'],
-      ['Datum', shortDate(date, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })],
-      ['Herhalen', RHYTHM[recurrence?.frequencyCode ?? 'never']],
-    ];
+  // Bv. "Huur, € 700,00 op 1 januari 2027, elke maand."
+  private summary({ amountCents, categoryId, date, recurrence }: Values, scope: Scope): string {
+    const category = this.ledger.category(categoryId)?.name ?? 'Andere';
+    const day = shortDate(date, { day: 'numeric', month: 'long', year: 'numeric' });
+    const repeats = recurrence && scope !== 'one' ? `, ${RHYTHM[recurrence.frequencyCode].toLowerCase()}` : '';
+    return `${category}, ${euro(amountCents)} op ${day}${repeats}.`;
   }
 }

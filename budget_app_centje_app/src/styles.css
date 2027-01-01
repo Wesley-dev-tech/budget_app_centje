@@ -61,7 +61,6 @@ fieldset{min-width:0}
 .knop:active,.rond:active,.tegel:active,.actie:active,.toets:active{transform:scale(.96)}
 .knop:disabled,.actie:disabled{opacity:.45}
 .vak{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:14px;background:var(--glas-tint);box-shadow:var(--licht-binnen)}
-.vak.in{background:var(--framboos);color:var(--wit)}
 .kopje{flex:none;display:flex;align-items:center;justify-content:space-between;height:24px;font-size:15px;font-weight:600}
 .kopje h2{font-size:15px}.kopje small{font-weight:400}.kopje b{font:700 15px/1 var(--kop)}
 .noot{margin:0;font-size:13px;line-height:1.4;text-align:center}
@@ -323,22 +322,12 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .pdfkeuze .detailtegel b:nth-child(2){grid-row:1/3}
 .periodetegel{min-width:0;display:grid;grid-template-columns:38px minmax(0,1fr) 38px;align-items:center;border-radius:14px;text-align:center}.periodetegel button{height:100%;display:grid;place-items:center}
 .periodetegel i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--framboos);background:var(--wit)}.periodetegel b{display:block;font:700 15px/20px var(--kop)}.periodetegel small{display:block;line-height:1.2}
-.gegevens{margin:0;border-radius:12px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}
-.gegevens div{display:flex;align-items:center;justify-content:space-between;gap:14px;height:38px;padding:0 12px}
-.gegevens div+div{border-top:1px solid var(--blos)}
-.gegevens dt{font-weight:400}.gegevens dd{margin:0;min-width:0;font:700 15px/1.3 var(--kop);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.berichtlogo{flex:none;width:52px;height:52px;margin:auto auto 8px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--wit);background:var(--framboos)}
-/* is er plaats genoeg, dan staat het icoon groot bovenaan */
-@container venster (min-height:380px){.bericht .venster-kop{flex-direction:column;gap:8px;padding:16px 14px 12px;text-align:center}.bericht .venster-kop .vak{width:52px;height:52px;border-radius:50%;font-size:20px}.bericht .venster-kop .tekst{flex:none}}
-.bericht>h2{flex:none;padding:0 14px;text-align:center}
-.berichttekst{flex:none;margin:12px 0 auto;padding:0 14px;text-align:center;line-height:1.4}
+/* elke melding: een tegel met een icoon, een titel en een zin van hoogstens 3 regels, eronder de knoppen. Het icoon staat zo altijd op dezelfde plaats. */
+.berichtvak{flex:1;min-height:0;margin:14px 14px 0;padding:14px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:14px;text-align:center;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}
+.berichtvak h2{font-size:20px}.berichtvak p{max-width:28ch;min-height:4.35em;margin:0;font-size:15px;line-height:1.45;overflow-wrap:anywhere;text-wrap:balance}
+.berichtlogo{flex:none;width:72px;height:72px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:var(--wit);background:var(--framboos);box-shadow:var(--licht-binnen)}
 .bericht .venster-voet{padding-top:10px}
-/* een kaart: bovenaan waarover het gaat, eronder 4 even grote tegels */
-.berichtkaart{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:8px;margin:0 14px}
-.berichtkaart .naamtegel{grid-column:1/-1;padding-right:14px;border-radius:14px}.berichtkaart .naamtegel small{align-self:end;line-height:1.3}.berichtkaart .naamtegel b{font:700 20px/1.25 var(--kop);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .venster .detailtegel{border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}.venster .detailtegel[aria-pressed=true]{background:var(--framboos);color:var(--wit)}.detailtegel[aria-pressed=true]>i{color:var(--wit);background:#ffffff33}
-/* de gegevens vullen het venster, elke regel even hoog */
-.bericht .gegevens{flex:1;min-height:0;margin:0 14px;display:grid;grid-auto-rows:minmax(0,1fr)}.bericht .gegevens div{height:auto;min-height:0}
 .tekstvak{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 14px 10px;padding:4px 14px 10px;border-radius:12px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}
 /* een blad met lijnen om op te schrijven */
 .tekstvak textarea{flex:1;min-height:0;width:100%;padding:0;border:0;outline:0;resize:none;background:none;color:inherit;font:500 17px/36px Figtree,system-ui,sans-serif;background:repeating-linear-gradient(#0000 0 35px,var(--roos) 35px 36px) local;-webkit-user-select:text;user-select:text}.tekstvak textarea::placeholder{color:var(--wijn);opacity:.6}

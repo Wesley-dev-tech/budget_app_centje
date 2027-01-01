@@ -192,7 +192,7 @@ export class LockScreenView {
         if (screen.purpose === 'email') {
           await this.account.confirmEmail(screen.email, code);
           this.lock.leave();
-          return this.notices.success('Gegevens bewaard', [['Naam', this.account.name()], ['E-mailadres', screen.email]]);
+          return this.notices.success('Gegevens bewaard', `Meld je voortaan aan met ${screen.email}.`);
         }
         try {
           if (screen.purpose === 'register') await this.account.confirmRegistration(screen.email, code, name, password);

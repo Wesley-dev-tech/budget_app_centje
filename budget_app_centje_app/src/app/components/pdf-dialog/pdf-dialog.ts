@@ -120,15 +120,8 @@ export class PdfDialog {
     try {
       const result = await saveFile(pdf.toPdf(pages, 'Centje ' + name), `Centje ${name}.pdf`);
       if (result === 'cancelled') return;
-      const count = pages.length;
-      const tiles = [
-        { icon: 'plus', label: 'Inkomsten', value: euro(this.income()) },
-        { icon: 'minus', label: 'Uitgaven', value: euro(this.expense()) },
-        { icon: 'wallet', label: this.balanceName(), value: euro(this.income() - this.expense()) },
-        { icon: 'file-lines', label: 'Document', value: `${count} ${count === 1 ? 'bladzijde' : 'bladzijden'}` },
-      ];
       this.dialogs.close();
-      if (result === 'saved') this.notices.success('De pdf is klaar', { icon: 'file-pdf', label: 'Overzicht', name, tiles });
+      if (result === 'saved') this.notices.success('De pdf is klaar', `Het overzicht van ${name.toLowerCase()} is bewaard.`);
     } catch {
       this.error.set('De pdf kon niet bewaard worden');
     }
