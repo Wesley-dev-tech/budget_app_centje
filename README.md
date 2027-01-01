@@ -9,7 +9,7 @@ Centje is a budget app for the iPhone, made as an installable web app (PWA). You
 
 ## Status
 
-The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses. The other screens and pop-ups show that they are coming soon. Centje is not online yet.
+The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, and saving a month or a year as a PDF. The other screens and pop-ups show that they are coming soon. Centje is not online yet.
 
 ## What it does
 
@@ -19,10 +19,13 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 - **Add and change:** an amount, a category, a day in the calendar and a description. An entry can come back every week or every month, and the calendar shows right away on which days. Change or delete a recurring entry once, from now on or everywhere.
 - **Settings:** open the app with a PIN code or Face ID, change your PIN code and log out.
 - **Your own categories:** a name and one of 60 icons. Change or delete them later: entries that already use a deleted category keep its name.
+- **Save as PDF:** a month or a whole year as a document with the same tiles as the app: the totals, the expenses per category and every entry by date. A quiet month fits on one page, a busy one continues on the next. The pop-up shows the document before you save it.
 - **Details everywhere:** tap an amount, a day, a week or a category and a pop-up shows every entry behind it.
 - **Offline first:** every change is saved on the phone and then sent to the database, as soon as there is a connection.
 
-Coming next: the pop-ups of the settings and saving a month or a year as a PDF.
+![Two pages of the PDF: a month on one page, and the first page of a year](docs/pdf.webp)
+
+Coming next: a second color theme, both themes in light and dark, and the pop-ups of the settings.
 
 Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old accounting habits die hard.
 
@@ -37,6 +40,7 @@ Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old ac
 | API documentation | Swagger UI (`public/docs.html` with `openapi.yaml`) and `requests.http` with examples |
 | App | Angular 22 with signals, one folder per component |
 | Look | Bootstrap 5.3, Font Awesome Free 6.7, Quicksand and Figtree, palette from [Coolors](https://coolors.co/4a1230-b5305f-e38fae-f7d9e3-fdf3f6-ffffff) |
+| PDF | drawn by the app itself, without a library and also offline |
 | PWA | the Angular service worker and a web app manifest |
 
 Fonts and icons are part of the app, so it doesn't load anything from a CDN.
@@ -116,10 +120,12 @@ budget_app_centje_api/
   public/           Swagger UI with openapi.yaml
 budget_app_centje_app/
   public/           Icons, fonts, logo and manifest
+  tools/            Makes the small fonts for the PDF
   src/app/
     pages/          One folder per screen
     components/     Parts of a screen, pop-ups and the lock
     services/       Data, calculations, sync and the lock
+    pdf/            The PDF: the layout, the fonts and the file
     directives/     Swiping, scrolling and pop-ups
     models/         The types of the data
     platform/       The connection with the API, and a demo version
