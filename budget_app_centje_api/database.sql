@@ -233,6 +233,6 @@ INSERT INTO categories (type_code, name, icon, is_savings) VALUES
   ('expense', 'Vrije tijd', 'champagne-glasses', false),
   ('expense', 'Sparen', 'piggy-bank', true),
   ('expense', 'Verzorging', 'spray-can-sparkles', false),
-  ('expense', 'Huishoudhulp', 'broom', false);
+  ('expense', 'Huishoudhulp', 'house-chimney-user', false);
 
 COMMIT;

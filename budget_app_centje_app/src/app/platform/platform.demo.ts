@@ -23,7 +23,7 @@ interface Profile {
 
 const STANDARD: Category[] = ([
   ['income', 'Cadeau', 'gift'], ['income', 'Terugbetaling', 'rotate-left'], ['income', 'Uitkering', 'building-columns'],
-  ['expense', 'Boodschappen', 'basket-shopping'], ['expense', 'Gezondheid', 'heart-pulse'], ['expense', 'Horeca', 'utensils'], ['expense', 'Huishoudhulp', 'broom'],
+  ['expense', 'Boodschappen', 'basket-shopping'], ['expense', 'Gezondheid', 'heart-pulse'], ['expense', 'Horeca', 'utensils'], ['expense', 'Huishoudhulp', 'house-chimney-user'],
   ['expense', 'Shoppen', 'bag-shopping'], ['expense', 'Sparen', 'piggy-bank'], ['expense', 'Vervoer', 'car'], ['expense', 'Verzorging', 'spray-can-sparkles'], ['expense', 'Vrije tijd', 'champagne-glasses'],
 ] as const).map(([typeCode, name, icon]) => ({ id: 'standaard-' + name.toLowerCase().replace(' ', ''), typeCode, name, icon, archived: false, isStandard: true, isSavings: name === 'Sparen' }));
 
