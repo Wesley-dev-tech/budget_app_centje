@@ -14,7 +14,7 @@ import { Logo } from '../logo/logo';
   host: { class: 'kop' },
   template: `
     <div class="merk"><app-logo />
-      <div class="merknaam"><strong>Centje</strong><small><span class="groetnaam">{{ greeting() }}</span><span class="groetdag">{{ day() }}</span></small></div>
+      <div class="merknaam"><strong>Centje</strong><small><span class="groetnaam">{{ greeting() }}</span><span class="groetdag">{{ day() }}</span><span class="groetdag kort">{{ shortDay() }}</span></small></div>
     </div>
     <div class="kopacties glas">
       <button type="button" aria-label="Bewaren als pdf" (click)="dialogs.open.set('pdf')"><span class="gezicht"><i class="fa-solid fa-file-arrow-down"></i></span></button>
@@ -28,5 +28,11 @@ export class AppHeader {
   protected readonly view = inject(View);
   private readonly clock = inject(Clock);
   protected readonly greeting = computed(() => (this.account.current() ? `Dag ${this.account.name()}` : 'Dag'));
-  protected readonly day = computed(() => `, ${formatDate(this.clock.today(), { weekday: 'short', day: 'numeric', month: 'long' }).replace('.', '')}`);
+  // Op een smalle iPhone staat de maand afgekort, zo blijft alles op 1 regel (styles.css)
+  protected readonly day = computed(() => this.dayWith('long'));
+  protected readonly shortDay = computed(() => this.dayWith('short'));
+
+  private dayWith(month: 'long' | 'short') {
+    return `, ${formatDate(this.clock.today(), { weekday: 'short', day: 'numeric', month, year: 'numeric' }).replaceAll('.', '')}`;
+  }
 }

@@ -28,6 +28,8 @@ fieldset{min-width:0}
 .merknaam{min-width:0}.merknaam strong{display:block;font:700 24px/1.15 var(--kop);letter-spacing:-.01em}
 .merknaam small{display:flex;font-size:13px;line-height:1.35;white-space:nowrap}
 .groetnaam{min-width:0;overflow:hidden;text-overflow:ellipsis}.groetdag{flex:none}
+.groetdag.kort{display:none}
+@media (max-width:409px){.groetdag{display:none}.groetdag.kort{display:inline}}
 /* de twee knoppen zitten samen in een glazen capsule, zoals in iOS */
 .kopacties{flex:none;display:flex;align-items:center;gap:2px;height:46px;padding:0 4px;border-radius:23px}
 .kopacties button{width:42px;height:44px;display:grid;place-items:center;font-size:18px;transition:transform .12s}.kopacties button:active{transform:scale(.92)}

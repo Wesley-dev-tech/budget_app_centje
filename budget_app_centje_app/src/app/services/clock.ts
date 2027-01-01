@@ -1,7 +1,7 @@
 import { Service, computed, signal } from '@angular/core';
 import { monthOf, todayText } from './dates';
 
-// De dag van vandaag. Blijft de app dagen open staan, dan klopt ze weer zodra je ernaar terugkeert.
+// De dag van vandaag. Ze verspringt om middernacht vanzelf, en klopt meteen weer als je naar de app terugkeert.
 @Service()
 export class Clock {
   private readonly date = signal(todayText());
@@ -9,8 +9,8 @@ export class Clock {
   readonly month = computed(() => monthOf(this.date()));
 
   constructor() {
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) this.date.set(todayText());
-    });
+    const update = () => this.date.set(todayText());
+    setInterval(update, 30_000);
+    document.addEventListener('visibilitychange', () => document.hidden || update());
   }
 }
