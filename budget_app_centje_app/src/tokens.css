@@ -7,7 +7,7 @@
    Kleur:   elke kleur is effen, nergens een verloop
      blos      achtergrond, met twee cirkels in roos achter het glas
      wit       het glas en zijn lichtranden
-     poeder    vakken in een kader en de pop-upvensters
+     poeder    het glas van de pop-upvensters
      roos      lijnen, sporen en de cirkels
      framboos  inkomsten, knoppen en wat gekozen is
      wijn      uitgaven, tekst en de donkere tegel op Home
@@ -27,9 +27,18 @@
 
 :root{
   --wijn:#4a1230;--framboos:#b5305f;--roos:#e38fae;--blos:#f7d9e3;--poeder:#fdf3f6;--wit:#ffffff;
-  --glas:#ffffffcc;                                    /* doorschijnend wit */
-  --licht:inset 1.500px 1.500px 0 -.5px var(--wit),inset -1.500px -1.500px 0 -.5px #ffffffcc,0 3px 10px #4a12301a;
+  /* liquid glass: helder glas waar de achtergrond doorheen schijnt, met een lichtrand, een gloed langs de randen en een zachte schaduw */
+  --glas:#ffffff8c;--glas-binnen:#ffffff8c;--glas-venster:#fdf3f6b3;--glas-tint:#e38fae47;
+  --licht:inset 0 0 0 1px #ffffff8c,inset 2px 2px 3px -1px var(--wit),inset -2px -2px 3px -1px #ffffffd9,inset 0 0 14px #ffffff99,0 1px 2px #4a123014,0 6px 18px #4a12302e;
+  --licht-binnen:inset 0 0 0 1px #ffffff80,inset 1.500px 1.500px 2px -1px var(--wit),0 1px 4px #4a123014;
+  --licht-donker:inset 0 0 0 1px #ffffff40,inset 1.500px 1.500px 1px -.5px #ffffff99,inset -1.500px -1.500px 1px -.5px #ffffff59,0 6px 18px #4a12303d;
   --rand:16px;--tussen:10px;
+  /* het formulier: de tegels zijn compact, de kalender krijgt al de rest en wordt zo een vierkant. Op een grote iPhone groeit het bedrag mee. */
+  --vrij:calc(100dvh - var(--boven) - 2*max(var(--tussen),calc(var(--onder) - 22px)));
+  --bedrag:clamp(64px,calc(var(--vrij) - 762px),88px);--tegel:50px;--detail:56px;
   --kop:Quicksand,system-ui,sans-serif;
   --boven:env(safe-area-inset-top,0px);--onder:env(safe-area-inset-bottom,0px);
 }
+
+/* wie op de iPhone "Maak minder doorzichtig" aanzet, krijgt effen vlakken */
+@media (prefers-reduced-transparency:reduce){:root{--glas:#fffffff2;--glas-binnen:var(--wit);--glas-venster:var(--poeder);--glas-tint:var(--blos)}}
