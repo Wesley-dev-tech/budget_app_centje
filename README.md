@@ -1,68 +1,126 @@
 # Budget_app_centje
 
-A  budget app as an installable web app (PWA), made for all mobile devices. You add your income and expenses, and the app works out the rest: what's left this month, where the money went and how the year is going. No account, no server and no tracking: everything stays on your own device. The interface is in Dutch.
+Centje is a budget app for the iPhone, made as an installable web app (PWA). You add your income and expenses, and the app works out the rest: what's left this month, where the money went and how the year is going. The interface is in Dutch.
 
-![Four screens of Centje: the month overview, the calendar, adding an expense and the year overview](docs/screenshot.webp)
+- `budget_app_centje_api`: the REST API, built with Node.js and Express 5.
+- `budget_app_centje_app`: the Angular 22 app, which uses the REST API.
+
+![Four screens of Centje: the home screen, the month with its calendar, the income of a month and the details of one day](docs/screenshot.webp)
+
+## Status
+
+The app is being built screen by screen. **Home** and **Maand** (month) are finished, with all their pop-ups. The other screens show that they are coming soon. Centje is not online yet.
 
 ## What it does
 
-- **Month and year overview:** the C of the logo is the gauge. The further it fills, the more of your income is spent.
-- **Breakdown per category:** tap a category and a sheet opens with every amount behind it.
-- **Calendar:** see at a glance on which days something came in or went out, and add an amount to a day with one tap.
-- **Monthly items:** enter rent or a subscription once and it comes back every month. Change it for one month, from this month on, or everywhere.
-- **Your own categories:** pick a name and an icon. Income and expenses each have their own set of icons.
-- **PDF:** save the month or the year you are looking at as a PDF, made on the device itself.
-- **Offline:** once it's on your home screen, the app works without an internet connection.
+- **Home:** what's left this month, the expenses of this week, what you saved this year, where the money goes and the latest entries. The C of the logo is the gauge: the further it fills, the more of your income is spent.
+- **Month:** income, expenses and what's left, a calendar with week numbers, and the expenses per week or per category.
+- **Details everywhere:** tap an amount, a day, a week or a category and a pop-up shows every entry behind it.
+- **Offline first:** every change is saved on the phone and then sent to the database, as soon as there is a connection.
+
+Coming next: adding and changing entries, recurring entries, your own categories, the year, the settings and saving a month or a year as a PDF.
 
 Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old accounting habits die hard.
 
 ## Built with
 
-- HTML, CSS and JavaScript (no framework, no build step)
-- [Bootstrap](https://getbootstrap.com/) 5.3.3 for the CSS and the grid
-- [Font Awesome](https://fontawesome.com/) Free 6.7.2 icons
-- Google Fonts: Quicksand and Figtree
-- Colour palette from [Coolors](https://coolors.co/4a1230-b5305f-e38fae-f7d9e3-fdf3f6-ffffff)
-- A service worker and a web app manifest for the PWA
-- A small PDF writer of its own, so there is no PDF library to load
+| Part | Technology |
+| --- | --- |
+| API | Node.js 22, Express 5 (REST, JSON) |
+| Database | PostgreSQL on Supabase, in 3NF with foreign keys |
+| Accounts | Supabase Auth, a JWT in an HttpOnly cookie |
+| E-mail | Resend, for the codes to confirm an e-mail address or choose a new password |
+| API documentation | Swagger UI (`public/docs.html` with `openapi.yaml`) and `requests.http` with examples |
+| App | Angular 22 with signals, one folder per component |
+| Look | Bootstrap 5.3, Font Awesome Free 6.7, Quicksand and Figtree, palette from [Coolors](https://coolors.co/4a1230-b5305f-e38fae-f7d9e3-fdf3f6-ffffff) |
+| PWA | the Angular service worker and a web app manifest |
 
-Everything is stored locally in `vendor/`, so the app doesn't need a CDN.
+Fonts and icons are part of the app, so it doesn't load anything from a CDN.
+
+## Database
+
+![The tables of the database and their relations](docs/database.webp)
+
+`budget_app_centje_api/database.sql` creates all tables, relations, rights and the standard categories.
+
+- Whether an entry is income or an expense follows from its category, so that is stored only once.
+- Totals are never stored: they are always calculated from the entries.
+- A recurring entry is 1 row with a rule (every week or every month), not a row for every time it comes back.
+
+## Security
+
+- The JWT is in an HttpOnly, SameSite=Strict cookie, so no script can read it. Logging out also ends the session on the server.
+- Middleware checks the JWT on every protected route. The id of the user always comes from the JWT, never from the request.
+- Row Level Security in the database: even with a mistake in a query, a user only gets their own rows.
+- The API connects with a limited database role that can only do what the app needs.
+- All queries use parameters, and every input is checked by the API and again by the database.
+- Limits on logins and codes, and passwords that have leaked before are refused.
+- A strict Content Security Policy, and only the app itself can change data from a browser.
+- The app locks itself. It opens with a PIN code or Face ID, and after 5 wrong codes the password is needed.
+- Secret keys are only in `.env`, which never goes to GitHub.
 
 ## Run it locally
 
-A service worker doesn't run from `file://`, so serve the folder with any static web server:
+Needed: Node.js 22 or newer and a Supabase project.
 
-```bash
-git clone https://github.com/Wesley-dev-tech/budget_app.git
-cd budget_app
-python3 -m http.server 8000
+### Step 1: the database
+
+Run the full content of `budget_app_centje_api/database.sql` in the SQL Editor of Supabase. Then give the role of the API a password and allow your own e-mail address, because only addresses on this list can make an account:
+
+```sql
+ALTER ROLE centje_api LOGIN PASSWORD 'choose-a-long-password';
+INSERT INTO private.allowed_emails (email) VALUES ('you@example.com');
 ```
 
-Then open http://localhost:8000.
+### Step 2: the API (port 3000)
 
-## Install it on an iPhone
+```bash
+cd budget_app_centje_api
+npm install
+```
 
-Open the app in Safari, tap the share button and choose "Add to Home Screen". Do this before you enter anything: the app on your home screen keeps its own data, separate from Safari.
+Copy `.env.example` to `.env` and fill in the values. `.env.example` explains every key. Then start the API:
+
+```bash
+npm run dev
+```
+
+The documentation is on http://localhost:3000/docs.html.
+
+### Step 3: the Angular app (port 4200)
+
+Open a second terminal:
+
+```bash
+cd budget_app_centje_app
+npm install
+npx ng serve
+```
+
+Open http://localhost:4200. The app calls the API on `/api`, and `src/proxy.conf.json` forwards that to http://localhost:3000.
 
 ## Project structure
 
 ```text
-index.html        Header, main and footer, with the screens and the sheet
-css/stijl.css     The house style on top of Bootstrap
-js/
-  gegevens.js     Categories, calculations and storage
-  pdf.js          Turns the overview into a PDF
-  app.js          Draws the screens and handles the buttons
-logo/             The animated logo, also usable on its own
-icons/            Favicon and home screen icons
-sw.js             Service worker: raise VERSIE with every release
-manifest.json     Web app manifest
-vendor/           Bootstrap, Font Awesome and the fonts
+budget_app_centje_api/
+  database.sql      Tables, relations, rights and standard categories
+  server.js         Starts the API
+  middleware/       JWT and cookies, security headers, limits
+  routes/           Account, profile, categories and transactions
+  rules.js          The rules for every input
+  queries.js        The queries for categories and transactions
+  public/           Swagger UI with openapi.yaml
+budget_app_centje_app/
+  public/           Icons, fonts, logo and manifest
+  src/app/
+    pages/          One folder per screen
+    components/     Parts of a screen, pop-ups and the lock
+    services/       Data, calculations, sync and the lock
+    directives/     Swiping, scrolling and pop-ups
+    models/         The types of the data
+    platform/       The connection with the API, and a demo version
+docs/               The images of this README
 ```
-
-## Your data
-
-The app keeps everything in the browser storage of the device (`localStorage`). The PDF is an overview to keep, not a backup you can restore.
 
 ## Author
 
