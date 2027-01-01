@@ -5,10 +5,10 @@ import { TypeCode } from '../../models/category';
 import { Account } from '../../services/account';
 import { messageOf } from '../../services/api';
 import { APP_NAME } from '../../services/brand';
-import { Clock } from '../../services/clock';
 import { Dialogs } from '../../services/dialogs';
 import { Draft } from '../../services/draft';
 import { FaceId } from '../../services/face-id';
+import { Fixed } from '../../services/fixed';
 import { Ledger } from '../../services/ledger';
 import { Lock, PIN_LENGTH } from '../../services/lock';
 import { Notices } from '../../services/notices';
@@ -45,8 +45,8 @@ export class Settings {
   protected readonly lock = inject(Lock);
   protected readonly faceId = inject(FaceId);
   protected readonly dialogs = inject(Dialogs);
+  private readonly fixed = inject(Fixed);
   private readonly ledger = inject(Ledger);
-  private readonly clock = inject(Clock);
   private readonly notices = inject(Notices);
   private readonly draft = inject(Draft);
   private readonly view = inject(View);
@@ -59,17 +59,9 @@ export class Settings {
     { icon: 'key', name: 'Wachtwoord', detail: 'Kies een nieuw', label: 'Wachtwoord wijzigen', disabled: false, run: () => this.dialogs.open.set('password') },
     { icon: 'plus', name: 'Inkomsten', detail: this.countOf('income'), label: 'Categorieën voor inkomsten', disabled: false, run: () => this.openCategories('income') },
     { icon: 'minus', name: 'Uitgaven', detail: this.countOf('expense'), label: 'Categorieën voor uitgaven', disabled: false, run: () => this.openCategories('expense') },
-    { icon: 'repeat', name: 'Vaste bedragen', detail: `${this.recurring()} ingesteld`, label: 'Vaste bedragen', disabled: false, run: () => this.notices.soon('Vaste bedragen') },
+    { icon: 'repeat', name: 'Vaste bedragen', detail: `${this.fixed.all().length} ingesteld`, label: 'Vaste bedragen', disabled: false, run: () => this.openFixed() },
     { icon: 'right-from-bracket', name: 'Afmelden', detail: 'Op dit toestel', label: 'Afmelden', disabled: false, run: () => this.askSignOut() },
   ]);
-
-  // Hoeveel bedragen er elke week of elke maand terugkomen en nog niet gestopt zijn
-  private readonly recurring = computed(() => {
-    const today = this.clock.today();
-const active = this.ledger.data().transactions.filter(({ recurrence }) => recurrence && (!recurrence.endDate || recurrence.endDate >= today));
-    // Een reeks kan in stukken bewaard zijn, als 1 keer apart gewijzigd is (series.ts). Die telt maar 1 keer.
-    return new Set(active.map((t) => [t.categoryId, t.description, t.amountCents, t.recurrence!.frequencyCode].join('|'))).size;
-  });
 
   private countOf(type: TypeCode) {
     const count = this.ledger.categoriesOf(type).length;
@@ -104,6 +96,11 @@ const active = this.ledger.data().transactions.filter(({ recurrence }) => recurr
 
   private keepOne(other: string) {
     this.notices.error('Dit kan niet uit', `Zet eerst ${other} aan. Zo blijft ${APP_NAME} altijd op slot.`);
+  }
+
+  protected openFixed() {
+    this.fixed.type.set('expense');
+    this.dialogs.open.set('fixed');
   }
 
   protected openCategories(type: TypeCode) {

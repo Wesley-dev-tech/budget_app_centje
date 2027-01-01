@@ -10,6 +10,7 @@ import { View } from './view';
 export interface Prefill {
   date?: string;
   categoryId?: string;
+  rhythm?: FrequencyCode;
 }
 
 // Het formulier voor inkomsten en uitgaven dat nu open staat. Het staat in een service en niet in de pagina:
@@ -39,7 +40,7 @@ export class Draft {
 
   open(type: TypeCode, editing: Occurrence | null = null, prefill: Prefill = {}) {
     this.fill(type, editing, prefill);
-    this.returnTo = ['home', 'maand', 'jaar'].includes(this.view.page()) ? this.view.page() : 'home';
+    this.returnTo = ['home', 'maand', 'jaar', 'instellingen'].includes(this.view.page()) ? this.view.page() : 'home';
     this.view.go(type === 'income' ? 'inkomsten' : 'uitgaven');
   }
 
@@ -50,6 +51,6 @@ export class Draft {
     this.description.set(editing?.description ?? '');
     this.date.set(prefill.date ?? editing?.date ?? this.clock.today());
     this.categoryId.set(prefill.categoryId ?? editing?.categoryId ?? null);
-    this.rhythm.set(editing?.recurrence?.frequencyCode ?? null);
+    this.rhythm.set(editing?.recurrence?.frequencyCode ?? prefill.rhythm ?? null);
   }
 }

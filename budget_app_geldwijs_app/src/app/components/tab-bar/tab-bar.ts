@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { Dialogs } from '../../services/dialogs';
 import { Draft } from '../../services/draft';
 import { Sheets } from '../../services/sheets';
 import { View } from '../../services/view';
@@ -17,6 +18,7 @@ export class TabBar {
   private readonly view = inject(View);
   private readonly draft = inject(Draft);
   private readonly sheets = inject(Sheets);
+  private readonly dialogs = inject(Dialogs);
   protected readonly tabs = [
     { page: 'home', name: 'Home', icon: 'house' }, { page: 'maand', name: 'Maand', icon: 'calendar-days' },
     { page: 'jaar', name: 'Jaar', icon: 'chart-column' }, { page: 'instellingen', name: 'Instellingen', icon: 'gear' },
@@ -31,6 +33,7 @@ export class TabBar {
 
   protected open(page: string) {
     this.sheets.forget();
+    this.dialogs.forget();
     this.view.go(page);
   }
 }

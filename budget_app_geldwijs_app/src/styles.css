@@ -353,6 +353,11 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 /* wat er met het account verdwijnt, met eronder het wachtwoord */
 .verdwijnt{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));margin:0 14px 8px;padding:0 14px;list-style:none;border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}.verdwijnt li{display:flex;align-items:center;gap:12px;min-height:0}.verdwijnt li+li{border-top:1px solid var(--blos)}
 .verdwijnt b,.verdwijnt small{display:block}.verdwijnt b{font-weight:600;font-size:15px;line-height:19px}.verdwijnt small{font-size:13px;line-height:17px}.verdwijnt+.stapvelden{margin-bottom:0}
+/* de vaste bedragen: de keuze en het totaal, met eronder de lijst */
+.vastkop{flex:none;display:grid;gap:8px;padding:0 14px 10px}.vastkop~.venster-voet{padding-top:7px}
+.vastsom{display:flex;align-items:center;justify-content:space-between;gap:10px;height:54px;padding:0 15px;border-radius:14px}.vastsom b,.vastsom small{display:block}.vastsom b{font-weight:600;font-size:15px;line-height:19px}.vastsom small{font-size:13px;line-height:17px}.vastsom strong{font:700 20px/24px var(--kop);white-space:nowrap}
+.vastlijst{padding-top:0}.vastlijst .regel{height:46px}.vastlijst .regel+.regel{border-top:1px solid var(--blos)}.vastlijst .geld{text-align:right}.vastlijst .geld small{font-weight:500;color:var(--wijn)}
+@container venster (max-height:379px){.vastkop{gap:7px;padding-bottom:8px}.vastsom{height:38px}.vastsom small{display:none}.vastsom strong{font-size:17px}.vastlijst .regel{height:42px}.vastlijst .regel b{line-height:18px}.vastlijst .regel small{line-height:16px}}
 /* hoe sterk een nieuw wachtwoord is: een streepje per teken dat minstens nodig is, eronder de voorwaarden */
 .sterktetegel{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:16px;margin:0 14px;padding:0 18px;border-radius:14px}.sterkte{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.sterkte b{font:700 20px/1.25 var(--kop)}
 .slotform .sterktetegel{flex:none;gap:10px;margin:0;padding:12px 14px}

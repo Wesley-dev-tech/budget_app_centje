@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AppHeader } from './components/app-header/app-header';
 import { DeleteDialog } from './components/delete-dialog/delete-dialog';
+import { FixedDialog } from './components/fixed-dialog/fixed-dialog';
 import { LockScreenView } from './components/lock-screen/lock-screen';
 import { NoticeDialog } from './components/notice/notice';
 import { PasswordDialog } from './components/password-dialog/password-dialog';
@@ -20,7 +21,7 @@ import { Theme } from './services/theme';
 // Zolang de app op slot is, is alles eronder verborgen en niet te bedienen.
 @Component({
   selector: 'app-root',
-  imports: [AppHeader, DeleteDialog, LockScreenView, NoticeDialog, PasswordDialog, PdfDialog, ProfileDialog, RouterOutlet, Sheet, Splash, TabBar],
+  imports: [AppHeader, DeleteDialog, FixedDialog, LockScreenView, NoticeDialog, PasswordDialog, PdfDialog, ProfileDialog, RouterOutlet, Sheet, Splash, TabBar],
   host: { '[class.dicht]': 'lock.visible()' },
   template: `
     <div class="app" [attr.inert]="lock.visible() ? '' : null">
@@ -29,7 +30,7 @@ import { Theme } from './services/theme';
       <nav appTabBar></nav>
       <footer class="voet">&copy; {{ year }} {{ APP_NAME }} &middot; Designed by Wesley Bogaerts</footer>
     </div>
-    <app-sheet /><app-pdf-dialog /><app-profile-dialog /><app-password-dialog /><app-delete-dialog /><app-notice />
+    <app-sheet /><app-pdf-dialog /><app-profile-dialog /><app-password-dialog /><app-delete-dialog /><app-fixed-dialog /><app-notice />
     <app-lock-screen />
     <app-splash />
   `,

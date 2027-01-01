@@ -26,11 +26,6 @@ export class Notices {
     this.current.set({ title, text, icon: 'exclamation', confirm: { label: 'Oké', run: nothing }, cancel: null });
   }
 
-  // Iets dat nog niet af is
-  soon(title: string) {
-    this.current.set({ title, text: 'Dit komt er binnenkort aan.', icon: 'hourglass-half', confirm: { label: 'Oké', run: nothing }, cancel: null });
-  }
-
   ask(title: string, text: string, label: string, run: () => void) {
     this.current.set({ title, text, icon: 'exclamation', confirm: { label, run }, cancel: { label: 'Annuleren', run: nothing } });
   }
