@@ -1,12 +1,14 @@
 import { Directive, ElementRef, effect, inject, input, output } from '@angular/core';
 
-// Een pop-up (<dialog>) die open of dicht gaat met [appModal]. Sluiten kan ook met een tik ernaast of met Escape.
+// Een pop-up (<dialog>) die open of dicht gaat met [appModal]. Sluiten kan ook met een tik ernaast of met Escape,
+// tenzij de gebruiker eerst op een knop moet tikken.
 @Directive({
   selector: 'dialog[appModal]',
-  host: { '(click)': 'click($event)', '(close)': 'onClose()' },
+  host: { '(click)': 'click($event)', '(cancel)': 'mustAnswer() && $event.preventDefault()', '(close)': 'onClose()' },
 })
 export class Modal {
   readonly appModal = input.required<boolean>();
+  readonly mustAnswer = input(false);
   readonly closed = output<void>();
   private readonly dialog: HTMLDialogElement = inject(ElementRef).nativeElement;
 
@@ -28,6 +30,7 @@ export class Modal {
   }
 
   click(event: MouseEvent) {
+    if (this.mustAnswer()) return;
     const box = this.dialog.getBoundingClientRect();
     const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
     if (event.target === this.dialog && outside) this.dialog.close();
