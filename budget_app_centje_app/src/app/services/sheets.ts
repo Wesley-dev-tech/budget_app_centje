@@ -114,7 +114,7 @@ export class Sheets {
       const share = breakdown(list).find((s) => s.category?.id === category.id);
       return {
         icon: now.icon, title: now.name, subtitle: this.view.nameOf(period) + (share ? ', ' + share.percent : ''), total: euro(share?.cents ?? 0),
-        empty: 'Geen uitgaven meer in deze categorie.', groups: this.groups(list.filter((o) => o.categoryId === category.id), period),
+        empty: 'Geen uitgaven in deze categorie.', groups: this.groups(list.filter((o) => o.categoryId === category.id), period),
         buttons: [{ type: 'expense', label: 'Toevoegen', prefill: now.archived ? {} : { categoryId: category.id } }],
       };
     });

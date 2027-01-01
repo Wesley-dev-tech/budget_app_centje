@@ -124,8 +124,6 @@ button.tegeltje{transition:transform .12s}button.tegeltje:active{transform:scale
 .week button>span,.kolom>span{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--roos)}
 .week i{width:8px;border-radius:4px 4px 0 0;background:var(--wijn)}
 .week b{flex:none;height:18px;margin-top:3px;display:grid;place-items:center;font-size:11px;font-weight:500;line-height:1}
-.grafiek b{flex:none;width:20px;height:20px;margin-top:3px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:500;line-height:1}
-.grafiek [aria-pressed=true] b{background:var(--framboos);color:var(--wit);font-weight:700}
 .balk{flex:none;display:flex;gap:2px;height:16px;margin:6px 0 4px;border-radius:5px;overflow:hidden}.balk:empty{background:var(--blos)}
 .balk i:last-child:nth-child(4),.balklijst button:nth-child(4) i{border:1px solid var(--roos)}
 .balk i:last-child{border-radius:0 5px 5px 0}
@@ -178,30 +176,29 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .stippen{display:flex;gap:3px;height:5px;margin-top:0}
 .stippen i{width:5px;height:5px;border-radius:50%;background:var(--wijn)}.stippen i.in{background:var(--framboos)}
 
-/* ---------- Jaar: grafieken ---------- */
-.jaarvak{flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--tussen)}
-.jaarvak .kader:first-child{flex:1.650 1 0}
-.jaarkop{flex:none;display:flex;align-items:center;gap:12px}.jaarkop>div{flex:1}
-.jaarkop h1{font-size:22px;line-height:1.2}.jaarkop small{display:block;line-height:1.3}
-.legende{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
-.legende button{display:grid;grid-template-columns:10px 1fr auto;gap:6px;align-items:center;text-align:left;font-size:13px;min-height:24px}
-.legende i{width:10px;height:10px;border-radius:3px;background:var(--wijn)}.legende i.in{background:var(--framboos)}
-.legende b{font:700 13px/1 var(--kop);white-space:nowrap}
-.grafiek{flex:1;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
-.grafiek button{min-height:0;display:flex;flex-direction:column;align-items:center}
-.grafiek button>span{flex:1;width:100%;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:2px;border-bottom:1px solid var(--roos)}
-.grafiek i{width:8px;border-radius:4px 4px 0 0;background:var(--wijn);transition:height .3s ease-out}.grafiek i.in{background:var(--framboos)}
-.maandregel{flex:none;height:44px;margin-top:8px;border-radius:12px;display:grid;grid-template-columns:minmax(0,1fr) auto auto 9px;align-items:center;gap:0 10px;padding:0 12px;text-align:left;background:var(--poeder)}
-.maandregel b{display:block;font:700 14px/1.2 var(--kop)}.maandregel small{display:block;font-size:11px;line-height:1.3;white-space:nowrap}.maandregel .geld{font-size:13px}.maandregel>i{font-size:12px}
-.cirkelvak{flex-direction:row;align-items:center;gap:18px;padding:14px 16px}
-.cirkel{position:relative;height:100%;max-height:150px;max-width:44%;aspect-ratio:1;flex:none;display:grid;place-items:center;container-type:inline-size}
-.cirkel svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.boogdeel{fill:none;stroke-width:24}.spoor{stroke:var(--blos)}
-.cirkel span{position:relative;text-align:center;line-height:1.2}.cirkel b{display:block;font:700 min(15px,calc(92cqw/var(--lang)))/1.25 var(--kop);white-space:nowrap}.cirkel small{font-size:11px}
-.cirkellijst{flex:1;min-width:0;display:grid;align-content:center}
-.cirkellijst button{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:0 8px;height:32px;text-align:left;font-size:14px}
-.cirkellijst i{width:10px;height:10px;border-radius:50%}.cirkellijst span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cirkellijst b{font-weight:600;font-variant-numeric:tabular-nums}
-.cirkellijst .noot{text-align:left}
+/* ---------- Jaar ---------- */
+/* het totaal van het jaar, de keuze tussen maand en categorie, en tegels van dezelfde grootte */
+.jaarvak{flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--tussen);container-type:inline-size}
+/* even veel ruimte tussen de drie bedragen: elke kolom is zo breed als haar bedrag */
+.jaarsom{flex:none;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;align-items:center;height:64px;padding:0 16px}
+.jaarsom button{height:100%;text-align:left}.jaarsom small{display:block;line-height:1.3}.jaarsom b{display:block;font:700 min(17px,calc(50cqw/var(--langste,10)))/1.3 var(--kop);white-space:nowrap}
+.jaarkeuze{flex:none;display:flex;align-items:center;height:30px;padding:0 0 0 4px}.jaarkeuze .wissel.smal{margin:0 0 0 auto}
+.jaarkeuze .stiplegende i:first-child{margin-left:0}
+.jaartegels{flex:1;min-height:0;display:flex}
+.tegelrooster{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:var(--tussen)}
+.staaftegel{min-width:0;min-height:0;padding:9px 9px 10px;display:flex;flex-direction:column;border-radius:16px;text-align:left;transition:transform .12s}button.staaftegel:active{transform:scale(.97)}
+.staaftegel small{flex:none;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.staaftegel b{flex:none;font:700 min(15px,calc(40cqw/var(--langste,8)))/1.3 var(--kop);white-space:nowrap}
+.staaftegel.nu{box-shadow:inset 0 0 0 2px var(--framboos),0 3px 10px #4a12301a}
+.staven{flex:1;min-height:0;display:flex;align-items:flex-end;gap:6px;margin-top:6px;padding:0 12px;border-bottom:1px solid var(--roos)}
+.staven i{flex:1;border-radius:5px 5px 0 0;background:var(--wijn);transition:height .3s ease-out}.staven i.in{background:var(--framboos)}
+/* de lijst per categorie: even veel ruimte tussen elke kolom, een lijn tussen de regels en het totaal onderaan */
+.cattabel{min-width:0;padding:10px 14px 0}.cattabel .kopje{height:28px}
+.catlijst{flex:1;min-height:0;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-auto-rows:var(--rij,40px);column-gap:10px;align-content:start;scroll-snap-type:y mandatory}
+.catrij{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;text-align:left;white-space:nowrap;border-top:1px solid var(--blos);scroll-snap-align:start}
+.catrij .vak{width:30px;height:30px;border-radius:9px;font-size:13px}.catrij .staaf{height:7px;margin:0}.catrij .staaf i{background:var(--wijn)}
+.catrij b{font:700 15px/1.2 var(--kop);text-align:right}.catrij small{text-align:right;font-variant-numeric:tabular-nums}
+.catsom{flex:none;display:flex;align-items:center;justify-content:space-between;height:42px;border-top:1px solid var(--roos);font-weight:600}.catsom strong{font:700 17px/1 var(--kop)}
 
 /* ---------- formulieren: drie vaste kaders ---------- */
 .drieluik{display:flex;flex-direction:column;gap:var(--tussen)}
@@ -345,7 +342,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
   .instellingen{gap:9px}.instellingen .profiel{flex-basis:56px}
   .toetsenblok{gap:9px 24px}.punten{margin-bottom:16px}
 }
-@media (max-height:690px){.cijfers{height:52px}.kalvak{flex-grow:1.500}} /* iPhone SE: meer plaats voor de kalender */
+@media (max-height:690px){.jaarsom{height:54px}.staaftegel{padding:6px 9px 7px}.staven{margin-top:3px}.cijfers{height:52px}.kalvak{flex-grow:1.500}} /* iPhone SE: meer plaats voor de kalender */
 /* te weinig hoogte (toestel gekanteld): dan scrolt het scherm zelf */
 @media (max-height:480px){.midden-vak{overflow-y:auto}.scherm{height:560px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}

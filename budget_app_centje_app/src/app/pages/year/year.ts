@@ -1,78 +1,84 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { BarTile, BarTiles } from '../../components/bar-tiles/bar-tiles';
+import { CategoryRow, CategoryTable } from '../../components/category-table/category-table';
+import { heights } from '../../components/column-chart/column-chart';
 import { ExampleBar } from '../../components/example-bar/example-bar';
-import { RingChart } from '../../components/ring-chart/ring-chart';
+import { PeriodBar } from '../../components/period-bar/period-bar';
+import { Swipe, slideIn } from '../../directives/swipe';
+import { Clock } from '../../services/clock';
 import { capitalize, monthAndYear, monthName, monthsOfYear } from '../../services/dates';
 import { Ledger } from '../../services/ledger';
 import { euro, plain } from '../../services/money';
 import { Sheets } from '../../services/sheets';
-import { Share, threeAndRest, total } from '../../services/totals';
+import { breakdown, total } from '../../services/totals';
 import { View } from '../../services/view';
 
-const SHADES = ['var(--wijn)', 'var(--framboos)', 'var(--roos)', 'var(--wit)'];
-const result = (income: number, expense: number) => `${euro(Math.abs(income - expense))} ${income < expense ? 'tekort' : 'over'}`;
-
-// Jaar: twee staven per maand en een cirkel met de verdeling van de uitgaven
+// Jaar: het totaal van het jaar, met daaronder een tegel per maand, of een lijst per categorie
 @Component({
   selector: 'app-year',
-  imports: [ExampleBar, RingChart],
+  imports: [BarTiles, CategoryTable, ExampleBar, PeriodBar, Swipe],
   host: { class: 'scherm overzicht' },
   template: `
-    <div class="jaarvak">
-      <section class="kader glas" aria-label="Het jaar per maand">
-        <div class="jaarkop"><div><h1 aria-live="polite">{{ year() }}</h1><small>{{ income() || expense() ? result(income(), expense()) : 'Nog niets ingevuld' }}</small></div>
-          <button type="button" class="rond" aria-label="Vorig jaar" (click)="view.move(-12)"><i class="fa-solid fa-chevron-left"></i></button><button type="button" class="rond" aria-label="Volgend jaar" (click)="view.move(12)"><i class="fa-solid fa-chevron-right"></i></button></div>
-        <div class="legende"><button type="button" (click)="sheets.openType('income', period())"><i class="in"></i><span>Inkomsten</span><b>{{ euro(income()) }}</b></button><button type="button" (click)="sheets.openType('expense', period())"><i></i><span>Uitgaven</span><b>{{ euro(expense()) }}</b></button></div>
-        <div class="grafiek" role="group" aria-label="Kies een maand">
-          @for (month of months(); track month.key) {
-            <button type="button" [attr.aria-pressed]="month.key === view.month()" [attr.aria-label]="month.label" (click)="view.chosenMonth.set(month.key)"><span><i class="in" [style.height.%]="height(month.income)"></i><i [style.height.%]="height(month.expense)"></i></span><b>{{ month.letter }}</b></button>
-          }
-        </div>
-        <button type="button" class="maandregel" [attr.aria-label]="'Open ' + monthAndYear(view.month())" (click)="view.go('maand')">
-          <span><b>{{ chosen().name }}</b><small>{{ chosen().income || chosen().expense ? result(chosen().income, chosen().expense) : 'niets ingevuld' }}</small></span><span class="geld in">+ {{ plain(chosen().income) }}</span><span class="geld">- {{ plain(chosen().expense) }}</span><i class="fa-solid fa-chevron-right"></i></button>
-      </section>
-      <section class="kader glas cirkelvak" aria-label="Verdeling van de uitgaven">
-        <app-ring-chart [shares]="shares()" [total]="expense()" [shades]="shades" />
-        <div class="cirkellijst">
-          @for (share of shares(); track $index) {
-            <button type="button" (click)="open(share)"><i [style.background]="shades[$index]"></i><span>{{ share.name }}</span><b>{{ share.percent }}</b></button>
-          } @empty { <p class="noot">Nog geen uitgaven in {{ year() }}. Kies een maand om iets toe te voegen.</p> }
-        </div>
-      </section>
+    <div class="jaarvak" (appSwipe)="move($event)">
+      <app-period-bar [title]="year()" unit="jaar" (moved)="move($event)" />
+      <div class="donker jaarsom" [style.--langste]="longest()">
+        <button type="button" [attr.aria-label]="'Inkomsten ' + euro(income()) + ', toon alles'" (click)="sheets.openType('income', period())"><small>Inkomsten</small><b>{{ euro(income()) }}</b></button>
+        <button type="button" [attr.aria-label]="'Uitgaven ' + euro(expense()) + ', toon alles'" (click)="sheets.openType('expense', period())"><small>Uitgaven</small><b>{{ euro(expense()) }}</b></button>
+        <div><small>{{ left() < 0 ? 'Tekort' : year() < thisYear() ? 'Over' : 'Nog over' }}</small><b>{{ euro(left()) }}</b></div>
+      </div>
+      <div class="jaarkeuze">@if (!perCategory()) { <span class="stiplegende"><i class="in"></i>Inkomsten<i></i>Uitgaven</span> }<div class="wissel smal" role="group" aria-label="Indeling" [attr.data-stand]="perCategory() ? 1 : 0"><button type="button" [attr.aria-pressed]="!perCategory()" (click)="perCategory.set(false)">Maand</button><button type="button" [attr.aria-pressed]="perCategory()" (click)="perCategory.set(true)">Categorie</button></div></div>
+      <div class="jaartegels" #panel [style.--langste]="longestTile()">
+        @if (perCategory()) { <app-category-table [rows]="categories()" (chosen)="sheets.openCategory($event, period())" /> } @else { <app-bar-tiles [tiles]="months()" (chosen)="sheets.openMonth($event)" /> }
+      </div>
     </div>
     <app-example-bar />
   `,
 })
 export class Year {
   protected readonly sheets = inject(Sheets);
-  protected readonly view = inject(View);
+  private readonly view = inject(View);
   private readonly ledger = inject(Ledger);
+  private readonly clock = inject(Clock);
+  private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
   protected readonly euro = euro;
-  protected readonly plain = plain;
-  protected readonly monthAndYear = monthAndYear;
-  protected readonly result = result;
-  protected readonly shades = SHADES;
 
   protected readonly year = computed(() => this.view.month().slice(0, 4));
+  protected readonly thisYear = computed(() => this.clock.today().slice(0, 4));
   protected readonly period = computed(() => ({ month: this.view.month(), wholeYear: true }));
   private readonly list = computed(() => this.ledger.occurrencesOfYear(this.year()));
   protected readonly income = computed(() => total(this.list(), 'income'));
   protected readonly expense = computed(() => total(this.list(), 'expense'));
-  protected readonly shares = computed(() => threeAndRest(this.list()));
+  protected readonly left = computed(() => this.income() - this.expense());
+  // De bedragen in de tegels zijn altijd even groot: het langste bepaalt de maat
+  protected readonly longest = computed(() => Math.max(...[this.income(), this.expense(), this.left()].map((cents) => euro(cents).length)));
+  protected readonly longestTile = computed(() => Math.max(...this.months().map((tile) => plain(tile.cents).length + (tile.cents < 0 ? 2 : 0)), 1));
 
-  protected readonly months = computed(() => monthsOfYear(this.year()).map((key) => {
-    const list = this.ledger.occurrencesOf(key);
-    const income = total(list, 'income');
-    const expense = total(list, 'expense');
-    return { key, income, expense, name: capitalize(monthName(key)), letter: monthName(key)[0].toUpperCase(), label: `${monthAndYear(key)}: inkomsten ${euro(income)}, uitgaven ${euro(expense)}` };
-  }));
-  protected readonly chosen = computed(() => this.months().find((month) => month.key === this.view.month())!);
-  private readonly largest = computed(() => Math.max(1, ...this.months().flatMap((month) => [month.income, month.expense])));
+  protected readonly perCategory = signal(false);
 
-  protected height(cents: number) {
-    return cents ? Math.max(4, (cents / this.largest()) * 100) : 0;
-  }
+  // Per maand: wat er over is, met een staaf voor inkomsten en een voor uitgaven. Alle maanden hebben dezelfde schaal.
+  protected readonly months = computed<BarTile[]>(() => {
+    const totals = monthsOfYear(this.year()).map((key) => {
+      const list = this.ledger.occurrencesOf(key);
+      return { key, income: total(list, 'income'), expense: total(list, 'expense') };
+    });
+    const sizes = heights(totals.flatMap((month) => [month.income, month.expense]));
+    return totals.map(({ key, income, expense }, i) => ({
+      key, name: capitalize(monthName(key)), cents: income - expense, isNow: key === this.clock.month(),
+      label: `${capitalize(monthAndYear(key))}: inkomsten ${euro(income)}, uitgaven ${euro(expense)}, ${income < expense ? 'tekort' : 'over'} ${euro(Math.abs(income - expense))}`,
+      bars: [{ height: sizes[2 * i], isIncome: true }, { height: sizes[2 * i + 1], isIncome: false }],
+    }));
+  });
 
-  protected open(share: Share) {
-    if (share.category) this.sheets.openCategory(share.category, this.period()); else this.sheets.openType('expense', this.period());
+  // Per categorie: eerst wat het meeste kostte, daarna de categorieen waar dit jaar nog niets in staat
+  protected readonly categories = computed<CategoryRow[]>(() => {
+    const shares = breakdown(this.list()).map(({ category, cents, percent }) => ({ category: category!, cents, percent }));
+    const used = new Set(shares.map((share) => share.category));
+    const unused = this.ledger.categoriesOf('expense').filter((category) => !used.has(category));
+    return [...shares, ...unused.map((category) => ({ category, cents: 0, percent: '0 %' }))];
+  });
+
+  protected move(years: number) {
+    this.view.move(years * 12);
+    slideIn(this.panel().nativeElement, years);
   }
 }
