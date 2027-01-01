@@ -12,8 +12,8 @@ import { euro, percent } from '../../services/money';
 import { Sheets } from '../../services/sheets';
 import { Share, breakdown, newestFirst, threeAndRest, total } from '../../services/totals';
 
-// De kleuren van de delen in de balk, uit het palet
-const SHADES = ['wijn', 'framboos', 'roos', 'wit'];
+// De kleuren van de delen in de balk, van het thema
+const SHADES = ['wijn', 'staaf', 'roos', 'rest'];
 
 // Home: wat er deze maand nog over is, de uitgaven van deze week, wat er gespaard is,
 // waar het geld naartoe gaat en de laatste verrichtingen

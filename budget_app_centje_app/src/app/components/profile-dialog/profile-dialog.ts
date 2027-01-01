@@ -84,7 +84,8 @@ export class ProfileDialog {
     this.busy.set(true);
     try {
       if (changed) await this.account.requestEmail(email, password);
-      await this.account.saveProfile(name, this.photo());
+      const { theme, isDark } = this.account.current()!;
+      await this.account.saveProfile({ name, avatar: this.photo(), theme, isDark });
       this.dialogs.close();
       if (changed) this.lock.show({ kind: 'code', purpose: 'email', email, name, password });
       else this.notices.success('Gegevens bewaard', 'Je account is bijgewerkt.');

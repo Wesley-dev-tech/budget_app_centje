@@ -13,6 +13,7 @@ import { TabBar } from './components/tab-bar/tab-bar';
 import { FaceId } from './services/face-id';
 import { Keyboard } from './services/keyboard';
 import { Lock } from './services/lock';
+import { Theme } from './services/theme';
 
 // Het skelet van de app: header, het scherm van de route, de navigatie en helemaal onderaan de footer, met daarover de pop-ups en het slot.
 // Zolang de app op slot is, is alles eronder verborgen en niet te bedienen.
@@ -37,6 +38,7 @@ export class App {
   protected readonly year = new Date().getFullYear();
 
   constructor() {
+    inject(Theme);
     inject(Keyboard).start();
     // Vraagt de iPhone om de gegevens op het toestel niet zomaar op te ruimen
     navigator.storage?.persist?.().catch(() => {});

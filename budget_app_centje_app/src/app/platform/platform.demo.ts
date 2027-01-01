@@ -2,6 +2,7 @@
 // Alles staat in de private database van de artifact. Dit bestand zit niet in de echte app (zie "demo" in angular.json).
 import { Category } from '../models/category';
 import { Transaction } from '../models/transaction';
+import { ThemeCode } from '../models/user';
 import { dayInMonth } from '../services/dates';
 import { Secret, makeSecret, matches } from '../services/secret';
 
@@ -18,6 +19,8 @@ interface Profile {
   name: string;
   avatar: string;
   avatarVersion: string | null;
+  themeCode?: ThemeCode;      // ontbreekt in een oudere testversie
+  isDark?: boolean;
   password: Secret;
 }
 
@@ -131,8 +134,8 @@ export async function request(path: string, options: RequestInit = {}): Promise<
       if (body.email !== profile?.email || !await matches(body.password, profile!.password)) return refuse(401, 'E-mailadres of wachtwoord klopt niet');
       return reply(200, {});
     case 'POST /logout': return reply(204);
-    case 'GET /me': return profile ? reply(200, { id: 'demo', email: profile.email, name: profile.name, avatarVersion: profile.avatarVersion }) : refuse(401, 'Meld je opnieuw aan');
-    case 'PUT /me': await saveProfile({ name: body.name }); return reply(204);
+    case 'GET /me': return profile ? reply(200, { id: 'demo', email: profile.email, name: profile.name, avatarVersion: profile.avatarVersion, themeCode: profile.themeCode ?? 'pink', isDark: profile.isDark ?? false }) : refuse(401, 'Meld je opnieuw aan');
+    case 'PUT /me': await saveProfile({ name: body.name, themeCode: body.themeCode, isDark: body.isDark }); return reply(204);
     case 'GET /me/avatar': return profile?.avatar ? new Response(toBlob(profile.avatar)) : refuse(404, 'Je hebt geen foto');
     case 'PUT /me/avatar': await saveProfile({ avatar: await toText(options.body as Blob), avatarVersion: String(Date.now()) }); return reply(204);
     case 'DELETE /me/avatar': await saveProfile({ avatar: '', avatarVersion: null }); return reply(204);

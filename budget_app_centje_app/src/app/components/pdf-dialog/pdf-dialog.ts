@@ -8,6 +8,7 @@ import { addMonths, capitalize, monthName } from '../../services/dates';
 import { Dialogs } from '../../services/dialogs';
 import { euro } from '../../services/money';
 import { Notices } from '../../services/notices';
+import { Theme } from '../../services/theme';
 import { balanceName, total } from '../../services/totals';
 import { View } from '../../services/view';
 import type { toPdf } from '../../pdf/file';
@@ -26,7 +27,7 @@ import { PdfPage } from '../pdf-page/pdf-page';
       </div>
       <div class="pdfkeuze">
         <button type="button" class="pdfbeeld" aria-label="Volgende bladzijde" [disabled]="pages().length < 2" (click)="turn(1)" (appSwipe)="turn($event)">
-          @if (pages()[page()]; as marks) { <app-pdf-page #sheet [marks]="marks" /> }
+          @if (pages()[page()]; as marks) { <app-pdf-page #sheet [marks]="marks" [palette]="theme.paper()" /> }
           <small>Bladzijde {{ page() + 1 }} van {{ pages().length || 1 }}</small>
         </button>
         <button type="button" class="detailtegel" [attr.aria-pressed]="!wholeYear()" (click)="choose(false)"><i class="fa-solid fa-calendar-day"></i><b>Maand</b></button>
@@ -48,6 +49,7 @@ export class PdfDialog {
   private readonly account = inject(Account);
   private readonly clock = inject(Clock);
   private readonly notices = inject(Notices);
+  protected readonly theme = inject(Theme);
   private readonly sheet = viewChild('sheet', { read: ElementRef });
   protected readonly euro = euro;
 
@@ -118,7 +120,7 @@ export class PdfDialog {
     const pages = this.pages();
     if (!pdf || !pages.length) return;
     try {
-      const result = await saveFile(pdf.toPdf(pages, 'Centje ' + name), `Centje ${name}.pdf`);
+      const result = await saveFile(pdf.toPdf(pages, 'Centje ' + name, this.theme.paper()), `Centje ${name}.pdf`);
       if (result === 'cancelled') return;
       this.dialogs.close();
       if (result === 'saved') this.notices.success('De pdf is klaar', `Het overzicht van ${name.toLowerCase()} is bewaard.`);

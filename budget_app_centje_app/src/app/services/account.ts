@@ -1,5 +1,5 @@
 import { Service, computed, signal } from '@angular/core';
-import { User } from '../models/user';
+import { ThemeCode, User } from '../models/user';
 import { request } from '../platform/platform';
 import { api, sendJson } from './api';
 import { readDevice, removeDevice, writeDevice } from './device';
@@ -17,10 +17,12 @@ export interface DeviceAccount {
   faceId: string | null;          // het id van de passkey op dit toestel
   failures: number;               // foute pincodes na elkaar
   signedIn: boolean;
+  theme: ThemeCode;
+  isDark: boolean;
   autoLock: boolean;              // op slot na een tijdje buiten de app, standaard uit
 }
 
-const NEW_ACCOUNT: DeviceAccount = { name: '', email: '', avatar: '', avatarVersion: null, pin: null, faceId: null, failures: 0, signedIn: false, autoLock: false };
+const NEW_ACCOUNT: DeviceAccount = { name: '', email: '', avatar: '', avatarVersion: null, pin: null, faceId: null, failures: 0, signedIn: false, theme: 'pink', isDark: false, autoLock: false };
 
 // De gebruiker: aanmelden, afmelden en het profiel
 @Service()
@@ -67,7 +69,7 @@ export class Account {
     let avatar = known?.avatar ?? '';
     if (!user.avatarVersion) avatar = '';
     else if (user.avatarVersion !== known?.avatarVersion || !avatar) avatar = await this.loadAvatar();
-    this.update({ email: user.email, name: user.name ?? known?.name ?? user.email.split('@')[0], avatar, avatarVersion: user.avatarVersion });
+    this.update({ email: user.email, name: user.name ?? known?.name ?? user.email.split('@')[0], avatar, avatarVersion: user.avatarVersion, theme: user.themeCode, isDark: user.isDark });
     return user;
   }
 
@@ -76,8 +78,9 @@ export class Account {
     return response?.ok ? blobToDataUrl(await response.blob()) : '';
   }
 
-  async saveProfile(name: string, avatar: string) {
-    if (name !== this.name()) await sendJson('PUT', '/me', { name });
+  async saveProfile({ name, avatar, theme, isDark }: Pick<DeviceAccount, 'name' | 'avatar' | 'theme' | 'isDark'>) {
+    const now = this.state();
+    if (name !== now?.name || theme !== now.theme || isDark !== now.isDark) await sendJson('PUT', '/me', { name, themeCode: theme, isDark });
     if (avatar !== this.avatar()) {
       if (avatar) {
         await api('/me/avatar', { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: dataUrlToBlob(avatar) });
@@ -85,7 +88,7 @@ export class Account {
         await api('/me/avatar', { method: 'DELETE' });
       }
     }
-    this.update({ name, avatar });
+    this.update({ name, avatar, theme, isDark });
   }
 
   changePassword(currentPassword: string, newPassword: string) {

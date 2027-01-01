@@ -2,8 +2,9 @@
 // de pop-up toont die als voorbeeld (components/pdf-page) en file.ts maakt er het bestand van.
 import { ICON, STRONG, TEXT, TITLE } from './metrics';
 
-// Het palet van de app
-export type Color = 'wijn' | 'framboos' | 'roos' | 'blos' | 'wit';
+// Het palet van het thema (services/theme.ts)
+export type Color = 'wijn' | 'framboos' | 'roos' | 'blos' | 'lijn' | 'wit';
+export type Palette = Record<Color, string>;
 export type Letters = 'text' | 'strong' | 'title';
 export type Font = Letters | 'icon';
 export type Step = [command: 'M' | 'L' | 'C', ...points: number[]];

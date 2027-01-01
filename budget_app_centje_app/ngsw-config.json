@@ -24,8 +24,7 @@
           "/*.js",
           "/fonts/*.woff2",
           "/media/**",
-          "/background.svg",
-          "/logo-animation.svg"
+          "/background.svg"
         ]
       }
     },

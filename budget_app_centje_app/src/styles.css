@@ -1,14 +1,16 @@
 /* De look van de hele app. De kleuren, letters en maten staan in tokens.css. */
 router-outlet{display:none}
 [hidden]{display:none!important}
-html{background:var(--blos);color-scheme:light}
+html{background:var(--grond)}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{
-  --bs-body-font-family:Figtree,system-ui,sans-serif;--bs-body-font-size:15px;--bs-body-color:var(--wijn);--bs-body-bg:var(--blos);
+  --bs-body-font-family:Figtree,system-ui,sans-serif;--bs-body-font-size:15px;--bs-body-color:var(--wijn);--bs-body-bg:transparent;
   font:400 15px/1.3 Figtree,system-ui,sans-serif;color:var(--wijn);
-  background:var(--blos) url(/background.svg) center top/cover no-repeat;
+  background:none;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-user-select:none;user-select:none;
 }
+/* de twee cirkels achter het glas: de vorm staat in background.svg, de kleur komt van het thema */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--cirkel);-webkit-mask:url(/background.svg) center top/cover no-repeat;mask:url(/background.svg) center top/cover no-repeat}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;-webkit-touch-callout:none}
 input{-webkit-user-select:text;user-select:text}
 input::placeholder{color:var(--wijn);opacity:.6}
@@ -17,7 +19,7 @@ small{font-size:13px}
 fieldset{min-width:0}
 :focus{outline:0}
 /* de focusrand is er enkel voor een toetsenbord, nooit bij een tik op het scherm */
-@media (hover:hover){:focus-visible{outline:2px solid var(--framboos);outline-offset:2px}}
+@media (hover:hover){:focus-visible{outline:2px solid var(--accent);outline-offset:2px}}
 
 /* ---------- opbouw: vaste header bovenaan, scherm in het midden, navigatie altijd onderaan ---------- */
 .app{height:100vh;height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column}
@@ -33,13 +35,13 @@ fieldset{min-width:0}
 /* de twee knoppen zitten samen in een glazen capsule, zoals in iOS */
 .kopacties{flex:none;display:flex;align-items:center;gap:2px;height:46px;padding:0 4px;border-radius:23px}
 .kopacties button{width:42px;height:44px;display:grid;place-items:center;font-size:18px;transition:transform .12s}.kopacties button:active{transform:scale(.92)}
-.kopacties .gezicht{width:36px;height:36px;font-size:17px;background:var(--blos);border:0}
+.kopacties .gezicht{width:36px;height:36px;font-size:17px;color:var(--accent);background:var(--blos);border:0}
 .midden-vak{flex:1;min-height:0;padding:var(--tussen) var(--rand) var(--tussen)}
 .scherm{height:100%}
 .tabbalk{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:54px;margin:0 var(--rand);padding:4px;border-radius:27px}
 .tab{border-radius:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .tab i{font-size:17px;line-height:1}.tab span{font-size:11px;font-weight:500;line-height:1}
-.tab[aria-pressed=true]{background:var(--blos);color:var(--framboos)}.tab[aria-pressed=true] span{font-weight:700}
+.tab[aria-pressed=true]{background:var(--blos);color:var(--accent)}.tab[aria-pressed=true] span{font-weight:700}
 .toetsen .tabbalk{display:none}
 .voet{margin:0;text-align:center;font-size:11px;line-height:16px}
 /* de footer staat als laatste op elk scherm, met evenveel ruimte tot de navigatie als tot de rand of het streepje van de iPhone */
@@ -50,10 +52,10 @@ fieldset{min-width:0}
 .glas{background:var(--glas);border:0;border-radius:20px;box-shadow:var(--licht);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .kader{flex:1 1 0;display:flex;flex-direction:column;min-height:0;padding:10px 12px;overflow:hidden}
 /* de donkere tegel: het belangrijkste bedrag */
-.donker{background:#4a1230e0;color:var(--wit);border-radius:20px;box-shadow:var(--licht-donker);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.donker{background:var(--tegelkleur);color:var(--wit);border-radius:20px;box-shadow:var(--licht-donker);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .knop{width:100%;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px;white-space:nowrap;box-shadow:var(--licht)}
 .knop i{font-size:14px}
-.knop.framboos{background:var(--framboos);color:var(--wit)}.knop.wijn{background:var(--wijn);color:var(--wit)}.knop.licht{background:var(--glas-binnen);box-shadow:var(--licht)}
+.knop.framboos{background:var(--framboos);color:var(--wit)}.knop.wijn{background:var(--wijn);color:var(--op-kleur)}.knop.licht{background:var(--glas-binnen);box-shadow:var(--licht)}
 .knop.framboos,.knop.wijn{box-shadow:var(--licht-donker)}
 .rond{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen);position:relative}
 .rond::before{content:"";position:absolute;inset:-6px} /* het tikvlak is altijd 44 */
@@ -64,7 +66,7 @@ fieldset{min-width:0}
 .kopje{flex:none;display:flex;align-items:center;justify-content:space-between;height:24px;font-size:15px;font-weight:600}
 .kopje h2{font-size:15px}.kopje small{font-weight:400}.kopje b{font:700 15px/1 var(--kop)}
 .noot{margin:0;font-size:13px;line-height:1.4;text-align:center}
-.fout{color:var(--framboos);font-weight:600;font-size:13px;line-height:1.3}.fout:empty{display:none}
+.fout{color:var(--accent);font-weight:600;font-size:13px;line-height:1.3}.fout:empty{display:none}
 .gezicht{width:72px;height:72px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;font-size:26px;color:var(--framboos);background:var(--wit);border:2px solid var(--wit)}
 .gezicht img{width:100%;height:100%;object-fit:cover;display:block}
 
@@ -84,9 +86,9 @@ fieldset{min-width:0}
 .daggroep h3{display:flex;justify-content:space-between;align-items:center;gap:10px;height:24px;font:600 13px/1 Figtree,system-ui,sans-serif}
 .daggroep h3::after{content:"";order:1;flex:1;height:1px;background:var(--blos)}.daggroep h3 b{order:2;font-weight:600;font-variant-numeric:tabular-nums}
 .daggroep .regel{height:44px}
-.daggroep small i{font-size:11px;color:var(--framboos)}.daggroep small{display:flex;align-items:center;gap:6px}
+.daggroep small i{font-size:11px;color:var(--accent)}.daggroep small{display:flex;align-items:center;gap:6px}
 .geld{text-align:right;font-weight:600;font-size:15px;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
-.geld.in{color:var(--framboos)}
+.geld.in{color:var(--accent)}
 
 /* vaste kaders waarin je scrolt, met een schuifbalk zodra er meer is */
 .rolt{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -106,21 +108,21 @@ fieldset{min-width:0}
 .recentbladen{flex:1;min-height:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory}
 .recentblad{flex:0 0 100%;min-width:0;display:grid;grid-template:repeat(var(--rijen),minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:7px;padding:1px 14px 4px;scroll-snap-align:start;scroll-snap-stop:always}
 .recent .tegel{align-items:stretch;gap:1px;padding:0 8px;text-align:left;line-height:1.3;transition:none}.recent .tegel:active{transform:none;opacity:.6}
-.recent .tegel>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recent .tegel small{font-size:12px}.recent .tegel small i{width:18px;font-size:12px;color:var(--framboos)}
-.recent .tegel span{padding:0;font-size:13px;font-weight:600;line-height:1.3}.recent .tegel b{font:700 15px/1.3 var(--kop)}.recent .tegel .in{color:var(--framboos)}
+.recent .tegel>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recent .tegel small{font-size:12px}.recent .tegel small i{width:18px;font-size:12px;color:var(--accent)}
+.recent .tegel span{padding:0;font-size:13px;font-weight:600;line-height:1.3}.recent .tegel b{font:700 15px/1.3 var(--kop)}.recent .tegel .in{color:var(--accent)}
 .thuis .noot{margin:auto}
 /* de donkere tegel met het logo als meter, met inkomsten en uitgaven ernaast */
 .tegels{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,74px);gap:var(--tussen)}
 .kaart{grid-row:1/3;min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:14px 15px 12px}
 .meter{display:flex;align-items:center;gap:7px;line-height:1.25}.meter svg{flex:none;width:62px;height:62px}.meter small{font-size:13px}
 .ring-spoor,.ring-deel{fill:none;stroke-width:26;stroke-linecap:round}
-.ring-spoor{stroke:var(--wit)}.ring-deel{stroke:var(--roos);transition:stroke-dasharray .5s ease-out}.ring-hart{fill:var(--framboos)}
+.ring-spoor{stroke:var(--ring-spoor)}.ring-deel{stroke:var(--ring-deel);transition:stroke-dasharray .5s ease-out}.ring-hart{fill:var(--ring-hart)}
 .saldo{container-type:inline-size;min-width:0}
 .saldo span{display:block;font-size:13px;white-space:nowrap}
 .saldo strong{display:block;font:700 min(24px,calc(162cqw/var(--lang,9)))/1.3 var(--kop);white-space:nowrap}
 .actie{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px 0 14px;text-align:left}
 .actie span{min-width:0;flex:1}.actie small{display:block;font-size:13px;line-height:1.3}.actie b{display:block;font:700 var(--tegelbedrag)/1.3 var(--kop);white-space:nowrap}
-.actie i{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:14px;color:var(--wit);background:var(--framboos)}.actie .uit{background:var(--wijn)}
+.actie i{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:14px;color:var(--op-kleur);background:var(--staaf)}.actie .uit{background:var(--wijn)}
 .balkvak{flex:none}
 /* twee kleine tegels: de uitgaven van deze week en wat er gespaard is */
 .duo{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tussen);height:142px}
@@ -128,17 +130,17 @@ fieldset{min-width:0}
 .tegeltje small{font-size:13px;line-height:1.3;white-space:nowrap}.tegeltje strong{font:700 var(--tegelbedrag)/1.3 var(--kop);white-space:nowrap}
 button.tegeltje{transition:transform .12s}button.tegeltje:active{transform:scale(.98)}
 .week{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:5px}
-.week.maanden{grid-template-columns:repeat(12,minmax(0,1fr))}.week.maanden i{background:var(--framboos)}
+.week.maanden{grid-template-columns:repeat(12,minmax(0,1fr))}.week.maanden i{background:var(--staaf)}
 /* vandaag en deze maand zijn op dezelfde manier aangeduid */
-.week .nu b,.week .deze{color:var(--framboos);font-weight:700}
+.week .nu b,.week .deze{color:var(--accent);font-weight:700}
 .week button,.kolom{display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0}
 .week button>span,.kolom>span{flex:1;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--roos)}
 .week i{width:8px;border-radius:4px 4px 0 0;background:var(--wijn)}
 .week b{flex:none;height:18px;margin-top:3px;display:grid;place-items:center;font-size:11px;font-weight:500;line-height:1}
 .balk{flex:none;display:flex;gap:2px;height:16px;margin:6px 0 4px;border-radius:5px;overflow:hidden}.balk:empty{background:var(--blos)}
-.balk i:last-child:nth-child(4),.balklijst button:nth-child(4) i{border:1px solid var(--roos)}
+.balk i:last-child:nth-child(4),.balklijst button:nth-child(4) i{border:1px solid var(--rest-rand)}
 .balk i:last-child{border-radius:0 5px 5px 0}
-.alles{position:relative;font-weight:600;font-size:13px;color:var(--framboos);white-space:nowrap}.alles i{font-size:11px;margin-left:5px}.alles::before{content:"";position:absolute;inset:-12px -10px}
+.alles{position:relative;font-weight:600;font-size:13px;color:var(--accent);white-space:nowrap}.alles i{font-size:11px;margin-left:5px}.alles::before{content:"";position:absolute;inset:-12px -10px}
 .balklijst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;min-height:52px;align-content:center}.balklijst .noot{grid-column:1/-1}
 .balklijst button{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:0 7px;height:26px;text-align:left;font-size:13px}
 .balklijst i{width:10px;height:10px;border-radius:3px}.balklijst span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.balklijst b{font-weight:600;font-variant-numeric:tabular-nums}
@@ -157,18 +159,18 @@ button.tegeltje{transition:transform .12s}button.tegeltje:active{transform:scale
 .cijfer small{line-height:1.3}.cijfer b{font:700 var(--tegelbedrag)/1.3 var(--kop);white-space:nowrap}
 div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.cijfer:active{transform:scale(.97)}
 .kalvak{flex:1.250 1 0}.maandvak .weekvak{flex:1 1 0}
-.stiplegende{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:400}.stiplegende i{width:7px;height:7px;border-radius:50%;background:var(--wijn);margin-left:8px}.stiplegende .in{background:var(--framboos)}
+.stiplegende{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:400}.stiplegende i{width:7px;height:7px;border-radius:50%;background:var(--wijn);margin-left:8px}.stiplegende .in{background:var(--staaf)}
 .wissel.smal{width:176px;height:30px;margin:-3px 0}.wissel.smal button{font-size:13px}
 /* even veel ruimte tussen elke kolom: naam, balk en bedrag zijn zo breed als hun langste tekst */
 .balken{display:grid;grid-template-columns:fit-content(46%) minmax(0,1fr) max-content;grid-auto-rows:minmax(27px,44px);gap:0 16px;margin-top:3px!important}.balken .noot{grid-column:1/-1}
 .balkrij{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;text-align:left;font-size:13px}
 .balkrij>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.balkrij b{font-size:15px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .balkrij .staaf{height:10px;margin:0}.balkrij .staaf i{background:var(--wijn)}.balkrij:active{opacity:.6}
-.balkrij.deze{font-weight:700;color:var(--framboos)}.balkrij.deze .staaf i{background:var(--framboos)}.balkrij.deze b{font-weight:700}
+.balkrij.deze{font-weight:700;color:var(--accent)}.balkrij.deze .staaf i{background:var(--staaf)}.balkrij.deze b{font-weight:700}
 .raster{flex:1;min-height:0;display:flex;flex-direction:column}
 .regel.verdeel{grid-template-columns:32px minmax(0,1fr) 5.800em;height:46px}
 .staaf{display:block;height:5px;border-radius:5px;background:var(--blos);margin-top:5px;overflow:hidden}
-.staaf i{display:block;height:100%;border-radius:5px;background:var(--framboos)}
+.staaf i{display:block;height:100%;border-radius:5px;background:var(--staaf)}
 
 /* kalender zoals op de iPhone: cijfers met een cirkel rond de dag */
 .kalender{--dagkop:18px;flex:1 1 0;min-height:0;container-type:size}
@@ -176,14 +178,14 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .wd{font-size:11px;line-height:var(--dagkop);font-weight:500}
 .dag-cel{--week:calc((100cqh - var(--dagkop))/var(--rijen));--rond:min(28px,calc(var(--week) - 2px));display:flex;flex-direction:column;align-items:center;justify-content:center}
 .dag-cel b{width:var(--rond);height:var(--rond);border-radius:50%;display:grid;place-items:center;font-weight:400;font-size:12px;line-height:1;font-variant-numeric:tabular-nums}.agenda .dag-cel b{font-size:15px}
-.dag-cel.nu b{color:var(--framboos);font-weight:700}
+.dag-cel.nu b{color:var(--accent);font-weight:700}
 .dag-cel.aan b{background:var(--framboos);color:var(--wit);font-weight:700}
 .agenda .dag-cel{position:relative;--rond:min(27px,calc(var(--week) - 12px));justify-content:flex-start;padding-top:2px;border-top:1px solid var(--blos)}
 .agenda .dag-cel.weg{border-color:transparent}
 .rooster.metweek{grid-template-columns:calc((100% - 8px)/15 + 8px) repeat(7,minmax(0,1fr))}.metweek .wd:first-child{text-align:left}
-.weeknr{position:relative;border-top:1px solid var(--blos);font-size:11px;font-weight:600;text-align:left;color:var(--framboos);font-variant-numeric:tabular-nums}
+.weeknr{position:relative;border-top:1px solid var(--blos);font-size:11px;font-weight:600;text-align:left;color:var(--accent);font-variant-numeric:tabular-nums}
 .stippen{display:flex;gap:3px;height:5px;margin-top:2px}
-.stippen i{width:5px;height:5px;border-radius:50%;background:var(--wijn)}.stippen i.in{background:var(--framboos)}
+.stippen i{width:5px;height:5px;border-radius:50%;background:var(--wijn)}.stippen i.in{background:var(--staaf)}
 
 /* ---------- Jaar ---------- */
 /* het totaal van het jaar, de keuze tussen maand en categorie, en tegels van dezelfde grootte */
@@ -198,9 +200,9 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .staaftegel{min-width:0;min-height:0;padding:9px 9px 10px;display:flex;flex-direction:column;border-radius:16px;text-align:left;transition:transform .12s}button.staaftegel:active{transform:scale(.97)}
 .staaftegel small{flex:none;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .staaftegel b{flex:none;font:700 min(15px,calc(40cqw/var(--langste,8)))/1.3 var(--kop);white-space:nowrap}
-.staaftegel.nu{box-shadow:inset 0 0 0 2px var(--framboos),0 3px 10px #4a12301a}
+.staaftegel.nu{box-shadow:inset 0 0 0 2px var(--accent),0 3px 10px rgb(var(--schaduw)/.1)}
 .staven{flex:1;min-height:0;display:flex;align-items:flex-end;gap:6px;margin-top:6px;padding:0 12px;border-bottom:1px solid var(--roos)}
-.staven i{flex:1;border-radius:5px 5px 0 0;background:var(--wijn);transition:height .3s ease-out}.staven i.in{background:var(--framboos)}
+.staven i{flex:1;border-radius:5px 5px 0 0;background:var(--wijn);transition:height .3s ease-out}.staven i.in{background:var(--staaf)}
 /* de lijst per categorie: even veel ruimte tussen elke kolom, een lijn tussen de regels en het totaal onderaan */
 .cattabel{min-width:0;padding:10px 14px 0}.cattabel .kopje{height:28px}
 .catlijst{flex:1;min-height:0;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-auto-rows:var(--rij,40px);column-gap:10px;align-content:start;scroll-snap-type:y mandatory}
@@ -218,18 +220,18 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .bedragveld{display:flex;align-items:center;gap:8px;height:38px;font:700 24px/1 var(--kop)}
 .bedragveld input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;font:inherit;color:inherit}.bedragveld input::placeholder{color:var(--wit);opacity:.7}
 .klaar{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:var(--wit);background:var(--framboos);visibility:hidden}.bedragveld input:focus+.klaar{visibility:visible}
-.strook{flex:none;padding:6px 14px 8px}.strook .kopje{height:24px}.strook .mis{color:var(--framboos)}
+.strook{flex:none;padding:6px 14px 8px}.strook .kopje{height:24px}.strook .mis{color:var(--accent)}
 .strooktegels{position:relative;display:flex;gap:7px;height:calc(var(--tegel) + 8px);padding:3px 0 5px;overflow:auto hidden;scroll-snap-type:x mandatory}
 .strooktegels .tegel{flex:0 0 calc((100% - 14px)/3);gap:6px;font-size:13px;transition:none}.strooktegels .tegel:active{transform:none}.strooktegels .tegel i{font-size:17px}
 /* telkens 3 tegels verder, en op het einde de laatste 3 */
 .strooktegels .tegel:nth-child(3n+1){scroll-snap-align:start;scroll-snap-stop:always}.strooktegels .tegel:last-child{scroll-snap-align:end}
-.bladstippen{display:flex;justify-content:center;gap:5px;height:6px;margin-top:3px}.bladstippen i{width:6px;height:6px;border-radius:50%;background:var(--roos);opacity:.55}.bladstippen .aan{background:var(--framboos);opacity:1}
+.bladstippen{display:flex;justify-content:center;gap:5px;height:6px;margin-top:3px}.bladstippen i{width:6px;height:6px;border-radius:50%;background:var(--roos);opacity:.55}.bladstippen .aan{background:var(--accent);opacity:1}
 .datumkader{padding:12px 14px 8px}
 .maandkalender{flex:1;min-height:0;display:flex;flex-direction:column}
 /* de naam en de knoppen zijn overal even groot, met genoeg lucht tot de dagen eronder */
 .kalenderbalk{flex:none;display:flex;align-items:center;gap:8px;height:32px;margin-bottom:var(--lucht,12px)}.kalenderbalk strong{flex:1;min-width:0;font:700 17px/1 var(--kop);white-space:nowrap}
 .vandaag,.blader{position:relative;height:32px;border-radius:16px;background:var(--glas-tint);box-shadow:var(--licht-binnen);transition:transform .12s}.vandaag:active,.blader:active{transform:scale(.94)}
-.vandaag{padding:0 12px;font-size:13px;font-weight:600;color:var(--framboos)}.blader{width:32px;display:grid;place-items:center;font-size:13px}
+.vandaag{padding:0 12px;font-size:13px;font-weight:600;color:var(--accent)}.blader{width:32px;display:grid;place-items:center;font-size:13px}
 .blader:disabled{opacity:.4}
 /* het tikvlak is groter dan de knop zelf */
 .vandaag::before,.blader::before{content:"";position:absolute;inset:-6px -4px}
@@ -237,7 +239,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .dag-cel.ook b{background:var(--roos);font-weight:700}
 .detailtegels{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--tussen);height:var(--detail)}
 .detailtegel{min-width:0;padding:0 12px;display:grid;grid-template-columns:34px minmax(0,1fr);align-content:center;align-items:center;gap:0 10px;text-align:left;transition:transform .12s}button.detailtegel:active{transform:scale(.97)}
-.detailtegel>i{grid-row:1/3;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:14px;color:var(--framboos);background:var(--glas-tint);box-shadow:var(--licht-binnen)}.detailtegel small{line-height:1.2}
+.detailtegel>i{grid-row:1/3;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:14px;color:var(--accent);background:var(--glas-tint);box-shadow:var(--licht-binnen)}.detailtegel small{line-height:1.2}
 .detailtegel b{font:700 15px/20px var(--kop);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .detailtegel .leeg{opacity:.6}
 .knoppen{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--tussen)}
@@ -272,7 +274,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .lijstkader>*+*:not([hidden]){border-top:1px solid var(--blos)}
 .lijstkader{border-radius:12px;background:var(--glas-binnen);box-shadow:var(--licht-binnen);overflow:hidden}
 .veldrij{flex:none;display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:0 10px;min-height:42px;padding:0 12px;font-size:15px;font-weight:500}
-.veldrij>i{font-size:14px;text-align:center;color:var(--framboos)}
+.veldrij>i{font-size:14px;text-align:center;color:var(--accent)}
 .veldrij>input:not([type=checkbox]){grid-column:2/-1;width:100%;height:42px;border:0;background:none;font:500 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;padding:0;outline:0}
 .veldrij:has(.oog)>input{grid-column:2}
 
@@ -302,13 +304,13 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .venster[open]{display:flex;flex-direction:column;animation:op .2s ease-out}
 /* achter een pop-up wordt de app onscherp, zo blijft de tekst op het glas goed leesbaar */
 .app{transition:filter .2s}body:has(.venster[open]) .app{filter:blur(7px)}
-.venster::backdrop{background:var(--wijn);opacity:.15;animation:vaag .2s}
+.venster::backdrop{background:rgb(var(--schaduw));opacity:.15;animation:vaag .2s}
 @keyframes op{from{opacity:0;transform:scale(.95)}}
 @keyframes vaag{from{opacity:0}to{opacity:.15}}
 .toetsen .venster{top:calc(var(--boven) + 8px)}
 .venster-kop{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px}
 .venster-kop .tekst{flex:1;min-width:0}.venster h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.venster-kop .mis{font-weight:600;color:var(--framboos)}.venster-kop small{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.venster-kop .mis{font-weight:600;color:var(--accent)}.venster-kop small{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .venster .rond{background:var(--glas-tint)}.bladstap{flex:none;display:flex;gap:12px;margin-right:2px}
 .blad-lijst{position:relative;flex:1 1 0;min-height:0;padding:2px 14px;border:solid var(--blos);border-width:1px 0;display:flex;flex-direction:column}
 .blad-lijst p{padding:18px 0;margin:0;text-align:center}
@@ -318,7 +320,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 /* bewaren als pdf: links het document, rechts 4 even grote tegels. Het document krijgt zoveel breedte als zijn hoogte toelaat. */
 .pdfkeuze{flex:1;min-height:0;display:grid;grid-template:repeat(4,minmax(0,1fr))/min(53%,calc((100cqh - 172px)*.707 + 20px)) minmax(0,1fr);gap:8px;margin:0 14px}.pdfkeuze+.venster-voet{padding-top:10px}
 .pdfbeeld{grid-row:1/-1;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen);overflow:hidden}.pdfbeeld small{flex:none;line-height:1.1}
-.pdfblad{flex:0 1 auto;min-height:0;display:flex;justify-content:center}.pdfblad svg{display:block;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:3px;background:var(--wit);box-shadow:0 2px 8px #4a123033;font-family:Helvetica,Arial,sans-serif}
+.pdfblad{flex:0 1 auto;min-height:0;display:flex;justify-content:center}.pdfblad svg{display:block;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:3px;background:var(--wit);box-shadow:0 2px 8px rgb(var(--schaduw)/.2);font-family:Helvetica,Arial,sans-serif}
 .pdfkeuze .detailtegel b:nth-child(2){grid-row:1/3}
 .periodetegel{min-width:0;display:grid;grid-template-columns:38px minmax(0,1fr) 38px;align-items:center;border-radius:14px;text-align:center}.periodetegel button{height:100%;display:grid;place-items:center}
 .periodetegel i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--framboos);background:var(--wit)}.periodetegel b{display:block;font:700 15px/20px var(--kop)}.periodetegel small{display:block;line-height:1.2}
@@ -335,7 +337,6 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .venster-form{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:0 14px 14px}
 .venster-form .veldrij,.slotform .veldrij{min-height:46px}.venster-form .veldrij>input:not([type=checkbox]),.slotform .veldrij>input:not([type=checkbox]){height:46px}
 .venster-form .knop.framboos{margin-top:auto;flex:none}.venster-form .slotlink{min-height:32px}.venster-form .fout,.venster-form .uitleg{margin:0;text-align:center;font-size:13px;line-height:1.4}
-.fotorij{display:flex;align-items:center;gap:14px}.fotorij>div{flex:1;display:grid;gap:8px}.fotorij .knop{height:36px;font-size:14px}
 
 /* testversie: eigen gegevens of het voorbeeld */
 .voorbeeld{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;line-height:16px;margin:-4px 2px -4px}
@@ -354,7 +355,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .keuzekaart b{display:block;font-weight:600;line-height:1.25}.keuzekaart small{line-height:1.3}
 .keuzekaart .vink{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#0000;border:1.500px solid var(--roos)}
 .keuzekaart[aria-checked=true] .vink{color:var(--wit);background:var(--framboos);border-color:var(--framboos)}.keuzekaart:disabled{opacity:.5}
-.slot .slotfout{display:block;min-height:20px;margin:10px 0 0;text-align:center;color:var(--framboos)}
+.slot .slotfout{display:block;min-height:20px;margin:10px 0 0;text-align:center;color:var(--accent)}
 .slotlink{min-height:44px;padding:0 14px;font-weight:600;font-size:14px}
 .slot .voet{margin-top:auto;padding-top:10px}
 .punten{display:flex;justify-content:center;gap:16px;margin-bottom:22px}
@@ -365,11 +366,11 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 
 /* ---------- logo ---------- */
 .logo.kalm .boog{fill:none;stroke:var(--wijn);stroke-width:30;stroke-linecap:round}
-.logo.kalm .hart{fill:var(--framboos);transform-origin:118px 101px;animation:kalm-hart 6s infinite}
+.logo.kalm .hart{fill:var(--staaf);transform-origin:118px 101px;animation:kalm-hart 6s infinite}
 .logo.kalm .munt{transform-origin:100px 100px;animation:kalm-munt 6s infinite}
 @keyframes kalm-hart{0%,8%{transform:scale(1);animation-timing-function:ease-out}11%{transform:scale(1.18);animation-timing-function:ease-in-out}15%{transform:scale(1);animation-timing-function:ease-out}18%{transform:scale(1.12);animation-timing-function:ease-in-out}24%,100%{transform:scale(1)}}
 @keyframes kalm-munt{0%,50%{transform:scaleX(1);animation-timing-function:cubic-bezier(.45,0,.9,.55)}56%{transform:scaleX(0);animation-timing-function:cubic-bezier(.1,.45,.5,1)}62%{transform:scaleX(-1);animation-timing-function:cubic-bezier(.5,0,.9,.55)}68%{transform:scaleX(0);animation-timing-function:cubic-bezier(.1,.45,.3,1)}76%,100%{transform:scaleX(1)}}
-.start{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--blos);font:700 24px/1.2 var(--kop);animation:weg .4s 1.900s forwards}
+.start{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--grond);font:700 24px/1.2 var(--kop);animation:weg .4s 1.900s forwards}
 .start .logo-plaats{width:104px;height:104px}
 .start strong{animation:naam .6s .7s both}
 @keyframes weg{to{opacity:0;visibility:hidden}}

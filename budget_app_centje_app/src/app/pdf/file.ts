@@ -1,14 +1,11 @@
 // Maakt van de getekende pagina's een pdf, zonder externe bibliotheek en ook zonder internet.
 // Een pdf is een tekstbestand met genummerde objecten. De lettertypes zitten er zelf in.
-import { Color, Font, HEIGHT, Mark, WIDTH } from './drawing';
+import { Font, HEIGHT, Mark, Palette, WIDTH } from './drawing';
 import iconFont from './icons.ttf';
 import { ICON, STRONG, TEXT, TITLE } from './metrics';
 import strongFont from './strong.ttf';
 import textFont from './text.ttf';
 import titleFont from './title.ttf';
-
-// Het palet van de app, als rood, groen en blauw van 0 tot 1
-const COLORS: Record<Color, string> = { wijn: '.29 .071 .188', framboos: '.71 .188 .373', roos: '.89 .561 .682', blos: '.969 .851 .89', wit: '1 1 1' };
 
 // De breedte van de iconen op de plaats van hun teken, van teken 32 tot 255
 const iconWidths = () => {
@@ -28,11 +25,13 @@ document.fonts.add(new FontFace('Centje-Icons', iconFont as Uint8Array<ArrayBuff
 
 const escape = (text: string) => text.replace(/€/g, '\x80').replace(/[\\()]/g, '\\$&');
 const round = (value: number) => +value.toFixed(2);
+// #b5305f wordt .71 .188 .373: rood, groen en blauw van 0 tot 1
+const inPdf = (hex: string) => [1, 3, 5].map((i) => +(parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
 const SCALE = 72 / 96;   // een pdf meet in punten: 72 per duim, een scherm 96
 
 // Een onderdeel van de pagina in de taal van een pdf. Die telt y van onder naar boven.
-function operator(mark: Mark): string {
-  const color = COLORS[mark.color];
+function operator(mark: Mark, palette: Palette): string {
+  const color = inPdf(palette[mark.color]);
   if (mark.kind === 'text') {
     const text = `BT /${mark.font} ${mark.size} Tf ${color} rg ${mark.x} ${round(HEIGHT - mark.y)} Td (${escape(mark.text)}) Tj ET`;
     return mark.font === 'icon' ? `/Artifact BMC ${text} EMC` : text;   // een icoon is versiering: het telt niet mee als tekst
@@ -50,7 +49,7 @@ function binary(bytes: Uint8Array) {
 }
 const stream = (content: string, extra = '') => `<< /Length ${content.length}${extra} >>\nstream\n${content}\nendstream`;
 
-export function toPdf(pages: Mark[][], title: string): Blob {
+export function toPdf(pages: Mark[][], title: string, palette: Palette): Blob {
   const firstFont = 4;                              // 1 catalogus, 2 lijst van pagina's, 3 info, dan 3 objecten per lettertype
   const firstPage = firstFont + FONTS.length * 3;   // dan 2 objecten per pagina
   const objects = [
@@ -70,7 +69,7 @@ export function toPdf(pages: Mark[][], title: string): Blob {
   const alphas = [...new Set(pages.flat().map((mark) => (mark.kind === 'path' ? mark.alpha : 1)))].map((alpha) => `/${alphaName(alpha)} << /ca ${alpha} /CA ${alpha} >>`).join(' ');
   pages.forEach((marks, i) => objects.push(
     `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${WIDTH * SCALE} ${HEIGHT * SCALE}] /Group << /S /Transparency /CS /DeviceRGB >> /Resources << /Font << ${fonts} >> /ExtGState << ${alphas} >> >> /Contents ${firstPage + i * 2 + 1} 0 R >>`,
-    stream(`${SCALE} 0 0 ${SCALE} 0 0 cm\n${marks.map(operator).join('\n')}`),
+    stream(`${SCALE} 0 0 ${SCALE} 0 0 cm\n${marks.map((mark) => operator(mark, palette)).join('\n')}`),
   ));
 
   let file = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';

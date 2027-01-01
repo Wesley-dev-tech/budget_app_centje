@@ -150,14 +150,14 @@ class Overview extends Drawing {
 
   private badge(name: string, x: number, middle: number, size = ICON, isIncome = false) {
     const y = middle - size / 2;
-    this.box(x, y, size, size, { color: isIncome ? 'framboos' : 'blos', radius: size * 0.31, alpha: isIncome ? 1 : 0.7 });
+    this.box(x, y, size, size, { color: isIncome ? 'framboos' : 'lijn', radius: size * 0.31, alpha: isIncome ? 1 : 0.7 });
     this.box(x + 0.5, y + 0.5, size - 1, size - 1, { color: 'wit', radius: size * 0.3, line: 1 });
     this.icon(name, x, y, size, size * 0.44, isIncome ? 'wit' : 'wijn');
   }
 
   // Een balkje dat toont hoe groot iets is tegenover het grootste
   private bar(x: number, middle: number, width: number, height: number, part: number) {
-    this.box(x, middle - height / 2, width, height, { color: 'blos', radius: height / 2 });
+    this.box(x, middle - height / 2, width, height, { color: 'lijn', radius: height / 2 });
     this.box(x, middle - height / 2, Math.max(height, width * part), height, { color: 'wijn', radius: height / 2 });
   }
 
@@ -250,7 +250,7 @@ class Overview extends Drawing {
     shares.forEach(({ category, name, cents, percent }, i) => {
       const top = this.y + HEAD + i * row;
       const middle = top + row / 2;
-      this.line(LEFT + PAD, top, INNER - 2 * PAD, 'blos');
+      this.line(LEFT + PAD, top, INNER - 2 * PAD, 'lijn');
       this.badge(category!.icon, LEFT + PAD, middle, size);
       this.text(name, LEFT + PAD + size + 14, middle + 5.3, { size: isLarge ? 16 : 15, max: bar.x - LEFT - PAD - size - 24 });
       this.bar(bar.x, middle, bar.end - bar.x, isLarge ? 11 : 9, cents / shares[0].cents);
@@ -271,7 +271,7 @@ class Overview extends Drawing {
       const at = i % heights.length;
       const x = COLUMNS[Math.floor(i / heights.length)];
       const top = this.y + HEAD + sum(heights.slice(0, at));
-      this.line(x, top, HALF, 'blos');
+      this.line(x, top, HALF, 'lijn');
       draw(item, x, top, heights[at]);
     });
     this.y += HEAD + FOOT + sum(heights) + GAP;
