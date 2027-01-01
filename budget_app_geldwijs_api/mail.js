@@ -5,6 +5,7 @@ import { HttpError } from './errors.js';
 // Zonder key weigert Resend te starten. Met een plaatshouder start de API wel, enkel het versturen mislukt dan.
 const resend = new Resend(process.env.RESEND_API_KEY || 're_geen_key');
 
+export const APP_NAME = 'Geldwijs';
 const FOOTER = 'De code werkt een uur. Geef ze aan niemand door. Heb je dit niet zelf gevraagd, dan mag je deze mail negeren.';
 
 // De opmaak van elke mail. text en code komen altijd van onszelf, nooit rechtstreeks van een gebruiker.
@@ -19,7 +20,7 @@ function layout(text, code) {
 <body style="margin:0;background:#f7d9e3;font-family:-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;color:#4a1230">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:420px;background:#fdf3f6;border-radius:20px"><tr><td style="padding:28px 24px;text-align:center">
-<p style="margin:0;font-size:20px;font-weight:700">Centje</p>
+<p style="margin:0;font-size:20px;font-weight:700">${APP_NAME}</p>
 <p style="margin:14px 0 0;font-size:15px;line-height:1.5">${text}</p>
 ${codeBlock}
 </td></tr></table></td></tr></table></body></html>`;

@@ -1,4 +1,4 @@
--- Centje: inkomsten en uitgaven, in PostgreSQL (Supabase)
+-- Geldwijs: inkomsten en uitgaven, in PostgreSQL (Supabase)
 -- Dit script maakt alle tabellen, relaties, rechten en vaste gegevens aan in een lege database.
 -- Er staat bewust geen DROP in: zo kan het nooit gegevens van een gebruiker wissen.
 --
@@ -158,9 +158,9 @@ CREATE TRIGGER own_or_standard_category BEFORE INSERT OR UPDATE OF category_id, 
 -- ---------- rechten ----------
 
 -- De API verbindt met een eigen databasegebruiker die enkel mag wat de app nodig heeft.
--- Het wachtwoord staat niet hier maar in .env: ALTER ROLE centje_api LOGIN PASSWORD '...' doe je apart.
+-- Het wachtwoord staat niet hier maar in .env: ALTER ROLE geldwijs_api LOGIN PASSWORD '...' doe je apart.
 DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'centje_api') THEN CREATE ROLE centje_api NOLOGIN NOINHERIT; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'geldwijs_api') THEN CREATE ROLE geldwijs_api NOLOGIN NOINHERIT; END IF;
 END $$;
 
 -- De eigen REST API van Supabase (met de publieke sleutel) kan nergens aan: enkel onze API nog.
@@ -170,24 +170,24 @@ REVOKE ALL ON ALL TABLES IN SCHEMA private FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA private FROM PUBLIC, anon, authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
 
-GRANT USAGE ON SCHEMA public, private TO centje_api;
-GRANT SELECT ON types, frequencies, themes TO centje_api;
-GRANT SELECT, INSERT, UPDATE (name, theme_code, is_dark) ON profiles TO centje_api;
-GRANT SELECT, INSERT, DELETE, UPDATE (content, updated_at) ON avatars TO centje_api;
+GRANT USAGE ON SCHEMA public, private TO geldwijs_api;
+GRANT SELECT ON types, frequencies, themes TO geldwijs_api;
+GRANT SELECT, INSERT, UPDATE (name, theme_code, is_dark) ON profiles TO geldwijs_api;
+GRANT SELECT, INSERT, DELETE, UPDATE (content, updated_at) ON avatars TO geldwijs_api;
 -- De soort en de eigenaar van een categorie kunnen nooit wijzigen: anders veranderen oude totalen mee
-GRANT SELECT, INSERT (id, user_id, type_code, name, icon), DELETE, UPDATE (name, icon, archived) ON categories TO centje_api;
-GRANT SELECT, INSERT, DELETE, UPDATE (category_id, amount_cents, description, date) ON transactions TO centje_api;
-GRANT SELECT, INSERT, DELETE, UPDATE (frequency_code, day_of_month, end_date) ON recurrences TO centje_api;
-GRANT SELECT, INSERT, DELETE, UPDATE (attempts) ON private.email_codes TO centje_api;
-GRANT SELECT, INSERT, DELETE ON private.auth_attempts TO centje_api;
-GRANT SELECT ON private.allowed_emails TO centje_api;
+GRANT SELECT, INSERT (id, user_id, type_code, name, icon), DELETE, UPDATE (name, icon, archived) ON categories TO geldwijs_api;
+GRANT SELECT, INSERT, DELETE, UPDATE (category_id, amount_cents, description, date) ON transactions TO geldwijs_api;
+GRANT SELECT, INSERT, DELETE, UPDATE (frequency_code, day_of_month, end_date) ON recurrences TO geldwijs_api;
+GRANT SELECT, INSERT, DELETE, UPDATE (attempts) ON private.email_codes TO geldwijs_api;
+GRANT SELECT, INSERT, DELETE ON private.auth_attempts TO geldwijs_api;
+GRANT SELECT ON private.allowed_emails TO geldwijs_api;
 
 -- Wie is er aangemeld? De API zet dit bij het begin van elke transactie, na controle van de cookie.
 -- Staat er niets, dan is het NULL en geeft elke tabel nul rijen terug.
 CREATE FUNCTION private.current_user_id() RETURNS UUID
 LANGUAGE sql STABLE SET search_path = '' AS $$ SELECT nullif(current_setting('app.user_id', true), '')::uuid $$;
 REVOKE ALL ON FUNCTION private.current_user_id() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION private.current_user_id(), private.check_category_owner() TO centje_api;
+GRANT EXECUTE ON FUNCTION private.current_user_id(), private.check_category_owner() TO geldwijs_api;
 
 -- Beveiliging per rij (Row Level Security): de tweede slotlaag achter de middleware van de API.
 -- Ook als er in de API ooit een fout zit, geeft de database enkel de eigen rijen.
@@ -203,29 +203,29 @@ ALTER TABLE private.allowed_emails ENABLE ROW LEVEL SECURITY;
 ALTER TABLE private.email_codes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE private.auth_attempts ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY read_all ON types FOR SELECT TO centje_api USING (true);
-CREATE POLICY read_all ON frequencies FOR SELECT TO centje_api USING (true);
-CREATE POLICY read_all ON themes FOR SELECT TO centje_api USING (true);
-CREATE POLICY own_rows ON profiles TO centje_api
+CREATE POLICY read_all ON types FOR SELECT TO geldwijs_api USING (true);
+CREATE POLICY read_all ON frequencies FOR SELECT TO geldwijs_api USING (true);
+CREATE POLICY read_all ON themes FOR SELECT TO geldwijs_api USING (true);
+CREATE POLICY own_rows ON profiles TO geldwijs_api
   USING (user_id = (SELECT private.current_user_id())) WITH CHECK (user_id = (SELECT private.current_user_id()));
-CREATE POLICY own_rows ON avatars TO centje_api
+CREATE POLICY own_rows ON avatars TO geldwijs_api
   USING (user_id = (SELECT private.current_user_id())) WITH CHECK (user_id = (SELECT private.current_user_id()));
 -- Standaardcategorieen mag een aangemelde gebruiker lezen, enkel de eigen categorieen ook wijzigen
-CREATE POLICY read_standard ON categories FOR SELECT TO centje_api
+CREATE POLICY read_standard ON categories FOR SELECT TO geldwijs_api
   USING (user_id IS NULL AND (SELECT private.current_user_id()) IS NOT NULL);
-CREATE POLICY own_rows ON categories TO centje_api
+CREATE POLICY own_rows ON categories TO geldwijs_api
   USING (user_id = (SELECT private.current_user_id())) WITH CHECK (user_id = (SELECT private.current_user_id()));
-CREATE POLICY own_rows ON transactions TO centje_api
+CREATE POLICY own_rows ON transactions TO geldwijs_api
   USING (user_id = (SELECT private.current_user_id())) WITH CHECK (user_id = (SELECT private.current_user_id()));
 -- Een herhaling heeft geen eigen user_id (dat zou dubbel zijn): de eigenaar volgt uit de verrichting
-CREATE POLICY own_rows ON recurrences TO centje_api
+CREATE POLICY own_rows ON recurrences TO geldwijs_api
   USING (EXISTS (SELECT 1 FROM transactions t WHERE t.id = transaction_id AND t.user_id = (SELECT private.current_user_id())))
   WITH CHECK (EXISTS (SELECT 1 FROM transactions t WHERE t.id = transaction_id AND t.user_id = (SELECT private.current_user_id())));
-CREATE POLICY own_rows ON private.email_codes TO centje_api
+CREATE POLICY own_rows ON private.email_codes TO geldwijs_api
   USING (user_id = (SELECT private.current_user_id())) WITH CHECK (user_id = (SELECT private.current_user_id()));
 -- Deze 2 zijn nodig voor er iemand aangemeld is
-CREATE POLICY api_only ON private.allowed_emails FOR SELECT TO centje_api USING (true);
-CREATE POLICY api_only ON private.auth_attempts TO centje_api USING (true) WITH CHECK (true);
+CREATE POLICY api_only ON private.allowed_emails FOR SELECT TO geldwijs_api USING (true);
+CREATE POLICY api_only ON private.auth_attempts TO geldwijs_api USING (true) WITH CHECK (true);
 
 -- ---------- vaste gegevens ----------
 

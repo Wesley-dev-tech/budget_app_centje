@@ -5,7 +5,7 @@ import { randomInt, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 import { withUser } from '../db.js';
 import { assertValid, HttpError } from '../errors.js';
-import { sendMail } from '../mail.js';
+import { APP_NAME, sendMail } from '../mail.js';
 import { auth, clearCookies, setCookies } from '../middleware/auth.js';
 import { clearAttempts, countAttempt, countMail, secretHash } from '../middleware/limit.js';
 import { checkAvatar, checkCode, checkEmail, checkName, checkPassword, checkTheme, cleanEmail } from '../rules.js';
@@ -112,7 +112,7 @@ router.post('/me/email', auth, async (req, res) => {
       [req.user.id, email, secretHash(`${req.user.id}|${email}|${code}`)]
     );
   });
-  await sendMail(email, 'Bevestig je nieuwe e-mailadres', 'Geef deze code in de app in om dit e-mailadres voor Centje te gebruiken.', code);
+  await sendMail(email, 'Bevestig je nieuwe e-mailadres', `Geef deze code in de app in om dit e-mailadres voor ${APP_NAME} te gebruiken.`, code);
   res.status(202).json({ message: 'Er is een code onderweg' });
 });
 
@@ -136,7 +136,7 @@ router.post('/me/email/confirm', auth, async (req, res) => {
   }
   await withUser(req.user.id, (query) => query('DELETE FROM private.email_codes WHERE user_id = $1', [req.user.id]));
   // De vorige mailbox krijgt een melding, voor als iemand anders dit deed. Mislukt die mail, dan is de wijziging toch gelukt.
-  await sendMail(req.user.email, 'Je e-mailadres bij Centje is gewijzigd',
+  await sendMail(req.user.email, `Je e-mailadres bij ${APP_NAME} is gewijzigd`,
     'Je meldt je voortaan aan met een ander e-mailadres. Heb je dit niet zelf gedaan, neem dan meteen contact op met Wesley.').catch(() => {});
   res.status(204).end();
 });

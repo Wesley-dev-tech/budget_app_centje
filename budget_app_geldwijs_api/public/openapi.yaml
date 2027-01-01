@@ -1,10 +1,10 @@
 openapi: 3.0.3
 
 info:
-  title: Centje API
+  title: Geldwijs API
   version: 1.0.0
   description: |
-    REST API of Centje, a personal budget app. Each user manages their own income and expenses,
+    REST API of Geldwijs, a personal budget app. Each user manages their own income and expenses,
     categories and profile. Error messages are returned in Dutch: `{ "error": "..." }`.
 
     **Logging in.** After POST /login the browser gets two HttpOnly cookies: `token` (a JWT, valid for 1 hour)

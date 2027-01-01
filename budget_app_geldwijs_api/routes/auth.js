@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 import express from 'express';
 import { query, withUser } from '../db.js';
 import { assertValid, HttpError } from '../errors.js';
-import { sendMail } from '../mail.js';
+import { APP_NAME, sendMail } from '../mail.js';
 import { auth, clearCookies, setCookies } from '../middleware/auth.js';
 import { clearAttempts, countAttempt, countMail } from '../middleware/limit.js';
 import { checkCode, checkEmail, checkName, checkPassword, cleanEmail } from '../rules.js';
@@ -43,7 +43,7 @@ async function mailCode(email, type) {
       : { type: 'recovery', email: email }
   );
   if (error && type === 'signup' && /exists|registered/i.test(`${error.code} ${error.message}`)) {
-    return sendMail(email, 'Je hebt al een account bij Centje',
+    return sendMail(email, `Je hebt al een account bij ${APP_NAME}`,
       'Iemand wou met dit e-mailadres een account maken, maar dat bestaat al. Was jij het? Kies in de app dan voor aanmelden.');
   }
   if (error) {
@@ -53,9 +53,9 @@ async function mailCode(email, type) {
     return;
   }
   if (type === 'signup') {
-    return sendMail(email, 'Je code voor Centje', 'Welkom bij Centje. Geef deze code in de app in om je e-mailadres te bevestigen.', data.properties.email_otp);
+    return sendMail(email, `Je code voor ${APP_NAME}`, `Welkom bij ${APP_NAME}. Geef deze code in de app in om je e-mailadres te bevestigen.`, data.properties.email_otp);
   }
-  return sendMail(email, 'Nieuw wachtwoord voor Centje', 'Geef deze code in de app in om een nieuw wachtwoord te kiezen.', data.properties.email_otp);
+  return sendMail(email, `Nieuw wachtwoord voor ${APP_NAME}`, 'Geef deze code in de app in om een nieuw wachtwoord te kiezen.', data.properties.email_otp);
 }
 
 async function requestCode(req, res, type) {
