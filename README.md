@@ -5,20 +5,21 @@ Centje is a budget app for the iPhone, made as an installable web app (PWA). You
 - `budget_app_centje_api`: the REST API, built with Node.js and Express 5.
 - `budget_app_centje_app`: the Angular 22 app, which uses the REST API.
 
-![Four screens of Centje: the home screen, the month with its calendar, the income of a month and the details of one day](docs/screenshot.webp)
+![Four screens of Centje: the home screen, the month with its calendar, the year per month and the year per category](docs/screenshot.webp)
 
 ## Status
 
-The app is being built screen by screen. **Home** and **Maand** (month) are finished, with all their pop-ups. The other screens show that they are coming soon. Centje is not online yet.
+The app is being built screen by screen. **Home**, **Maand** (month) and **Jaar** (year) are finished, with all their pop-ups. The other screens show that they are coming soon. Centje is not online yet.
 
 ## What it does
 
 - **Home:** what's left this month, the expenses of this week, what you saved this year, where the money goes and the latest entries. The C of the logo is the gauge: the further it fills, the more of your income is spent.
 - **Month:** income, expenses and what's left, a calendar with week numbers, and the expenses per week or per category.
+- **Year:** a tile for every month with what was left, or the expenses of the whole year per category.
 - **Details everywhere:** tap an amount, a day, a week or a category and a pop-up shows every entry behind it.
 - **Offline first:** every change is saved on the phone and then sent to the database, as soon as there is a connection.
 
-Coming next: adding and changing entries, recurring entries, your own categories, the year, the settings and saving a month or a year as a PDF.
+Coming next: adding and changing entries, recurring entries, your own categories, the settings and saving a month or a year as a PDF.
 
 Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old accounting habits die hard.
 
