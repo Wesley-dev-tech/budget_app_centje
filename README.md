@@ -9,7 +9,7 @@ It's a budget app for the iPhone, made as an installable web app (PWA). You add 
 
 ## Status
 
-The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, your profile, your password, the two color themes and deleting your account. The other screens and pop-ups show that they are coming soon. Geldwijs is not online yet.
+The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, the fixed amounts, your profile, your password, the two color themes and deleting your account. The other screens and pop-ups show that they are coming soon. Geldwijs is not online yet.
 
 ## What it does
 
@@ -17,6 +17,7 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 - **Month:** income, expenses and what's left, a calendar with week numbers, and the expenses per week or per category.
 - **Year:** a tile for every month with what was left, or the expenses of the whole year per category.
 - **Add and change:** an amount, a category, a day in the calendar and a description. An entry can come back every week or every month, and the calendar shows right away on which days. Change or delete a recurring entry once, from now on or everywhere.
+- **Fixed amounts:** everything that comes back every week or every month in one list, with the total of this month. A weekly amount shows how often it counts, like 4 x 42,00. Tap an amount to change or stop it.
 - **Settings:** open the app with a PIN code or Face ID, change your PIN code and log out.
 - **Your profile:** your photo, name and e-mail address. A new address needs your password and a code from an e-mail.
 - **Your password:** while you type, you see what is still missing and whether the password is weak, good or strong.
