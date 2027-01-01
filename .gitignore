@@ -1,16 +1,9 @@
 # Pakketten
 node_modules/
 
-# Geheimen: API-sleutels staan enkel in .env, enkel .env.example (zonder waarden) gaat mee
+# Geheimen: enkel .env.example gaat mee
 .env
-.env.*
-!.env.example
 
 # Build en cache van Angular
 dist/
 .angular/
-
-# Vercel
-.vercel/
-
-.DS_Store
