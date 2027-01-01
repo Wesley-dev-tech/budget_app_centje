@@ -1,0 +1,35 @@
+/* =====================================================
+   HUISSTIJL CENTJE
+   Bootstrap doet de grid en de basis, dit bestand de look.
+   Palet:   https://coolors.co/4a1230-b5305f-e38fae-f7d9e3-fdf3f6-ffffff
+   Letters: Quicksand (titels en bedragen), Figtree (tekst)
+
+   Kleur:   elke kleur is effen, nergens een verloop
+     blos      achtergrond, met twee cirkels in roos achter het glas
+     wit       het glas en zijn lichtranden
+     poeder    vakken in een kader en de pop-upvensters
+     roos      lijnen, sporen en de cirkels
+     framboos  inkomsten, knoppen en wat gekozen is
+     wijn      uitgaven, tekst en de donkere tegel op Home
+
+   Maten:   vijf lettergroottes, niets ertussenin
+     24  de naam van de app en het belangrijkste bedrag
+     17  titel van een venster, bedrag in een tegel, totaal
+     15  titel van een tegel, naam en bedrag op een regel, knoppen
+     13  uitleg, legende, percentages, titel van een groep
+     11  letters onder een grafiek en de navigatie
+   Iconen:  14 in een rondje of vakje, 17 in de header en de navigatie, 11 als klein pijltje
+   Hoeken:  20 voor elke tegel en elk venster, de inhoud begint er overal 15 van de rand
+     een regel is 44 hoog, een knop ook, de rand van het scherm is 16
+   ===================================================== */
+@font-face{font-family:Quicksand;src:url(/fonts/quicksand.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Figtree;src:url(/fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+
+:root{
+  --wijn:#4a1230;--framboos:#b5305f;--roos:#e38fae;--blos:#f7d9e3;--poeder:#fdf3f6;--wit:#ffffff;
+  --glas:#ffffffcc;                                    /* doorschijnend wit */
+  --licht:inset 1.500px 1.500px 0 -.5px var(--wit),inset -1.500px -1.500px 0 -.5px #ffffffcc,0 3px 10px #4a12301a;
+  --rand:16px;--tussen:10px;
+  --kop:Quicksand,system-ui,sans-serif;
+  --boven:env(safe-area-inset-top,0px);--onder:env(safe-area-inset-bottom,0px);
+}
