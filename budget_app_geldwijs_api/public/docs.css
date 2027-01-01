@@ -1,0 +1,55 @@
+/* Swagger UI in the dark olive theme of Geldwijs, on top of its own dark mode.
+   The rules are nested in #swagger-ui, so they win from the colors of Swagger UI. */
+:root {
+  --ground: #1a230f;
+  --panel: #27331a;
+  --line: #4b5930;
+  --text: #fefae0;
+  --accent: #f0c795;
+  color-scheme: dark;
+}
+html.dark-mode, body { margin: 0; background: var(--ground); }
+
+#swagger-ui {
+  .swagger-ui { background: var(--ground); color: var(--text); }
+
+  /* the introduction and the server */
+  .info { margin: 36px 0; }
+  .info :is(.title, p, li), .schemes > label, .schemes-title, .servers-title { color: var(--text); }
+  .info a { color: var(--accent); }
+  .info code { background: var(--panel); color: var(--accent); white-space: nowrap; }
+  .info .title small { background: #606c38; }
+  .info .title small.version-stamp { background: #a95f1e; }
+  .info .title small pre { color: #ffffff; }
+  .scheme-container { margin: 0; padding: 0 0 20px; background: none; box-shadow: none; }
+
+  /* one color per kind of request */
+  .opblock-tag { border-bottom-color: var(--line); color: var(--text); }
+  .opblock-tag small { color: var(--text); }
+  .opblock { --kind: #606c38; --on-kind: #ffffff; background: var(--panel); border-color: var(--line); border-radius: 14px; box-shadow: none; }
+  .opblock.opblock-post { --kind: #a95f1e; }
+  .opblock.opblock-put { --kind: #dda15e; --on-kind: #1a230f; }
+  .opblock.opblock-delete { --kind: #fefae0; --on-kind: #1a230f; }
+  .opblock .opblock-summary { border-color: var(--line); }
+  .opblock .opblock-summary-method { background: var(--kind); color: var(--on-kind); border-radius: 10px; text-shadow: none; }
+  .opblock :is(.opblock-summary-path, .opblock-summary-description, .opblock-description-wrapper p) { color: var(--text); }
+  .opblock .opblock-section-header { background: var(--line); box-shadow: none; }
+  .opblock .tab-header .tab-item.active h4 span::after { background: var(--accent); }
+  .opblock .opblock-body pre.microlight, .opblock .highlight-code > .microlight { background: var(--ground) !important; }
+  .opblock .microlight span { color: var(--text) !important; }
+  .opblock .prop-format, .opblock .parameter__name.required::after, .opblock .parameter__name.required span { color: var(--accent); }
+  table :is(thead tr :is(td, th), .response) { border-color: var(--line); }
+
+  /* buttons, lists and icons */
+  .btn { border-color: var(--accent); color: var(--accent); box-shadow: none; }
+  .btn.execute { background: #a95f1e; border-color: #a95f1e; color: #ffffff; }
+  select { background-color: var(--ground); border-color: var(--line); color: var(--text); box-shadow: none; }
+  :is(.btn.authorize, .authorization__btn, .opblock-control-arrow, .expand-operation) svg { fill: var(--accent); }
+  .btn.authorize svg * { fill: var(--accent); }
+
+  /* the models at the bottom */
+  section.models { border-color: var(--line); border-radius: 14px; }
+  section.models h4, section.models h4 span { border-color: var(--line); color: var(--text); }
+  section.models .model-container { background: var(--panel); border-radius: 10px; }
+  section.models .model-box { background: none; }
+}
