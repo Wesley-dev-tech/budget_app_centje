@@ -1,0 +1,92 @@
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Calendar } from '../../components/calendar/calendar';
+import { Bar, CategoryBars } from '../../components/category-bars/category-bars';
+import { ExampleBar } from '../../components/example-bar/example-bar';
+import { ScrollHint } from '../../directives/scroll-hint';
+import { Swipe, slideIn } from '../../directives/swipe';
+import { Clock } from '../../services/clock';
+import { capitalize, dayOf, formatDate, monthAndYear, weeksOf } from '../../services/dates';
+import { Ledger } from '../../services/ledger';
+import { euro } from '../../services/money';
+import { Sheets } from '../../services/sheets';
+import { breakdown, total } from '../../services/totals';
+import { View } from '../../services/view';
+
+// Maand: inkomsten, uitgaven en wat er over is, de kalender, en de uitgaven per week of per categorie
+@Component({
+  selector: 'app-month',
+  imports: [Calendar, CategoryBars, ExampleBar, ScrollHint, Swipe],
+  host: { class: 'scherm overzicht' },
+  template: `
+    <div class="maandvak" [style.--langste]="longest()" (appSwipe)="move($event)">
+      <div class="maandbalk glas"><button type="button" aria-label="Vorige maand" (click)="move(-1)"><span class="gezicht"><i class="fa-solid fa-chevron-left"></i></span></button><h1 aria-live="polite">{{ title() }}</h1><button type="button" aria-label="Volgende maand" (click)="move(1)"><span class="gezicht"><i class="fa-solid fa-chevron-right"></i></span></button></div>
+      <div class="cijfers">
+        <button type="button" class="cijfer glas" [attr.aria-label]="'Inkomsten ' + euro(income()) + ', toon alles'" (click)="sheets.openType('income', period())"><small>Inkomsten</small><b>{{ euro(income()) }}</b></button>
+        <button type="button" class="cijfer glas" [attr.aria-label]="'Uitgaven ' + euro(expense()) + ', toon alles'" (click)="sheets.openType('expense', period())"><small>Uitgaven</small><b>{{ euro(expense()) }}</b></button>
+        <div class="cijfer donker"><small>{{ leftName() }}</small><b>{{ euro(left()) }}</b></div>
+      </div>
+      <section class="kader glas kalvak" aria-label="Kalender">
+        <div class="kopje"><h2>Kalender</h2><span class="stiplegende"><i class="in"></i>Inkomsten<i></i>Uitgaven</span></div>
+        <div class="raster" #grid><app-calendar [month]="month()" (dayChosen)="sheets.openDay($event)" (weekChosen)="sheets.openWeek(month(), $event)" /></div>
+      </section>
+      <section class="kader glas weekvak" aria-label="Uitgaven van de maand">
+        <div class="kopje"><h2>Uitgaven per</h2><div class="wissel smal" role="group" aria-label="Indeling" [attr.data-stand]="perCategory() ? 1 : 0"><button type="button" [attr.aria-pressed]="!perCategory()" (click)="choose(false)">Week</button><button type="button" [attr.aria-pressed]="perCategory()" (click)="choose(true)">Categorie</button></div></div>
+        <div class="rol balken" appScrollHint #panel>
+          <app-category-bars [bars]="bars()" (chosen)="openBar($event)" />
+          @if (!bars().length) { <p class="noot">{{ ledger.isReady() ? 'Nog geen uitgaven in ' + name() + '.' : 'Laden' }}</p> }
+        </div>
+      </section>
+    </div>
+    <app-example-bar />
+  `,
+})
+export class Month {
+  protected readonly ledger = inject(Ledger);
+  protected readonly sheets = inject(Sheets);
+  private readonly clock = inject(Clock);
+  private readonly view = inject(View);
+  private readonly grid = viewChild.required<ElementRef<HTMLElement>>('grid');
+  private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
+  protected readonly euro = euro;
+
+  protected readonly month = this.view.month;
+  protected readonly period = computed(() => ({ month: this.month(), wholeYear: false }));
+  protected readonly name = computed(() => monthAndYear(this.month()));
+  protected readonly title = computed(() => capitalize(this.name()));
+  private readonly list = computed(() => this.ledger.occurrencesOf(this.month()));
+  protected readonly income = computed(() => total(this.list(), 'income'));
+  protected readonly expense = computed(() => total(this.list(), 'expense'));
+  protected readonly left = computed(() => this.income() - this.expense());
+  protected readonly leftName = computed(() => (this.left() < 0 ? 'Tekort' : this.month() < this.clock.month() ? 'Over' : 'Nog over'));
+  // De 3 bedragen zijn altijd even groot: het langste bepaalt de maat
+  protected readonly longest = computed(() => Math.max(...[this.income(), this.expense(), this.left()].map((cents) => euro(cents).length)));
+
+  // De uitgaven als balken, per week of per categorie
+  protected readonly perCategory = signal(false);
+  private readonly shares = computed(() => breakdown(this.list()));
+  protected readonly bars = computed<Bar[]>(() => {
+    if (!this.ledger.isReady()) return [];
+    if (this.perCategory()) return this.shares().map((share) => ({ name: share.name, cents: share.cents, isNow: false }));
+    const today = this.clock.today();
+    const short = formatDate(this.month() + '-01', { month: 'short' }).replace('.', '');
+    return weeksOf(this.month()).map(({ from, to }) => ({
+      name: `${from === to ? '' : dayOf(from) + ' tot '}${dayOf(to)} ${short}`, cents: total(this.sheets.weekExpenses(from, to), 'expense'), isNow: today >= from && today <= to,
+    }));
+  });
+
+  protected choose(perCategory: boolean) {
+    this.perCategory.set(perCategory);
+    this.panel().nativeElement.scrollTop = 0;
+  }
+
+  protected move(count: number) {
+    this.view.move(count);
+    this.panel().nativeElement.scrollTop = 0;
+    slideIn(this.grid().nativeElement, count);
+    slideIn(this.panel().nativeElement, count);
+  }
+
+  protected openBar(index: number) {
+    if (this.perCategory()) this.sheets.openCategory(this.shares()[index].category!, this.period()); else this.sheets.openWeek(this.month(), index);
+  }
+}
