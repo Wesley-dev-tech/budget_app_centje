@@ -2,16 +2,16 @@ import { Component, ElementRef, computed, effect, inject, linkedSignal, signal, 
 import { Modal } from '../../directives/modal';
 import { Swipe, slideIn } from '../../directives/swipe';
 import { saveFile } from '../../platform/platform';
+import { Account } from '../../services/account';
 import { Clock } from '../../services/clock';
-import { addMonths, capitalize, monthName, monthsOfYear } from '../../services/dates';
+import { addMonths, capitalize, monthName } from '../../services/dates';
 import { Dialogs } from '../../services/dialogs';
-import { toPdf } from '../../services/drawing';
-import { Ledger } from '../../services/ledger';
 import { euro } from '../../services/money';
 import { Notices } from '../../services/notices';
-import { drawOverview } from '../../services/pdf';
-import { total } from '../../services/totals';
+import { balanceName, total } from '../../services/totals';
 import { View } from '../../services/view';
+import type { toPdf } from '../../pdf/file';
+import type { drawOverview } from '../../pdf/overview';
 import { PdfPage } from '../pdf-page/pdf-page';
 
 // Een maand of een jaar bewaren als pdf. Links staat het document zoals het bewaard wordt, rechts kies je de periode.
@@ -27,7 +27,7 @@ import { PdfPage } from '../pdf-page/pdf-page';
       <div class="pdfkeuze">
         <button type="button" class="pdfbeeld" aria-label="Volgende bladzijde" [disabled]="pages().length < 2" (click)="turn(1)" (appSwipe)="turn($event)">
           @if (pages()[page()]; as marks) { <app-pdf-page #sheet [marks]="marks" /> }
-          <small>Bladzijde {{ page() + 1 }} van {{ pages().length }}</small>
+          <small>Bladzijde {{ page() + 1 }} van {{ pages().length || 1 }}</small>
         </button>
         <button type="button" class="detailtegel" [attr.aria-pressed]="!wholeYear()" (click)="choose(false)"><i class="fa-solid fa-calendar-day"></i><b>Maand</b></button>
         <button type="button" class="detailtegel" [attr.aria-pressed]="wholeYear()" (click)="choose(true)"><i class="fa-solid fa-calendar"></i><b>Jaar</b></button>
@@ -38,14 +38,14 @@ import { PdfPage } from '../pdf-page/pdf-page';
         </div>
         <div class="detailtegel"><i class="fa-solid fa-wallet"></i><small>{{ balanceName() }}</small><b>{{ euro(income() - expense()) }}</b></div>
       </div>
-      <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop framboos" [disabled]="!list().length" (click)="save()"><i class="fa-solid fa-file-arrow-down"></i>Pdf bewaren</button></div></div>
+      <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop framboos" [disabled]="!list().length || !pages().length" (click)="save()"><i class="fa-solid fa-file-arrow-down"></i>Pdf bewaren</button></div></div>
     </dialog>
   `,
 })
 export class PdfDialog {
   protected readonly dialogs = inject(Dialogs);
   private readonly view = inject(View);
-  private readonly ledger = inject(Ledger);
+  private readonly account = inject(Account);
   private readonly clock = inject(Clock);
   private readonly notices = inject(Notices);
   private readonly sheet = viewChild('sheet', { read: ElementRef });
@@ -57,18 +57,20 @@ export class PdfDialog {
   protected readonly year = computed(() => this.month().slice(0, 4));
   protected readonly monthText = computed(() => capitalize(monthName(this.month())));
   private readonly period = computed(() => ({ month: this.month(), wholeYear: this.wholeYear() }));
+  private readonly chosen = computed(() => (this.wholeYear() ? this.year() : this.month()));
   private readonly name = computed(() => this.view.nameOf(this.period()));
   protected readonly list = computed(() => this.view.occurrences(this.period()));
   protected readonly income = computed(() => total(this.list(), 'income'));
   protected readonly expense = computed(() => total(this.list(), 'expense'));
-  protected readonly balanceName = computed(() => (this.income() < this.expense() ? 'Tekort' : 'Nog over'));
+  protected readonly balanceName = computed(() => balanceName(this.income() - this.expense(), this.chosen() < this.clock.today().slice(0, this.chosen().length)));
   protected readonly error = signal('');
 
-  // Het document wordt enkel getekend als de pop-up open staat
+  // Het document wordt enkel getekend als de pop-up open staat. De code en de lettertypes worden dan pas opgehaald.
+  private readonly pdf = signal<{ drawOverview: typeof drawOverview; toPdf: typeof toPdf } | null>(null);
   protected readonly pages = computed(() => {
-    if (!this.isOpen()) return [];
-    const months = this.wholeYear() ? monthsOfYear(this.year()).map((key) => ({ key, list: this.ledger.occurrencesOf(key) })) : [];
-    return drawOverview({ title: this.name(), list: this.list(), months, today: this.clock.today() });
+    const pdf = this.pdf();
+    if (!this.isOpen() || !pdf) return [];
+    return pdf.drawOverview({ period: this.chosen(), name: this.account.name(), list: this.list(), today: this.clock.today() });
   });
   protected readonly page = linkedSignal({ source: this.pages, computation: () => 0 });   // welke bladzijde je ziet
 
@@ -78,7 +80,18 @@ export class PdfDialog {
       if (!this.isOpen()) return;
       this.month.set(untracked(this.view.month));
       this.choose(false);
+      this.load();
     });
+  }
+
+  private async load() {
+    if (untracked(this.pdf)) return;
+    try {
+      const [overview, file] = await Promise.all([import('../../pdf/overview'), import('../../pdf/file')]);
+      this.pdf.set({ drawOverview: overview.drawOverview, toPdf: file.toPdf });
+    } catch {
+      this.error.set('De pdf kon niet geladen worden');
+    }
   }
 
   protected choose(wholeYear: boolean) {
@@ -101,10 +114,13 @@ export class PdfDialog {
 
   protected async save() {
     const name = this.name();
+    const pdf = this.pdf();
+    const pages = this.pages();
+    if (!pdf || !pages.length) return;
     try {
-      const result = await saveFile(toPdf(this.pages(), 'Centje ' + name), `Centje ${name}.pdf`);
+      const result = await saveFile(pdf.toPdf(pages, 'Centje ' + name), `Centje ${name}.pdf`);
       if (result === 'cancelled') return;
-      const count = this.pages().length;
+      const count = pages.length;
       const tiles = [
         { icon: 'plus', label: 'Inkomsten', value: euro(this.income()) },
         { icon: 'minus', label: 'Uitgaven', value: euro(this.expense()) },
