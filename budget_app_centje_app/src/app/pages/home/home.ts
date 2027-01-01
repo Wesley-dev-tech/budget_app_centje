@@ -1,0 +1,144 @@
+import { Component, computed, inject } from '@angular/core';
+import { ColumnChart, heights } from '../../components/column-chart/column-chart';
+import { ExampleBar } from '../../components/example-bar/example-bar';
+import { TransactionGroups } from '../../components/transaction-groups/transaction-groups';
+import { ScrollHint } from '../../directives/scroll-hint';
+import { Clock } from '../../services/clock';
+import { addDays, addMonths, dayName, monthName, monthOf, monthsOfYear, weekday } from '../../services/dates';
+import { Draft } from '../../services/draft';
+import { Example } from '../../services/example';
+import { byDay } from '../../services/groups';
+import { Ledger } from '../../services/ledger';
+import { euro, percent } from '../../services/money';
+import { Sheets } from '../../services/sheets';
+import { Share, breakdown, newestFirst, threeAndRest, total } from '../../services/totals';
+
+// De kleuren van de delen in de balk, uit het palet
+const SHADES = ['wijn', 'framboos', 'roos', 'wit'];
+
+// Home: wat er deze maand nog over is, de uitgaven van deze week, wat er gespaard is,
+// waar het geld naartoe gaat en de laatste verrichtingen
+@Component({
+  selector: 'app-home',
+  imports: [ColumnChart, ExampleBar, ScrollHint, TransactionGroups],
+  host: { class: 'scherm overzicht' },
+  template: `
+    <div class="thuis" [style.--langste]="longest()">
+      <div class="tegels">
+        <section class="kaart donker" aria-label="Saldo van deze maand">
+          <div class="meter"><svg viewBox="4 10 178 180" aria-hidden="true">
+            <path class="ring-spoor" d="M153 47A75 75 0 1 0 153 153"/>
+            <path class="ring-deel" pathLength="100" d="M153 47A75 75 0 1 0 153 153" [style.stroke-dasharray]="ring()" [style.opacity]="spent() ? 1 : 0"/>
+            <use class="ring-hart" href="#hart" width="200" height="200"/>
+          </svg><small>{{ ringText() }}</small></div>
+          <div class="saldo"><span>{{ left() < 0 ? 'Tekort deze maand' : 'Nog over deze maand' }}</span><strong [style.--lang]="euro(left()).length">{{ euro(left()) }}</strong></div>
+        </section>
+        <button type="button" class="actie glas" aria-label="Inkomsten toevoegen" [disabled]="!ledger.isReady()" (click)="draft.open('income')"><span><small>Inkomsten</small><b>{{ euro(income()) }}</b></span><i class="fa-solid fa-plus"></i></button>
+        <button type="button" class="actie glas" aria-label="Uitgaven toevoegen" [disabled]="!ledger.isReady()" (click)="draft.open('expense')"><span><small>Uitgaven</small><b>{{ euro(expense()) }}</b></span><i class="fa-solid fa-plus uit"></i></button>
+      </div>
+      <div class="duo">
+        <section class="tegeltje glas" aria-label="Uitgaven van deze week"><small>Uitgaven deze week</small><strong>{{ euro(weekTotal()) }}</strong>
+          <div class="week">
+            @for (day of week(); track day.date) {
+              <button type="button" [class.nu]="day.date === clock.today()" [attr.aria-label]="day.name + ', uitgaven ' + euro(day.cents)" (click)="sheets.openDay(day.date)"><span><i [style.height.%]="day.height"></i></span><b>{{ 'MDWDVZZ'[$index] }}</b></button>
+            }
+          </div>
+        </section>
+        <button type="button" class="tegeltje glas" [attr.aria-label]="'Gespaard in ' + year() + ': ' + euro(saved()) + ', toon alles'" (click)="sheets.openSavings()"><small>Gespaard in {{ year() }}</small><strong>{{ euro(saved()) }}</strong><app-column-chart [columns]="savedPerMonth()" /></button>
+      </div>
+      <section class="kader glas balkvak" aria-label="Verdeling van de uitgaven van deze maand">
+        <div class="kopje"><h2>Waar gaat het geld naar?</h2>
+          @if (categoryCount() > 4) { <button type="button" class="alles" [attr.aria-label]="'Toon alle ' + categoryCount() + ' categorieën'" (click)="openAll()">Alle {{ categoryCount() }}<i class="fa-solid fa-chevron-right"></i></button> }
+        </div>
+        <div class="balk" aria-hidden="true" (click)="openAll()">@for (share of shares(); track $index) {<i [style.flex]="flex(share)" [style.background]="shade($index)"></i>}</div>
+        <div class="balklijst">
+          @for (share of shares(); track $index) {
+            <button type="button" (click)="openShare(share)"><i [style.background]="shade($index)"></i><span>{{ share.name }}</span><b>{{ share.percent }}</b></button>
+          } @empty { <p class="noot">Nog geen uitgaven deze maand.</p> }
+        </div>
+      </section>
+      <section class="kader glas" aria-label="Laatste verrichtingen">
+        <div class="kopje"><h2>Laatste verrichtingen</h2>
+          @if (list().length) { <button type="button" class="alles" (click)="sheets.openMonth(clock.month())">Alles<i class="fa-solid fa-chevron-right"></i></button> }
+        </div>
+        <div class="rol" appScrollHint>
+          <app-transaction-groups [groups]="latest()" (chosen)="draft.open($event.category.typeCode, $event)" />
+          @if (!latest().length) {
+            <p class="noot">Nog niets ingevuld. Voeg hierboven je eerste inkomsten of uitgaven toe.</p>
+            @if (!ledger.isExample() && !ledger.hasOwnTransactions()) { <button type="button" class="knop licht" (click)="example.start()">Bekijk het voorbeeld</button> }
+          }
+        </div>
+      </section>
+    </div>
+    <app-example-bar />
+  `,
+})
+export class Home {
+  protected readonly ledger = inject(Ledger);
+  protected readonly clock = inject(Clock);
+  protected readonly draft = inject(Draft);
+  protected readonly sheets = inject(Sheets);
+  protected readonly example = inject(Example);
+  protected readonly euro = euro;
+
+  // Deze maand
+  protected readonly list = computed(() => this.ledger.occurrencesOf(this.clock.month()));
+  protected readonly income = computed(() => total(this.list(), 'income'));
+  protected readonly expense = computed(() => total(this.list(), 'expense'));
+  protected readonly left = computed(() => this.income() - this.expense());
+  // Hoeveel procent van de inkomsten al uitgegeven is
+  protected readonly spent = computed(() => (this.income() ? (this.expense() / this.income()) * 100 : this.expense() ? 100 : 0));
+  protected readonly ring = computed(() => `${Math.min(this.spent(), 100)} 200`);
+  protected readonly ringText = computed(() => (this.income() ? `${percent(this.spent())} uitgegeven` : this.expense() ? 'geen inkomsten' : 'niets ingevuld'));
+
+  // Deze week. Dagen die nog moeten komen blijven leeg, enkel het voorbeeld toont een volle week.
+  protected readonly week = computed(() => {
+    const today = this.clock.today();
+    const dates = Array.from({ length: 7 }, (_, i) => addDays(today, i - weekday(today)));
+    const cents = dates.map((date) => {
+      if (date > today && !this.ledger.isExample()) return 0;
+      return total(this.ledger.occurrencesOf(monthOf(date)).filter((o) => o.date === date), 'expense');
+    });
+    const sizes = heights(cents);
+    return dates.map((date, i) => ({ date, name: dayName(date), cents: cents[i], height: sizes[i] }));
+  });
+  protected readonly weekTotal = computed(() => this.week().reduce((sum, day) => sum + day.cents, 0));
+
+  // Gespaard dit jaar
+  protected readonly year = computed(() => this.clock.today().slice(0, 4));
+  protected readonly savedPerMonth = computed(() => {
+    const savings = this.sheets.savings();
+    return monthsOfYear(this.year()).map((month) => ({
+      label: monthName(month)[0].toUpperCase(), cents: total(savings.filter((o) => monthOf(o.date) === month), 'expense'), isNow: month === this.clock.month(),
+    }));
+  });
+  protected readonly saved = computed(() => this.savedPerMonth().reduce((sum, month) => sum + month.cents, 0));
+
+  // De verdeling van de uitgaven
+  protected readonly shares = computed(() => threeAndRest(this.list()));
+  protected readonly categoryCount = computed(() => breakdown(this.list()).length);
+
+  // Wat er het laatst gebeurde, tot en met vandaag, van deze en de vorige maand
+  protected readonly latest = computed(() => {
+    const today = this.clock.today();
+    const month = this.clock.month();
+    const recent = [...this.ledger.occurrencesOf(month), ...this.ledger.occurrencesOf(addMonths(month, -1))].filter((o) => o.date <= today);
+    return byDay(newestFirst(recent).slice(0, 15), today, { category: true });
+  });
+
+  // De 4 bedragen in de tegels zijn altijd even groot: het langste bepaalt de maat
+  protected readonly longest = computed(() => Math.max(...[this.income(), this.expense(), this.weekTotal(), this.saved()].map((cents) => euro(cents).length)));
+
+  protected shade(index: number) {
+    return `var(--${SHADES[index]})`;
+  }
+  protected flex(share: Share) {
+    return Math.max(share.cents / this.expense(), 0.02);
+  }
+  protected openAll() {
+    this.sheets.openAllCategories({ month: this.clock.month(), wholeYear: false });
+  }
+  protected openShare(share: Share) {
+    if (share.category) this.sheets.openCategory(share.category, { month: this.clock.month(), wholeYear: false }); else this.openAll();
+  }
+}
