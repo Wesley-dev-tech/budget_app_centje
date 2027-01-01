@@ -1,6 +1,6 @@
 # Geldwijs
 
-Its a budget app for the iPhone, made as an installable web app (PWA). You add your income and expenses, and the app works out the rest: what's left this month, where the money went and how the year is going. The interface is in Dutch.
+It's a budget app for the iPhone, made as an installable web app (PWA). You add your income and expenses, and the app works out the rest: what's left this month, where the money went and how the year is going. The interface is in Dutch.
 
 - `budget_app_geldwijs_api`: the REST API, built with Node.js and Express 5.
 - `budget_app_geldwijs_app`: the Angular 22 app, which uses the REST API.
@@ -26,7 +26,7 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 - **Details everywhere:** tap an amount, a day, a week or a category and a pop-up shows every entry behind it.
 - **Offline first:** every change is saved on the phone and then sent to the database, as soon as there is a connection.
 
-![The two themes in light and dark: the home screen, the month, the year and the pop-up with your profile](docs/themes.webp)
+![Four pop-ups: the entries of a day, saving a PDF, your profile with the themes, and changing your password](docs/popups.webp)
 
 ![Two pages of the PDF: a month on one page, and the first page of a year](docs/pdf.webp)
 
@@ -42,13 +42,21 @@ Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old ac
 | Database | PostgreSQL on Supabase, in 3NF with foreign keys |
 | Accounts | Supabase Auth, a JWT in an HttpOnly cookie |
 | E-mail | Resend, for the codes to confirm an e-mail address or choose a new password |
-| API documentation | Swagger UI (`public/docs.html` with `openapi.yaml`) and `requests.http` with examples |
+| API documentation | [Swagger UI](#api-documentation) (`public/docs.html` with `openapi.yaml`) and `requests.http` with examples |
 | App | Angular 22 with signals, one folder per component |
 | Look | Bootstrap 5.3, Font Awesome Free 6.7, Quicksand and Figtree, palettes from Coolors: [pink](https://coolors.co/4a1230-b5305f-e38fae-f7d9e3-fdf3f6-ffffff) and [olive](https://coolors.co/606c38-283618-fefae0-dda15e-bc6c25) |
 | PDF | drawn by the app itself, without a library and also offline |
 | PWA | the Angular service worker and a web app manifest |
 
 Fonts and icons are part of the app, so it doesn't load anything from a CDN.
+
+## API documentation
+
+**[Open the API documentation in Swagger UI](https://petstore.swagger.io/?url=https://raw.githubusercontent.com/Wesley-dev-tech/budget_app_geldwijs/main/budget_app_geldwijs_api/public/openapi.yaml)**
+
+Every route is described there, with its input, its answers and the error messages. The link opens `openapi.yaml` in the online Swagger UI, so you can read it without installing anything. The API also has its own documentation page, in the dark olive colors of the app: start the API and open http://localhost:3000/docs.html. There you can try out every route.
+
+[![Swagger UI with all routes of the Geldwijs API: account, profile, categories and transactions](docs/swagger.webp)](https://petstore.swagger.io/?url=https://raw.githubusercontent.com/Wesley-dev-tech/budget_app_geldwijs/main/budget_app_geldwijs_api/public/openapi.yaml)
 
 ## Database
 
