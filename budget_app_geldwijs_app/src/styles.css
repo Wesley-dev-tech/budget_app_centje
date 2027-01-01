@@ -185,6 +185,12 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .agenda .dag-cel.weg{border-color:transparent}
 .rooster.metweek{grid-template-columns:calc((100% - 8px)/15 + 8px) repeat(7,minmax(0,1fr))}.metweek .wd:first-child{text-align:left}
 .weeknr{position:relative;border-top:1px solid var(--blos);font-size:11px;font-weight:600;text-align:left;color:var(--accent);font-variant-numeric:tabular-nums}
+/* in Maand op dezelfde hoogte als de dag ernaast */
+.agenda .weeknr{--week:calc((100cqh - var(--dagkop))/var(--rijen));display:flex;align-items:flex-start;padding:2px 0 0;line-height:min(27px,calc(var(--week) - 12px))}
+.kalvak .kopje{margin-bottom:5px}
+.maandkalender .weeknr{display:grid;align-items:center;border:0}
+/* de pijlen bij de kalender van Maand, naast de legende */
+.bladeren{display:flex;gap:8px;margin:-3px 0}.bladeren .blader{width:30px;height:30px}.kalvak .stiplegende{margin-left:auto;margin-right:12px}
 .stippen{display:flex;gap:3px;height:5px;margin-top:2px}
 .stippen i{width:5px;height:5px;border-radius:50%;background:var(--wijn)}.stippen i.in{background:var(--staaf)}
 

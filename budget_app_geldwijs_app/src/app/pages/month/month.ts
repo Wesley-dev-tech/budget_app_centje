@@ -27,7 +27,7 @@ import { View } from '../../services/view';
         <div class="cijfer donker"><small>{{ leftName() }}</small><b>{{ euro(left()) }}</b></div>
       </div>
       <section class="kader glas kalvak" aria-label="Kalender">
-        <div class="kopje"><h2>Kalender</h2><span class="stiplegende"><i class="in"></i>Inkomsten<i></i>Uitgaven</span></div>
+        <div class="kopje"><h2>Kalender</h2><span class="stiplegende"><i class="in"></i>Inkomsten<i></i>Uitgaven</span><span class="bladeren"><button type="button" class="blader" aria-label="Vorige maand" (click)="move(-1)"><i class="fa-solid fa-chevron-left"></i></button><button type="button" class="blader" aria-label="Volgende maand" (click)="move(1)"><i class="fa-solid fa-chevron-right"></i></button></span></div>
         <div class="raster" #grid><app-calendar [month]="month()" (dayChosen)="sheets.openDay($event)" (weekChosen)="sheets.openWeek(month(), $event)" /></div>
       </section>
       <section class="kader glas weekvak" aria-label="Uitgaven van de maand">
