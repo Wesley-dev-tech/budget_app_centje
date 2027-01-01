@@ -6,6 +6,8 @@ import { percent } from './money';
 export const ofType = (list: Occurrence[], type: TypeCode) => list.filter((o) => o.category.typeCode === type);
 export const total = (list: Occurrence[], type: TypeCode) => ofType(list, type).reduce((sum, o) => sum + o.amountCents, 0);
 export const balance = (list: Occurrence[]) => total(list, 'income') - total(list, 'expense');
+// Hoe het verschil heet: van een periode die voorbij is, is het geen "nog" meer
+export const balanceName = (cents: number, isPast: boolean) => (cents < 0 ? 'Tekort' : isPast ? 'Over' : 'Nog over');
 export const newestFirst = (list: Occurrence[]) =>
   [...list].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
 

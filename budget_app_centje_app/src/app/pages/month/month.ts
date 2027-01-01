@@ -10,7 +10,7 @@ import { capitalize, dayOf, formatDate, monthAndYear, weeksOf } from '../../serv
 import { Ledger } from '../../services/ledger';
 import { euro } from '../../services/money';
 import { Sheets } from '../../services/sheets';
-import { breakdown, total } from '../../services/totals';
+import { balanceName, breakdown, total } from '../../services/totals';
 import { View } from '../../services/view';
 
 // Maand: inkomsten, uitgaven en wat er over is, de kalender, en de uitgaven per week of per categorie
@@ -58,7 +58,7 @@ export class Month {
   protected readonly income = computed(() => total(this.list(), 'income'));
   protected readonly expense = computed(() => total(this.list(), 'expense'));
   protected readonly left = computed(() => this.income() - this.expense());
-  protected readonly leftName = computed(() => (this.left() < 0 ? 'Tekort' : this.month() < this.clock.month() ? 'Over' : 'Nog over'));
+  protected readonly leftName = computed(() => balanceName(this.left(), this.month() < this.clock.month()));
   // De 3 bedragen zijn altijd even groot: het langste bepaalt de maat
   protected readonly longest = computed(() => Math.max(...[this.income(), this.expense(), this.left()].map((cents) => euro(cents).length)));
 
