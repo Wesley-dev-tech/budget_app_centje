@@ -1,19 +1,19 @@
-# Budget_app_centje
+# Budget_app_geldwijs
 
-Centje is a budget app for the iPhone, made as an installable web app (PWA). You add your income and expenses, and the app works out the rest: what's left this month, where the money went and how the year is going. The interface is in Dutch.
+Geldwijs is a budget app for the iPhone, made as an installable web app (PWA). You add your income and expenses, and the app works out the rest: what's left this month, where the money went and how the year is going. The interface is in Dutch.
 
-- `budget_app_centje_api`: the REST API, built with Node.js and Express 5.
-- `budget_app_centje_app`: the Angular 22 app, which uses the REST API.
+- `budget_app_geldwijs_api`: the REST API, built with Node.js and Express 5.
+- `budget_app_geldwijs_app`: the Angular 22 app, which uses the REST API.
 
-![Six screens of Centje: the home screen, the month with its calendar, the year per month, the year per category, the settings and adding an expense](docs/screenshot.webp)
+![Six screens of Geldwijs: the home screen, the month with its calendar, the year per month, the year per category, the settings and adding an expense](docs/screenshot.webp)
 
 ## Status
 
-The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, your profile, your password and the two color themes. The other screens and pop-ups show that they are coming soon. Centje is not online yet.
+The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, your profile, your password and the two color themes. The other screens and pop-ups show that they are coming soon. Geldwijs is not online yet.
 
 ## What it does
 
-- **Home:** what's left this month, the expenses of this week, what you saved this year, where the money goes and the latest entries. The C of the logo is the gauge: the further it fills, the more of your income is spent.
+- **Home:** what's left this month, the expenses of this week, what you saved this year, where the money goes and the latest entries. The G of the logo is also the gauge: the hand points at how much of your income is spent.
 - **Month:** income, expenses and what's left, a calendar with week numbers, and the expenses per week or per category.
 - **Year:** a tile for every month with what was left, or the expenses of the whole year per category.
 - **Add and change:** an amount, a category, a day in the calendar and a description. An entry can come back every week or every month, and the calendar shows right away on which days. Change or delete a recurring entry once, from now on or everywhere.
@@ -54,7 +54,7 @@ Fonts and icons are part of the app, so it doesn't load anything from a CDN.
 
 ![The tables of the database and their relations](docs/database.webp)
 
-`budget_app_centje_api/database.sql` creates all tables, relations, rights and the standard categories.
+`budget_app_geldwijs_api/database.sql` creates all tables, relations, rights and the standard categories.
 
 - Whether an entry is income or an expense follows from its category, so that is stored only once.
 - Totals are never stored: they are always calculated from the entries.
@@ -79,17 +79,17 @@ Needed: Node.js 22 or newer and a Supabase project.
 
 ### Step 1: the database
 
-Run the full content of `budget_app_centje_api/database.sql` in the SQL Editor of Supabase. Then give the role of the API a password and allow your own e-mail address, because only addresses on this list can make an account:
+Run the full content of `budget_app_geldwijs_api/database.sql` in the SQL Editor of Supabase. Then give the role of the API a password and allow your own e-mail address, because only addresses on this list can make an account:
 
 ```sql
-ALTER ROLE centje_api LOGIN PASSWORD 'choose-a-long-password';
+ALTER ROLE geldwijs_api LOGIN PASSWORD 'choose-a-long-password';
 INSERT INTO private.allowed_emails (email) VALUES ('you@example.com');
 ```
 
 ### Step 2: the API (port 3000)
 
 ```bash
-cd budget_app_centje_api
+cd budget_app_geldwijs_api
 npm install
 ```
 
@@ -106,7 +106,7 @@ The documentation is on http://localhost:3000/docs.html.
 Open a second terminal:
 
 ```bash
-cd budget_app_centje_app
+cd budget_app_geldwijs_app
 npm install
 npx ng serve
 ```
@@ -116,7 +116,7 @@ Open http://localhost:4200. The app calls the API on `/api`, and `src/proxy.conf
 ## Project structure
 
 ```text
-budget_app_centje_api/
+budget_app_geldwijs_api/
   database.sql      Tables, relations, rights and standard categories
   server.js         Starts the API
   middleware/       JWT and cookies, security headers, limits
@@ -124,7 +124,7 @@ budget_app_centje_api/
   rules.js          The rules for every input
   queries.js        The queries for categories and transactions
   public/           Swagger UI with openapi.yaml
-budget_app_centje_app/
+budget_app_geldwijs_app/
   public/           Icons, fonts, logo and manifest
   tools/            Makes the small fonts for the PDF
   src/app/
