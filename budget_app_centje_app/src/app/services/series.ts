@@ -1,10 +1,24 @@
 // Een vaste verrichting (elke week of elke maand) is 1 rij met een startdatum en eventueel een einddatum.
 // Hier staat hoe je er een wijzigt of verwijdert: voor 1 keer, vanaf een bepaalde keer of voor de hele reeks.
 import { Change } from '../models/change';
-import { Occurrence, Transaction } from '../models/transaction';
+import { Occurrence, Recurrence, Transaction } from '../models/transaction';
 import { addDays, addMonths, dayInMonth, daysBetween, monthOf } from './dates';
 
 export type Scope = 'one' | 'from' | 'all';
+
+// Op welke dagen van een maand komt iets voor? start is de eerste keer.
+export function datesIn(month: string, start: string, rule: Recurrence | null): string[] {
+  if (monthOf(start) > month) return [];
+  if (!rule) return monthOf(start) === month ? [start] : [];
+  const dates: string[] = [];
+  if (rule.frequencyCode === 'week') {
+    const weeks = Math.max(0, Math.ceil(daysBetween(start, month + '-01') / 7));
+    for (let date = addDays(start, 7 * weeks); monthOf(date) === month; date = addDays(date, 7)) dates.push(date);
+  } else {
+    dates.push(dayInMonth(month, rule.dayOfMonth!));
+  }
+  return dates.filter((date) => !rule.endDate || date <= rule.endDate);
+}
 
 // Een nieuwe rij krijgt altijd een eigen id en een eigen tijdstip
 export function newTransaction(values: Omit<Transaction, 'id' | 'createdAt'>): Transaction {

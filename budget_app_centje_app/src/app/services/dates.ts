@@ -63,6 +63,8 @@ export function formatDate(date: string, options: Intl.DateTimeFormatOptions) {
 }
 
 export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+// Zonder puntjes, bv. Vr 4 dec
+export const shortDate = (date: string, options: Intl.DateTimeFormatOptions) => capitalize(formatDate(date, options).replaceAll('.', ''));
 export const monthName = (month: string) => formatDate(month, { month: 'long' });
 export const monthAndYear = (month: string) => formatDate(month, { month: 'long', year: 'numeric' });
 export const dayName = (date: string) => formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' });

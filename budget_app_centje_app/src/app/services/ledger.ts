@@ -2,8 +2,9 @@ import { Service, computed, signal } from '@angular/core';
 import { Category, TypeCode } from '../models/category';
 import { Change } from '../models/change';
 import { Occurrence, Transaction } from '../models/transaction';
-import { addDays, dayInMonth, daysBetween, monthOf, monthsOfYear } from './dates';
+import { monthsOfYear } from './dates';
 import { readDevice, removeDevice, writeDevice } from './device';
+import { datesIn } from './series';
 
 export interface LedgerData {
   categories: Category[];
@@ -64,17 +65,7 @@ export class Ledger {
     for (const transaction of this.data().transactions) {
       const category = this.category(transaction.categoryId) ?? UNKNOWN;
       const start = transaction.date;
-      const add = (date: string) => list.push({ ...transaction, category, start, date });
-      const rule = transaction.recurrence;
-      if (!rule) {
-        if (monthOf(start) === month) add(start);
-      } else if (rule.frequencyCode === 'week') {
-        const weeks = Math.max(0, Math.ceil(daysBetween(start, month + '-01') / 7));
-        for (let date = addDays(start, 7 * weeks); monthOf(date) === month && (!rule.endDate || date <= rule.endDate); date = addDays(date, 7)) add(date);
-      } else if (monthOf(start) <= month) {
-        const date = dayInMonth(month, rule.dayOfMonth!);
-        if (!rule.endDate || date <= rule.endDate) add(date);
-      }
+      for (const date of datesIn(month, start, transaction.recurrence)) list.push({ ...transaction, category, start, date });
     }
     this.cache().set(month, list);
     return list;
