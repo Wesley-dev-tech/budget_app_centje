@@ -434,7 +434,8 @@ paths:
         - Account
       summary: Choose a new password with the code, logs out all other devices
       description: |
-        400: "Vul een geldig e-mailadres in", "Vul de code uit de mail in", "Deze code klopt niet of is vervallen", "Het wachtwoord moet minstens 12 tekens lang zijn", "Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Kies een sterker wachtwoord".
+        400: "Vul een geldig e-mailadres in", "Vul de code uit de mail in", "Deze code klopt niet of is vervallen", "Het wachtwoord moet minstens 12 tekens lang zijn", "Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Kies een ander wachtwoord dan je huidige", "Kies een sterker wachtwoord".
+        The new password cannot be the current one. That answer only comes after a correct code, and the same code can then be used again on this device.
       operationId: resetPassword
       security: []
       requestBody:

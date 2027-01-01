@@ -8,8 +8,8 @@ import express from 'express';
 import { query, withUser } from '../db.js';
 import { assertValid, HttpError } from '../errors.js';
 import { APP_NAME, sendMail } from '../mail.js';
-import { auth, clearCookies, setCookies } from '../middleware/auth.js';
-import { clearAttempts, countAttempt, countMail } from '../middleware/limit.js';
+import { auth, clearCookies, clearResetCookie, readResetCookie, setCookies, setResetCookie } from '../middleware/auth.js';
+import { clearAttempts, countAttempt, countMail, secretHash } from '../middleware/limit.js';
 import { checkCode, checkEmail, checkName, checkPassword, cleanEmail } from '../rules.js';
 import { admin, userAuth } from '../supabase.js';
 
@@ -69,8 +69,7 @@ async function requestCode(req, res, type) {
   res.status(202).json({ message: 'Heeft dit adres toegang, dan is er een code onderweg' });
 }
 
-// Een code uit de mail omruilen voor een aanmelding, en dan het wachtwoord zetten.
-// Wie de code heeft, is de eigenaar van de mailbox. Daarna worden alle andere toestellen afgemeld.
+// Een code uit de mail omruilen voor een aanmelding. Wie de code heeft, is de eigenaar van de mailbox.
 async function confirmCode(req, type) {
   const email = cleanEmail(req.body?.email);
   const { code, password } = req.body ?? {};
@@ -78,14 +77,25 @@ async function confirmCode(req, type) {
   await countAttempt('code', email, 5, 15);
 
   const client = userAuth();
-  const { data, error } = await client.verifyOtp({ email: email, token: code, type: type });
+  const { data, error } = await client.verifyOtp({ email: email, token: readResetCookie(req, secretHash(`${email}|${code}`)) ?? code, type: type });
   if (error?.status >= 500 || error?.name === 'AuthRetryableFetchError') {
     throw new HttpError(503, 'De server is even niet bereikbaar');
   }
   if (error || !data.session) {
     throw new HttpError(400, 'Deze code klopt niet of is vervallen');
   }
-  return startWithPassword(data.user, password);
+  await clearAttempts('code', email);
+  return { client: client, user: data.user, email: email, code: code, password: password };
+}
+
+// Een code werkt maar 1 keer. Is het nieuwe wachtwoord geweigerd, dan maken we een nieuwe code en bewaren we die in een cookie
+// op dit toestel. Zo mag de gebruiker de code uit zijn mail nog eens gebruiken, maar enkel hier.
+async function keepCode(res, email, code) {
+  const { data, error } = await admin.generateLink({ type: 'recovery', email: email });
+  if (error) {
+    return console.error('Code niet bewaard:', error.message);
+  }
+  setResetCookie(res, secretHash(`${email}|${code}`), data.properties.email_otp);
 }
 
 // Zet het nieuwe wachtwoord, meldt alle toestellen af en maakt daarna 1 nieuwe aanmelding
@@ -112,7 +122,8 @@ router.post('/register', (req, res) => requestCode(req, res, 'signup'));
 router.post('/register/confirm', async (req, res) => {
   const { name } = req.body ?? {};
   assertValid(checkName(name));
-  const { user, session } = await confirmCode(req, 'signup');
+  const confirmed = await confirmCode(req, 'signup');
+  const { user, session } = await startWithPassword(confirmed.user, confirmed.password);
   await withUser(user.id, (sql) => sql(
     'INSERT INTO profiles (user_id, name) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET name = excluded.name',
     [user.id, name]
@@ -158,8 +169,21 @@ router.post('/logout', auth, async (req, res) => {
 // Wachtwoord vergeten: een code naar het e-mailadres, en daarmee een nieuw wachtwoord kiezen
 router.post('/password/forgot', (req, res) => requestCode(req, res, 'recovery'));
 
+// Het nieuwe wachtwoord mag niet het huidige zijn. Dat kijkt Supabase na: enkel die heeft de hash van het huidige wachtwoord.
+// Het antwoord komt pas na een juiste code. Zo kan niemand hier wachtwoorden van iemand anders uitproberen.
 router.post('/password/reset', async (req, res) => {
-  const { session } = await confirmCode(req, 'recovery');
+  const { client, user, email, code, password } = await confirmCode(req, 'recovery');
+  const { error } = await client.updateUser({ password: password });
+  if (error) {
+    await keepCode(res, email, code);
+    await client.signOut({ scope: 'local' });
+    if (error.code === 'same_password') {
+      throw new HttpError(400, 'Kies een ander wachtwoord dan je huidige');
+    }
+    throw error.code === 'weak_password' ? new HttpError(400, 'Kies een sterker wachtwoord') : error;
+  }
+  const { session } = await startWithPassword(user, password);
+  clearResetCookie(res);
   setCookies(res, session);
   res.json({ message: 'Je wachtwoord is gewijzigd' });
 });
