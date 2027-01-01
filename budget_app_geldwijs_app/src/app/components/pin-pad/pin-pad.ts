@@ -2,7 +2,7 @@ import { Component, ElementRef, input, output, signal, viewChild } from '@angula
 import { PIN_LENGTH } from '../../services/lock';
 
 // De bolletjes en het cijferklavier voor de pincode: ronde toetsen van glas. Na het laatste cijfer volgt check.
-// In een pop-up zijn de toetsen plat en staat er een tekst naast de bolletjes.
+// In een pop-up (flat) staat er een tekst naast de bolletjes.
 @Component({
   selector: 'app-pin-pad',
   host: { '[class.plat]': 'flat()', '(document:keydown)': 'key($event)' },

@@ -410,14 +410,16 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .toets.kaal{background:none;box-shadow:none;font-size:22px}
 
 .puntenkop:not(.donker){display:contents}
-/* in de pop-up Pincode: bovenaan de stap met de bolletjes, eronder platte toetsen over de hele breedte */
+/* in de pop-up Pincode: bovenaan de stap met de bolletjes, eronder dezelfde ronde toetsen van glas */
 .pinvak{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;margin:0 14px 14px}
 .plat{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .puntenkop.donker{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;height:60px;padding:0 18px;border-radius:14px}.puntenkop b,.puntenkop small{display:block}.puntenkop b{font:700 17px/22px var(--kop)}.puntenkop small{font-size:13px;line-height:17px}
 .plat .punten{gap:9px;margin:0}.plat .punten i{width:13px;height:13px;border-color:#ffffffb0}.plat .punten .vol{background:var(--wit);border-color:var(--wit)}
-.plat .toetsenblok{flex:1;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:7px}.plat .toets{width:auto;height:auto;border-radius:12px;font-size:20px;font-weight:600}.plat .toets:not(.kaal){background:var(--glas-binnen);box-shadow:var(--licht-binnen)}
+.plat{--toets:min(64px,calc((100cqh - 238px)/4))}.plat .toetsenblok{gap:6px 34px}.plat .toets{font-size:clamp(20px,calc(var(--toets)*.4),26px)}.plat .toets:not(.kaal){background:var(--glas-binnen)}
+/* het vlak rond een ronde toets reageert mee, zo blijft ze ook op een kleine iPhone makkelijk te raken */
+.toets{position:relative}.toets::after{content:"";position:absolute;inset:-3px -16px}
 .keuzerij{flex:none;display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:0 12px;width:100%;min-height:58px;padding:0 14px;border-radius:14px;text-align:left;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}.keuzerij b,.keuzerij small{display:block}.keuzerij b{font-weight:600;font-size:15px;line-height:19px}.keuzerij small{font-size:13px;line-height:17px}
-@container venster (max-height:379px){.puntenkop.donker{height:48px}.plat .toetsenblok{gap:5px}.keuzerij{min-height:44px}.keuzerij small{display:none}}
+@container venster (max-height:379px){.puntenkop.donker{height:42px}.puntenkop b{font-size:15px;line-height:18px}.puntenkop small{font-size:12px;line-height:14px}.plat{--toets:calc((100cqh - 194px)/4)}.plat .toetsenblok{gap:4px 40px}.keuzerij{min-height:42px}.keuzerij small{display:none}}
 
 /* ---------- logo ---------- */
 .logo .boog{fill:none;stroke:var(--wijn);stroke-width:31;stroke-linecap:round}
