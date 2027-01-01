@@ -2,7 +2,6 @@ import { Component, computed, inject } from '@angular/core';
 import { Face } from '../../components/face/face';
 import { DEMO } from '../../platform/platform';
 import { TypeCode } from '../../models/category';
-import { READY } from '../../ready';
 import { Account } from '../../services/account';
 import { messageOf } from '../../services/api';
 import { APP_NAME } from '../../services/brand';
@@ -38,7 +37,7 @@ interface Tile {
         <button type="button" class="insteltegel glas" [attr.aria-label]="tile.label" [disabled]="tile.disabled" (click)="tile.run()"><span class="vak"><i class="fa-solid" [class]="'fa-' + tile.icon"></i></span><i class="fa-solid fa-chevron-right pijltje"></i><span class="tekst"><b>{{ tile.name }}</b><small>{{ tile.detail }}</small></span></button>
       }
     </div>
-    <button type="button" class="glas wistegel" (click)="openDialog('delete', 'Account verwijderen')"><span class="vak"><i class="fa-solid fa-trash-can"></i></span><span>Account verwijderen</span><i class="fa-solid fa-chevron-right pijltje"></i></button>
+    <button type="button" class="glas wistegel" (click)="dialogs.open.set('delete')"><span class="vak"><i class="fa-solid fa-trash-can"></i></span><span>Account verwijderen</span><i class="fa-solid fa-chevron-right pijltje"></i></button>
   `,
 })
 export class Settings {
@@ -57,7 +56,7 @@ export class Settings {
   // De tegels onder de twee schakelaars
   protected readonly tiles = computed<Tile[]>(() => [
     { icon: 'lock', name: 'Pincode wijzigen', detail: 'Kies een nieuwe', label: 'Pincode wijzigen', disabled: !this.lock.hasPin(), run: () => this.lock.show({ kind: 'currentPin' }) },
-    { icon: 'key', name: 'Wachtwoord', detail: 'Kies een nieuw', label: 'Wachtwoord wijzigen', disabled: false, run: () => this.openDialog('password', 'Wachtwoord wijzigen') },
+    { icon: 'key', name: 'Wachtwoord', detail: 'Kies een nieuw', label: 'Wachtwoord wijzigen', disabled: false, run: () => this.dialogs.open.set('password') },
     { icon: 'plus', name: 'Inkomsten', detail: this.countOf('income'), label: 'Categorieën voor inkomsten', disabled: false, run: () => this.openCategories('income') },
     { icon: 'minus', name: 'Uitgaven', detail: this.countOf('expense'), label: 'Categorieën voor uitgaven', disabled: false, run: () => this.openCategories('expense') },
     { icon: 'repeat', name: 'Vaste bedragen', detail: `${this.recurring()} ingesteld`, label: 'Vaste bedragen', disabled: false, run: () => this.notices.soon('Vaste bedragen') },
@@ -75,11 +74,6 @@ const active = this.ledger.data().transactions.filter(({ recurrence }) => recurr
   private countOf(type: TypeCode) {
     const count = this.ledger.categoriesOf(type).length;
     return `${count} ${count === 1 ? 'categorie' : 'categorieën'}`;
-  }
-
-  // Een pop-up die nog niet af is, toont dat ze er binnenkort aankomt
-  protected openDialog(name: 'password' | 'delete', title: string) {
-    if (READY[name]) this.dialogs.open.set(name); else this.notices.soon(title);
   }
 
   protected askSignOut() {
