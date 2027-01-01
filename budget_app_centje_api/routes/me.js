@@ -34,14 +34,15 @@ async function assertPassword(user, password) {
   await clearAttempts('password', user.id);
 }
 
-// Mijn gegevens. avatarVersion verandert bij elke nieuwe foto en is null zonder foto.
+// Mijn gegevens. Aan het id ziet de app of er iemand anders aanmeldt op hetzelfde toestel.
+// avatarVersion verandert bij elke nieuwe foto en is null zonder foto.
 // profile is null als de app stopte net na het bevestigen van het account: PUT /me maakt het dan alsnog.
 router.get('/me', auth, async (req, res) => {
   const [profile] = await withUser(req.user.id, (query) => query(
     `SELECT p.name, a.updated_at AS "avatarVersion" FROM profiles p LEFT JOIN avatars a ON a.user_id = p.user_id WHERE p.user_id = $1`,
     [req.user.id]
   ));
-  res.json({ email: req.user.email, name: profile?.name ?? null, avatarVersion: profile?.avatarVersion ?? null });
+  res.json({ id: req.user.id, email: req.user.email, name: profile?.name ?? null, avatarVersion: profile?.avatarVersion ?? null });
 });
 
 router.put('/me', auth, async (req, res) => {
