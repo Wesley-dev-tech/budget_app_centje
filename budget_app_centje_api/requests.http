@@ -1,0 +1,124 @@
+@base = http://localhost:3000
+
+# Te gebruiken met de extensie REST Client in VS Code. Klik de requests van boven naar onder aan.
+# REST Client onthoudt de cookies zelf: na het aanmelden ben je bij de volgende requests aangemeld.
+# Vul hier je eigen testaccount in en bewaar dat niet in git.
+@email = vul-hier-je-e-mailadres-in
+@password = vul-hier-je-wachtwoord-in
+@code = vul-hier-de-code-uit-de-mail-in
+
+# Zelf gekozen id's (UUID) voor de voorbeelden
+@category = 0a5b0f0e-5c0b-4c55-9a53-0d8f3a1f0001
+@transaction = 0a5b0f0e-5c0b-4c55-9a53-0d8f3a1f0002
+
+
+#####################################################################
+# Account
+#####################################################################
+
+### Zonder aanmelding (verwacht: 401)
+GET {{base}}/me
+
+### Code aanvragen voor een nieuw account (verwacht: 202, ook bij een adres zonder toegang)
+POST {{base}}/register
+Content-Type: application/json
+
+{ "email": "{{email}}" }
+
+### Code bevestigen, met naam en wachtwoord (verwacht: 201)
+POST {{base}}/register/confirm
+Content-Type: application/json
+
+{ "email": "{{email}}", "code": "{{code}}", "name": "Caroline", "password": "{{password}}" }
+
+### Aanmelden met een fout wachtwoord (verwacht: 401, na 5 keer 429)
+POST {{base}}/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "fout-wachtwoord" }
+
+### Aanmelden (verwacht: 200 en 2 cookies)
+POST {{base}}/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}" }
+
+
+#####################################################################
+# Profiel
+#####################################################################
+
+### Mijn gegevens (verwacht: 200)
+GET {{base}}/me
+
+### Naam wijzigen (verwacht: 204)
+PUT {{base}}/me
+Content-Type: application/json
+
+{ "name": "Caroline" }
+
+
+#####################################################################
+# Categorieen
+#####################################################################
+
+### Alle categorieen (verwacht: 200)
+# @name categories
+GET {{base}}/categories
+
+### Eigen categorie maken (verwacht: 204)
+PUT {{base}}/categories/{{category}}
+Content-Type: application/json
+
+{ "typeCode": "expense", "name": "Huisdier", "icon": "paw" }
+
+### Zelfde naam als een standaardcategorie (verwacht: 409)
+PUT {{base}}/categories/0a5b0f0e-5c0b-4c55-9a53-0d8f3a1f0003
+Content-Type: application/json
+
+{ "typeCode": "expense", "name": "sparen", "icon": "paw" }
+
+
+#####################################################################
+# Verrichtingen
+#####################################################################
+
+### Uitgave bewaren, elke week (verwacht: 204)
+PUT {{base}}/transactions/{{transaction}}
+Content-Type: application/json
+
+{
+  "categoryId": "{{category}}",
+  "amountCents": 1260,
+  "description": "Kattenvoer",
+  "date": "2027-01-05",
+  "recurrence": { "frequencyCode": "week", "dayOfMonth": null, "endDate": null }
+}
+
+### Een negatief bedrag (verwacht: 400)
+PUT {{base}}/transactions/{{transaction}}
+Content-Type: application/json
+
+{ "categoryId": "{{category}}", "amountCents": -5, "description": "", "date": "2027-01-05", "recurrence": null }
+
+### Alle verrichtingen (verwacht: 200)
+GET {{base}}/transactions
+
+### Een wijziging vanaf een andere website (verwacht: 403)
+POST {{base}}/changes
+Content-Type: application/json
+Origin: https://example.com
+
+{ "transactions": [] }
+
+### Alles in 1 keer opruimen (verwacht: 204)
+POST {{base}}/changes
+Content-Type: application/json
+
+{
+  "categories": [{ "id": "{{category}}", "category": null }],
+  "transactions": [{ "id": "{{transaction}}", "transaction": null }]
+}
+
+### Afmelden (verwacht: 204)
+POST {{base}}/logout

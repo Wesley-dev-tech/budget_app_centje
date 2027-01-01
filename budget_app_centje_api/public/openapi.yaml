@@ -1,0 +1,1002 @@
+openapi: 3.0.3
+
+info:
+  title: Centje API
+  version: 1.0.0
+  description: |
+    REST API of Centje, a personal budget app. Each user manages their own income and expenses,
+    categories and profile. Error messages are returned in Dutch: `{ "error": "..." }`.
+
+    **Logging in.** After POST /login the browser gets two HttpOnly cookies: `token` (a JWT, valid for 1 hour)
+    and `refresh` (30 days, renewed on use). The JWT is never in a response body, so no script can read it.
+    Every request checks the signature and expiry of the JWT and whether the session still exists.
+    After logging out or choosing a new password, an old JWT is worthless at once.
+
+    **Only your own data.** The user id always comes from the JWT. The database checks it again with row level security.
+    A row of another user answers as if it does not exist.
+
+    **Changes** are only accepted from the Angular app (Origin check, next to SameSite=Strict cookies).
+
+    Responses that can occur on every route: 400 invalid input, 401 not logged in, 403 another website,
+    404 unknown route, 413 body too large, 429 too many attempts, 500 server error and 503 login server unavailable.
+    Broken JSON answers 400 "De body is geen geldige JSON" and an unknown route 404 "Deze route bestaat niet".
+
+servers:
+  - url: http://localhost:3000
+
+security:
+  - cookieAuth: []
+
+tags:
+  - name: Account
+    description: Sign up, log in, log out and a forgotten password
+  - name: Profile
+    description: The own details, photo, password and e-mail address
+  - name: Categories
+    description: Standard categories (for everyone) and own categories
+  - name: Transactions
+    description: Income and expenses, with an optional recurrence
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: token
+      description: Leave this empty. Call POST /login, then the browser sets the HttpOnly cookies itself and sends
+        them along with later requests.
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: A UUID, chosen by the app. This way the app can also create something while offline.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Done:
+      description: Done, no content
+    BadRequest:
+      description: Invalid input. The exact messages are in the description of the route.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Vul een geldig bedrag in
+    Unauthorized:
+      description: Not logged in
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Je bent niet aangemeld
+    NotFound:
+      description: Does not exist, or belongs to another user. The exact message is in the description of the route.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Deze verrichting bestaat niet
+    Conflict:
+      description: Already exists. The exact message is in the description of the route.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Er bestaat al een categorie met deze naam
+    TooMany:
+      description: Too many attempts
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Te veel pogingen. Probeer het straks opnieuw
+    Forbidden:
+      description: The request comes from another website
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Deze website mag dit niet
+    TooLarge:
+      description: The body is too large
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: De body is te groot
+    LoginFailed:
+      description: The e-mail address or the password is wrong or missing
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: E-mailadres of wachtwoord klopt niet
+    ServerError:
+      description: Error of the server itself, the details are only in the logs
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Er liep iets mis op de server
+    Unavailable:
+      description: The login server cannot be reached. The user stays logged in.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: De server is even niet bereikbaar
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+    Message:
+      type: object
+      properties:
+        message:
+          type: string
+    Email:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 80
+    CategoryInput:
+      type: object
+      required:
+        - typeCode
+        - name
+        - icon
+      properties:
+        typeCode:
+          type: string
+          enum:
+            - income
+            - expense
+          description: Cannot be changed afterwards
+        name:
+          type: string
+          maxLength: 14
+          example: Huisdier
+        icon:
+          type: string
+          example: paw
+          description: The name of a Font Awesome icon
+        archived:
+          type: boolean
+          default: false
+    Category:
+      allOf:
+        - $ref: '#/components/schemas/CategoryInput'
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            isSavings:
+              type: boolean
+            isStandard:
+              type: boolean
+    Recurrence:
+      type: object
+      nullable: true
+      required:
+        - frequencyCode
+      properties:
+        frequencyCode:
+          type: string
+          enum:
+            - week
+            - month
+        dayOfMonth:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 31
+          description: Only with month. Day 31 becomes the last day of a shorter month.
+        endDate:
+          type: string
+          format: date
+          nullable: true
+    TransactionInput:
+      type: object
+      required:
+        - categoryId
+        - amountCents
+        - description
+        - date
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+          description: Also decides whether this is income or an expense
+        amountCents:
+          type: integer
+          minimum: 1
+          maximum: 999999999
+          example: 4500
+        description:
+          type: string
+          maxLength: 60
+          example: Familiehulp
+        date:
+          type: string
+          format: date
+        recurrence:
+          $ref: '#/components/schemas/Recurrence'
+    Transaction:
+      allOf:
+        - $ref: '#/components/schemas/TransactionInput'
+        - type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            createdAt:
+              type: string
+              format: date-time
+
+paths:
+
+  /register:
+    post:
+      tags:
+        - Account
+      summary: Ask for a code to sign up
+      description: |
+        400: "Vul een geldig e-mailadres in".
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Email'
+      responses:
+        '202':
+          description: A code is sent if the address has access
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /register/confirm:
+    post:
+      tags:
+        - Account
+      summary: Confirm the code, choose a name and password
+      description: |
+        The code works for 1 hour, with at most 5 attempts in 15 minutes.
+        400: "Vul een naam in (maximaal 30 tekens)", "Vul een geldig e-mailadres in", "Vul de code uit de mail in", "Deze code klopt niet of is vervallen", "Het wachtwoord moet minstens 8 tekens lang zijn", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Dit wachtwoord is ooit gelekt bij een andere website. Kies een ander", "Kies een sterker wachtwoord".
+      operationId: confirmRegister
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - code
+                - name
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                code:
+                  type: string
+                  example: '12345678'
+                name:
+                  type: string
+                  maxLength: 30
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 72
+                  description: Leaked passwords are refused
+      responses:
+        '201':
+          description: Account created and logged in (sets the cookies)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /login:
+    post:
+      tags:
+        - Account
+      summary: Log in
+      description: |
+        401: "E-mailadres of wachtwoord klopt niet" (the same for an unknown address, a wrong password and a missing field).
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Logged in (sets the cookies)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginFailed'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /logout:
+    post:
+      tags:
+        - Account
+      summary: Log out, the session also ends on the server
+      description: |
+        Only this device is logged out.
+      operationId: logout
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /password/forgot:
+    post:
+      tags:
+        - Account
+      summary: Ask for a code to choose a new password
+      description: |
+        The answer is always the same, so it never reveals whether an account exists.
+        400: "Vul een geldig e-mailadres in".
+      operationId: forgotPassword
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Email'
+      responses:
+        '202':
+          description: A code is sent if the account exists
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /password/reset:
+    post:
+      tags:
+        - Account
+      summary: Choose a new password with the code, logs out all other devices
+      description: |
+        400: "Vul een geldig e-mailadres in", "Vul de code uit de mail in", "Deze code klopt niet of is vervallen", "Het wachtwoord moet minstens 8 tekens lang zijn", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Dit wachtwoord is ooit gelekt bij een andere website. Kies een ander", "Kies een sterker wachtwoord".
+      operationId: resetPassword
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - code
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                code:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Password changed and logged in (sets the cookies)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /me:
+    get:
+      tags:
+        - Profile
+      summary: The own details
+      description: |
+        The id comes from the JWT, the data from the database.
+      operationId: getMe
+      responses:
+        '200':
+          description: The user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  email:
+                    type: string
+                  name:
+                    type: string
+                    nullable: true
+                  avatarVersion:
+                    type: string
+                    format: date-time
+                    nullable: true
+                    description: Changes with every new photo
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      tags:
+        - Profile
+      summary: Change the name
+      description: |
+        400: "Vul een naam in (maximaal 30 tekens)".
+      operationId: updateMe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  maxLength: 30
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Profile
+      summary: Delete the account with all its data
+      description: |
+        The profile, photo, categories and transactions are deleted as well (foreign keys with ON DELETE CASCADE).
+        400: "Je huidige wachtwoord klopt niet".
+      operationId: deleteMe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - password
+              properties:
+                password:
+                  type: string
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /me/avatar:
+    get:
+      tags:
+        - Profile
+      summary: The own photo
+      description: |
+        404: "Je hebt geen foto".
+      operationId: getAvatar
+      responses:
+        '200':
+          description: The photo
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      tags:
+        - Profile
+      summary: Save a photo (jpeg, at most 100 kB)
+      description: |
+        The content itself is checked, not only the type.
+        400: "Kies een foto (jpg, maximaal 100 kB)".
+      operationId: saveAvatar
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Profile
+      summary: Delete the photo
+      description: |
+        Also 204 if there was no photo.
+      operationId: deleteAvatar
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /me/password:
+    put:
+      tags:
+        - Profile
+      summary: Change the password, logs out all other devices
+      description: |
+        400: "Je huidige wachtwoord klopt niet", "Kies een ander wachtwoord dan het huidige", "Het wachtwoord moet minstens 8 tekens lang zijn", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Dit wachtwoord is ooit gelekt bij een andere website. Kies een ander", "Kies een sterker wachtwoord".
+      operationId: updatePassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - currentPassword
+                - newPassword
+              properties:
+                currentPassword:
+                  type: string
+                newPassword:
+                  type: string
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /me/email:
+    post:
+      tags:
+        - Profile
+      summary: Ask for a code on a new e-mail address
+      description: |
+        400: "Vul een geldig e-mailadres in", "Dit is al je e-mailadres", "Je huidige wachtwoord klopt niet".
+        502: "De mail kon niet verstuurd worden".
+      operationId: requestEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  description: The current password
+      responses:
+        '202':
+          description: A code is sent to the new address
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          description: The mail could not be sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: De mail kon niet verstuurd worden
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /me/email/confirm:
+    post:
+      tags:
+        - Profile
+      summary: Confirm the new e-mail address
+      description: |
+        The code works for 1 hour, with at most 5 attempts. The previous address gets a notification.
+        400: "Vul de code uit de mail in", "Deze code klopt niet of is vervallen".
+        409: "Dit e-mailadres kan je niet gebruiken".
+      operationId: confirmEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /categories:
+    get:
+      tags:
+        - Categories
+      summary: The standard and own categories
+      description: |
+        First the standard categories, then the own categories by name. Archived categories are included, old transactions still need their name and icon.
+      operationId: getCategories
+      responses:
+        '200':
+          description: The categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /categories/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    put:
+      tags:
+        - Categories
+      summary: Create or change an own category
+      description: |
+        Creates the category, or changes it if the id already exists. A standard category cannot be changed.
+        400: "Het id is niet geldig", "Vul een categorie in", "Kies inkomsten of uitgaven", "Vul een naam in (maximaal 14 tekens)", "Kies een icoon", "De categorie is niet geldig", "De soort van een categorie kan je niet wijzigen".
+        409: "Er bestaat al een categorie met deze naam", "Dit bestaat al".
+      operationId: saveCategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Categories
+      summary: Delete an own category
+      description: |
+        A category that is still used by a transaction is only hidden (archived). It is deleted once no transaction uses it.
+        404: "Deze categorie bestaat niet".
+      operationId: deleteCategory
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /transactions:
+    get:
+      tags:
+        - Transactions
+      summary: All own transactions
+      description: |
+        Sorted by date. The app does the calculations itself, so it also works offline.
+      operationId: getTransactions
+      responses:
+        '200':
+          description: The transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transaction'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /transactions/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    put:
+      tags:
+        - Transactions
+      summary: Create or change a transaction
+      description: |
+        Creates the transaction, or changes it if the id already exists. Sending it twice does no harm.
+        400: "Het id is niet geldig", "Vul een verrichting in", "Kies een categorie", "Deze categorie bestaat niet", "Vul een geldig bedrag in", "De omschrijving is niet geldig (maximaal 60 tekens)", "Kies een geldige datum", "Kies elke week of elke maand", "Een dag van de maand hoort enkel bij elke maand", "De dag van de maand klopt niet met de datum", "De einddatum moet na de eerste datum vallen".
+        404: "Dit bestaat niet" (the id belongs to another user).
+      operationId: saveTransaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionInput'
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Transactions
+      summary: Delete a transaction with its recurrence
+      description: |
+        404: "Deze verrichting bestaat niet".
+      operationId: deleteTransaction
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /changes:
+    post:
+      tags:
+        - Transactions
+      summary: Save many changes at once
+      description: |
+        For changes made offline. It is one database transaction: either everything succeeds or nothing changes. null means delete, deleting something that is already gone is not an error.
+        400: "De wijzigingen zijn niet geldig" (not a list, more than 500 items or an invalid id), and all messages of PUT /categories and PUT /transactions.
+        404: "Dit bestaat niet".
+        409: "Er bestaat al een categorie met deze naam", "Dit bestaat al".
+      operationId: saveChanges
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                categories:
+                  type: array
+                  maxItems: 500
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      category:
+                        nullable: true
+                        allOf:
+                          - $ref: '#/components/schemas/CategoryInput'
+                transactions:
+                  type: array
+                  maxItems: 500
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      transaction:
+                        nullable: true
+                        allOf:
+                          - $ref: '#/components/schemas/TransactionInput'
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
