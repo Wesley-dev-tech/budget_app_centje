@@ -34,12 +34,15 @@ fieldset{min-width:0}
 .kopacties .gezicht{width:36px;height:36px;font-size:17px;background:var(--blos);border:0}
 .midden-vak{flex:1;min-height:0;padding:var(--tussen) var(--rand) var(--tussen)}
 .scherm{height:100%}
-.tabbalk{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:54px;margin:0 var(--rand) max(10px,calc(var(--onder) - 12px));padding:4px;border-radius:27px}
+.tabbalk{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:54px;margin:0 var(--rand);padding:4px;border-radius:27px}
 .tab{border-radius:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .tab i{font-size:17px;line-height:1}.tab span{font-size:11px;font-weight:500;line-height:1}
 .tab[aria-pressed=true]{background:var(--blos);color:var(--framboos)}.tab[aria-pressed=true] span{font-weight:700}
 .toetsen .tabbalk{display:none}
 .voet{margin:0;text-align:center;font-size:11px;line-height:16px}
+/* de footer staat als laatste op elk scherm, met evenveel ruimte tot de navigatie als tot de rand of het streepje van de iPhone */
+.app>.voet{--ruimte:max(var(--tussen),calc(var(--onder) - 22px));flex:none;line-height:14px;padding:var(--ruimte) 0}
+.toetsen .app>.voet{display:none}
 
 /* ---------- liquid glass ---------- */
 .glas{background:var(--glas);border:1px solid #ffffff80;border-radius:20px;box-shadow:var(--licht);-webkit-backdrop-filter:blur(2px) saturate(150%);backdrop-filter:blur(2px) saturate(150%)}

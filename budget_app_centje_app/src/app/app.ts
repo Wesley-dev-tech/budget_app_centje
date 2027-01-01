@@ -14,7 +14,7 @@ import { FaceId } from './services/face-id';
 import { Keyboard } from './services/keyboard';
 import { Lock } from './services/lock';
 
-// Het skelet van de app: header, het scherm van de route en de navigatie, met daarover de pop-ups en het slot.
+// Het skelet van de app: header, het scherm van de route, de navigatie en helemaal onderaan de footer, met daarover de pop-ups en het slot.
 // Zolang de app op slot is, is alles eronder verborgen en niet te bedienen.
 @Component({
   selector: 'app-root',
@@ -25,6 +25,7 @@ import { Lock } from './services/lock';
       <header appHeader></header>
       <main class="midden-vak"><router-outlet /></main>
       <nav appTabBar></nav>
+      <footer class="voet">&copy; {{ year }} Centje &middot; Designed by Wesley Bogaerts</footer>
     </div>
     <app-sheet /><app-pdf-dialog /><app-profile-dialog /><app-password-dialog /><app-delete-dialog /><app-notice />
     <app-lock-screen />
@@ -33,6 +34,7 @@ import { Lock } from './services/lock';
 })
 export class App {
   protected readonly lock = inject(Lock);
+  protected readonly year = new Date().getFullYear();
 
   constructor() {
     inject(Keyboard).start();
