@@ -1,41 +1,43 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Face } from '../../components/face/face';
 import { DEMO } from '../../platform/platform';
 import { TypeCode } from '../../models/category';
+import { READY } from '../../ready';
 import { Account } from '../../services/account';
 import { messageOf } from '../../services/api';
-import { Dialogs } from '../../services/dialogs';
+import { Clock } from '../../services/clock';
+import { DialogName, Dialogs } from '../../services/dialogs';
 import { Draft } from '../../services/draft';
 import { FaceId } from '../../services/face-id';
 import { Ledger } from '../../services/ledger';
-import { Lock } from '../../services/lock';
+import { Lock, PIN_LENGTH } from '../../services/lock';
 import { Notices } from '../../services/notices';
-import { Sync } from '../../services/sync';
 import { View } from '../../services/view';
 
-// Instellingen: de gegevens van de gebruiker, hoe de app opent, en de app zelf
+interface Tile {
+  icon: string;
+  name: string;
+  detail: string;
+  label: string;       // voor wie het scherm laat voorlezen
+  disabled: boolean;
+  run: () => void;
+}
+
+// Instellingen: bovenaan de gebruiker, daaronder tegels van dezelfde grootte, en onderaan het account verwijderen
 @Component({
   selector: 'app-settings',
   imports: [Face],
-  host: { class: 'scherm drieluik instellingen' },
+  host: { class: 'scherm instellingen' },
   template: `
-    <section class="kader glas velden" aria-label="Mijn gegevens">
-      <button type="button" class="veldrij profiel" (click)="dialogs.open.set('profile')"><app-face [photo]="account.avatar()" /><span><b>{{ account.name() }}</b><small>{{ account.current()?.email }}</small></span><i class="fa-solid fa-chevron-right"></i></button>
-      <button type="button" class="veldrij" (click)="dialogs.open.set('password')"><i class="fa-solid fa-key"></i><span>Wachtwoord wijzigen</span><i class="fa-solid fa-chevron-right"></i></button>
-      <button type="button" class="veldrij" (click)="askSignOut()"><i class="fa-solid fa-right-from-bracket"></i><span>Afmelden</span><i class="fa-solid fa-chevron-right"></i></button>
-    </section>
-    <section class="kader glas velden" aria-label="Centje openen">
-      <div class="veldrij"><i class="fa-solid fa-hashtag"></i><span>Pincode</span><button type="button" class="schakel" role="switch" aria-label="Openen met een pincode" [attr.aria-checked]="lock.hasPin()" (click)="togglePin()"></button></div>
-      <button type="button" class="veldrij" [disabled]="!lock.hasPin()" (click)="lock.show({ kind: 'currentPin' })"><i class="fa-solid fa-lock"></i><span>Pincode wijzigen</span><i class="fa-solid fa-chevron-right"></i></button>
-      <div class="veldrij"><i class="fa-solid fa-face-smile"></i><span>Face ID <small>{{ faceId.available() ? '' : 'niet in deze weergave' }}</small></span><button type="button" class="schakel" role="switch" aria-label="Openen met Face ID" [attr.aria-checked]="lock.hasFaceId()" [disabled]="!faceId.available()" (click)="toggleFaceId()"></button></div>
-    </section>
-    <section class="kader glas velden" aria-label="De app">
-      <button type="button" class="veldrij" [disabled]="busy()" (click)="refresh()"><i class="fa-solid fa-cloud-arrow-down"></i><span>Gegevens terughalen</span><small>{{ status() }}</small></button>
-      <button type="button" class="veldrij" (click)="openCategories('income')"><i class="fa-solid fa-plus"></i><span>Categorieën inkomsten</span><i class="fa-solid fa-chevron-right"></i></button>
-      <button type="button" class="veldrij" (click)="openCategories('expense')"><i class="fa-solid fa-minus"></i><span>Categorieën uitgaven</span><i class="fa-solid fa-chevron-right"></i></button>
-      <button type="button" class="veldrij" (click)="dialogs.open.set('delete')"><i class="fa-solid fa-trash-can"></i><span>Account verwijderen</span><i class="fa-solid fa-chevron-right"></i></button>
-    </section>
-    <footer class="voet">&copy; {{ year }} Centje &middot; Designed by Wesley Bogaerts</footer>
+    <button type="button" class="donker profieltegel" aria-label="Mijn gegevens" (click)="openDialog('profile', 'Mijn gegevens')"><app-face [photo]="account.avatar()" /><span><b>{{ account.name() }}</b><small>{{ account.current()?.email }}</small></span><i class="fa-solid fa-chevron-right"></i></button>
+    <div class="insteltegels">
+      <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met een pincode" [attr.aria-checked]="lock.hasPin()" (click)="togglePin()"><span class="vak"><i class="fa-solid fa-hashtag"></i></span><span class="schakel"></span><span class="tekst"><b>Pincode</b><small>{{ pinLength }} cijfers</small></span></button>
+      <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met Face ID" [attr.aria-checked]="lock.hasFaceId()" [disabled]="!faceId.available()" (click)="toggleFaceId()"><span class="vak"><i class="fa-solid fa-face-smile"></i></span><span class="schakel"></span><span class="tekst"><b>Face ID</b><small>{{ faceId.available() ? 'Met je gezicht' : 'Niet in deze weergave' }}</small></span></button>
+      @for (tile of tiles(); track tile.name) {
+        <button type="button" class="insteltegel glas" [attr.aria-label]="tile.label" [disabled]="tile.disabled" (click)="tile.run()"><span class="vak"><i class="fa-solid" [class]="'fa-' + tile.icon"></i></span><i class="fa-solid fa-chevron-right pijltje"></i><span class="tekst"><b>{{ tile.name }}</b><small>{{ tile.detail }}</small></span></button>
+      }
+    </div>
+    <button type="button" class="glas wistegel" (click)="openDialog('delete', 'Account verwijderen')"><span class="vak"><i class="fa-solid fa-trash-can"></i></span><span>Account verwijderen</span><i class="fa-solid fa-chevron-right pijltje"></i></button>
   `,
 })
 export class Settings {
@@ -44,19 +46,40 @@ export class Settings {
   protected readonly faceId = inject(FaceId);
   protected readonly dialogs = inject(Dialogs);
   private readonly ledger = inject(Ledger);
-  private readonly sync = inject(Sync);
+  private readonly clock = inject(Clock);
   private readonly notices = inject(Notices);
   private readonly draft = inject(Draft);
   private readonly view = inject(View);
-  protected readonly year = new Date().getFullYear();
-  protected readonly busy = signal(false);
 
-  protected readonly status = computed(() => {
-    if (this.busy()) return 'bezig';
-    if (DEMO) return 'testversie';
-    if (this.ledger.queue().length) return 'nog niet alles online';
-    return this.sync.lastSync() ? 'alles staat online' : '';
+  protected readonly pinLength = PIN_LENGTH;
+
+  // De tegels onder de twee schakelaars
+  protected readonly tiles = computed<Tile[]>(() => [
+    { icon: 'lock', name: 'Pincode wijzigen', detail: 'Kies een nieuwe', label: 'Pincode wijzigen', disabled: !this.lock.hasPin(), run: () => this.lock.show({ kind: 'currentPin' }) },
+    { icon: 'key', name: 'Wachtwoord', detail: 'Kies een nieuw', label: 'Wachtwoord wijzigen', disabled: false, run: () => this.openDialog('password', 'Wachtwoord wijzigen') },
+    { icon: 'plus', name: 'Inkomsten', detail: this.countOf('income'), label: 'Categorieën voor inkomsten', disabled: false, run: () => this.openCategories('income') },
+    { icon: 'minus', name: 'Uitgaven', detail: this.countOf('expense'), label: 'Categorieën voor uitgaven', disabled: false, run: () => this.openCategories('expense') },
+    { icon: 'repeat', name: 'Vaste bedragen', detail: `${this.recurring()} ingesteld`, label: 'Vaste bedragen', disabled: false, run: () => this.notices.soon('Vaste bedragen') },
+    { icon: 'right-from-bracket', name: 'Afmelden', detail: 'Op dit toestel', label: 'Afmelden', disabled: false, run: () => this.askSignOut() },
+  ]);
+
+  // Hoeveel bedragen er elke week of elke maand terugkomen en nog niet gestopt zijn
+  private readonly recurring = computed(() => {
+    const today = this.clock.today();
+const active = this.ledger.data().transactions.filter(({ recurrence }) => recurrence && (!recurrence.endDate || recurrence.endDate >= today));
+    // Een reeks kan in stukken bewaard zijn, als 1 keer apart gewijzigd is (series.ts). Die telt maar 1 keer.
+    return new Set(active.map((t) => [t.categoryId, t.description, t.amountCents, t.recurrence!.frequencyCode].join('|'))).size;
   });
+
+  private countOf(type: TypeCode) {
+    const count = this.ledger.categoriesOf(type).length;
+    return `${count} ${count === 1 ? 'categorie' : 'categorieën'}`;
+  }
+
+  // Een pop-up die nog niet af is, toont dat ze er binnenkort aankomt
+  protected openDialog(name: DialogName, title: string) {
+    if (READY.dialogs) this.dialogs.open.set(name); else this.notices.soon(title);
+  }
 
   protected askSignOut() {
     const text = DEMO ? 'Je meldt je daarna opnieuw aan met je wachtwoord.' : 'Je gegevens verdwijnen van dit toestel en staan veilig online. Ze komen terug als je je weer aanmeldt.';
@@ -86,23 +109,6 @@ export class Settings {
 
   private keepOne(other: string) {
     this.notices.error('Dit kan niet uit', `Zet eerst ${other} aan. Zo blijft Centje altijd op slot.`);
-  }
-
-  protected async refresh() {
-    this.busy.set(true);
-    try {
-      await this.sync.run();
-      const { categories, transactions } = this.ledger.ownData();
-      this.notices.success('Je gegevens zijn bij', [
-        ['Verrichtingen', String(transactions.length)],
-        ['Eigen categorieën', String(categories.filter((c) => !c.isStandard && !c.archived).length)],
-        ['Opgehaald', new Date().toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })],
-      ]);
-    } catch (error) {
-      this.notices.error('Terughalen is niet gelukt', messageOf(error));
-    } finally {
-      this.busy.set(false);
-    }
   }
 
   protected openCategories(type: TypeCode) {

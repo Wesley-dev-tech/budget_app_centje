@@ -26,6 +26,6 @@ export class ComingSoon {
 
   // Vanuit een pop-up geopend: dan ga je terug naar die pop-up (services/sheets.ts)
   protected back() {
-    this.view.go(['inkomsten', 'uitgaven', 'categorie'].includes(this.view.page()) ? this.draft.returnTo : 'home');
+    this.view.go(this.view.page() === 'categorie' && this.draft.categoryFrom === 'settings' ? 'instellingen' : this.draft.returnTo);
   }
 }

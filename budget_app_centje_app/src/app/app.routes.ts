@@ -15,7 +15,7 @@ export const routes: Routes = [
   { path: 'home', component: Home },
   { path: 'maand', component: Month },
   { path: 'jaar', component: Year },
-  { path: 'instellingen', component: READY.settings ? Settings : ComingSoon, data: { title: 'Instellingen' } },
+  { path: 'instellingen', component: Settings },
   { path: 'inkomsten', component: READY.form ? TransactionForm : ComingSoon, data: { type: 'income', title: 'Inkomsten' } },
   { path: 'uitgaven', component: READY.form ? TransactionForm : ComingSoon, data: { type: 'expense', title: 'Uitgaven' } },
   { path: 'categorie', component: READY.form ? CategoryForm : ComingSoon, data: { title: 'Categorieën' } },

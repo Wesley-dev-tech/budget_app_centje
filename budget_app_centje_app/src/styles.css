@@ -54,7 +54,7 @@ fieldset{min-width:0}
 .knop.framboos{background:var(--framboos);color:var(--wit)}.knop.wijn{background:var(--wijn);color:var(--wit)}.knop.licht{background:var(--wit)}
 .knop.framboos,.knop.wijn{box-shadow:inset 1.500px 1.500px 0 -.5px #ffffff80,inset -1.500px -1.500px 0 -.5px #ffffff40,0 3px 8px #4a123026}
 .rond{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:14px;background:var(--wit);position:relative}
-.rond::before,.schakel::before{content:"";position:absolute;inset:-6px} /* het tikvlak is altijd 44 */
+.rond::before{content:"";position:absolute;inset:-6px} /* het tikvlak is altijd 44 */
 .knop,.rond,.tegel,.pijl,.tab,.actie,.toets{transition:transform .12s}
 .knop:active,.rond:active,.tegel:active,.pijl:active,.actie:active,.toets:active{transform:scale(.96)}
 .knop:disabled,.actie:disabled{opacity:.45}
@@ -251,19 +251,18 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .bereik{display:flex;gap:6px;padding:7px 8px}.bereik .tegel{flex:1 1 auto;min-height:32px;padding:0 6px;white-space:nowrap}
 
 /* ---------- instellingen ---------- */
-.instellingen{gap:12px}
-.instellingen .kader.velden{flex:0 1 auto}
-.instellingen .veldrij{flex:0 1 46px;min-height:36px;width:100%;text-align:left;padding:0 14px}
-.instellingen .veldrij>i:last-child{font-size:12px;color:var(--wijn)}
-.instellingen .profiel{flex-basis:64px;grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px}
-.profiel .gezicht{width:44px;height:44px;font-size:17px}
-.profiel b{display:block;font:700 17px/1.25 var(--kop);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.instellingen button.veldrij:active{background:var(--poeder)}.instellingen button:disabled{opacity:.5}
-.instellingen .voet{margin-top:auto}
-.instellingen .veldrij>small{white-space:nowrap}
+.instellingen{display:flex;flex-direction:column;gap:var(--tussen)}
+.instellingen button{text-align:left;transition:transform .12s}.instellingen button:active{transform:scale(.98)}.instellingen button:disabled>*{opacity:.5}
+.instellingen b,.instellingen small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.instellingen b{font:700 15px/1.3 var(--kop)}.instellingen small{line-height:1.3}
+.profieltegel{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 14px;padding:13px 16px}
+.profieltegel .gezicht{width:54px;height:54px;font-size:20px}.profieltegel b{font-size:17px}.profieltegel>i{font-size:13px}
+.insteltegels{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:var(--tussen)}
+.insteltegel{min-width:0;min-height:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-items:center;padding:12px 14px}
+.insteltegel .vak{width:34px;height:34px}.insteltegel .tekst{grid-column:1/-1;align-self:end;min-width:0}.pijltje{font-size:12px}
+.wistegel{flex:none;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:0 12px;height:48px;padding:0 14px;font-weight:500}.wistegel .vak{width:30px;height:30px;border-radius:9px;font-size:13px}
 .schakel{position:relative;width:46px;height:28px;border-radius:14px;background:var(--roos);transition:background-color .18s}
 .schakel::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--wit);transition:transform .18s ease-out}
-.schakel[aria-checked=true]{background:var(--framboos)}.schakel[aria-checked=true]::after{transform:translateX(18px)}
+[aria-checked=true] .schakel{background:var(--framboos)}[aria-checked=true] .schakel::after{transform:translateX(18px)}
 
 /* ---------- pop-upvensters: in het midden, allemaal even groot, de lijst scrolt in het venster ---------- */
 .venster{position:fixed;inset:0;margin:auto;width:calc(100% - 2*var(--rand));max-width:370px;height:392px;max-height:calc(100vh - var(--boven) - var(--onder) - 24px);max-height:calc(100dvh - var(--boven) - var(--onder) - 24px);padding:0;border:1px solid var(--wit);border-radius:20px;color:var(--wijn);background:var(--poeder);box-shadow:var(--licht);overflow:hidden}
@@ -342,10 +341,10 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
   .titelrij{height:34px}.bedrag{height:42px}.drieluik .kader{padding:9px 10px;gap:6px}.drieluik .kader:first-child{padding-top:0}
   .veldrij,.datumvak .veldrij{min-height:36px}.veldrij>input:not([type=checkbox]){height:36px}.velden>.row{padding:7px 6px 9px}
   .kies{--dagkop:14px;margin-bottom:2px}.eigen-lijst{grid-auto-rows:36px;height:79px}
-  .instellingen{gap:9px}.instellingen .profiel{flex-basis:56px}
+  .profieltegel{padding:9px 15px}.profieltegel .gezicht{width:46px;height:46px}.insteltegel{padding:9px 13px}.insteltegel .vak{width:30px;height:30px;border-radius:9px}.wistegel{height:44px}
   .toetsenblok{gap:9px 24px}.punten{margin-bottom:16px}
 }
-@media (max-height:690px){.jaarsom{height:54px}.staaftegel{padding:6px 9px 7px}.staven{margin-top:3px}.cijfers{height:52px}.kalvak{flex-grow:1.500}} /* iPhone SE: meer plaats voor de kalender */
+@media (max-height:690px){.profieltegel{padding:6px 15px}.insteltegel{padding:8px 13px 7px}.insteltegel .vak{width:28px;height:28px}.wistegel{height:42px}.jaarsom{height:54px}.staaftegel{padding:6px 9px 7px}.staven{margin-top:3px}.cijfers{height:52px}.kalvak{flex-grow:1.500}} /* iPhone SE: meer plaats voor de kalender */
 /* te weinig hoogte (toestel gekanteld): dan scrolt het scherm zelf */
 @media (max-height:480px){.midden-vak{overflow-y:auto}.scherm{height:560px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
