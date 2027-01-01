@@ -328,6 +328,8 @@ export class LockScreenView {
   protected readonly setPin = async (pin: string) => {
     const screen = this.screen();
     if (screen?.kind !== 'newPin') return;
+    // Na een vergeten pincode moet het een andere worden
+    if (!screen.first && await matches(pin, this.account.current()?.pin ?? null)) return this.refuse('Kies een andere dan je vorige');
     if (!screen.first) return this.lock.show({ kind: 'newPin', first: pin });
     if (pin !== screen.first) {
       this.lock.show({ kind: 'newPin', first: '' });

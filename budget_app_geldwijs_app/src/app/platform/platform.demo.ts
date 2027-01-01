@@ -130,6 +130,7 @@ export async function request(path: string, options: RequestInit = {}): Promise<
       return reply(201, {});
     case 'POST /password/reset':
       if (body.code !== DEMO_CODE || body.email !== profile?.email) return refuse(400, 'Deze code klopt niet of is vervallen');
+      if (await matches(body.password, profile!.password)) return refuse(400, 'Kies een ander wachtwoord dan je huidige');
       await saveProfile({ password: await makeSecret(body.password) });
       return reply(200, {});
     case 'POST /login':
