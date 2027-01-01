@@ -9,7 +9,7 @@ It's a budget app for the iPhone, made as an installable web app (PWA). You add 
 
 ## Status
 
-The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, your profile, your password and the two color themes. The other screens and pop-ups show that they are coming soon. Geldwijs is not online yet.
+The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, your profile, your password, the two color themes and deleting your account. The other screens and pop-ups show that they are coming soon. Geldwijs is not online yet.
 
 ## What it does
 
@@ -20,6 +20,7 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 - **Settings:** open the app with a PIN code or Face ID, change your PIN code and log out.
 - **Your profile:** your photo, name and e-mail address. A new address needs your password and a code from an e-mail.
 - **Your password:** while you type, you see what is still missing and whether the password is weak, good or strong.
+- **Delete your account:** the app shows what disappears and asks for your password. Everything is then removed, on the phone and in the database.
 - **Two color themes:** pink or olive, both in light and dark. You see the theme right away, and it is saved with your account.
 - **Your own categories:** a name and one of 60 icons. Change or delete them later: entries that already use a deleted category keep its name.
 - **Save as PDF:** a month or a whole year as a document with the same tiles as the app: the totals, the expenses per category and every entry by date. A quiet month fits on one page, a busy one continues on the next. It uses the colors of your theme, and the pop-up shows it before you save it.
