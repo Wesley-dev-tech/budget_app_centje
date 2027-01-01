@@ -9,7 +9,7 @@ It's a budget app for the iPhone, made as an installable web app (PWA). You add 
 
 ## Status
 
-The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, the fixed amounts, your PIN code, your profile, your password, the two color themes and deleting your account. Only the login screens still get their final design. Geldwijs is not online yet.
+The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, the fixed amounts, your PIN code, your profile, your password, the two color themes, deleting your account and all the login screens. Geldwijs is not online yet.
 
 ## What it does
 
@@ -18,6 +18,8 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 - **Year:** a tile for every month with what was left, or the expenses of the whole year per category.
 - **Add and change:** an amount, a category, a day in the calendar and a description. An entry can come back every week or every month, and the calendar shows right away on which days. Change or delete a recurring entry once, from now on or everywhere.
 - **Fixed amounts:** everything that comes back every week or every month in one list, with the total of this month. A weekly amount shows how often it counts, like 4 x 42,00. Tap an amount to change or stop it.
+- **Login screens:** make an account with a code from an e-mail, log in, and open the app with a PIN code or Face ID.
+- **Forgot something?** Without your PIN code, log in with your password and choose a new PIN code. Without your password too, a code from an e-mail lets you choose a new one. Your data always stays.
 - **Settings:** open the app with a PIN code or Face ID, and log out.
 - **Your PIN code:** choose a new one in three steps. You can also let the app lock itself when you are away for a minute.
 - **Your profile:** your photo, name and e-mail address. A new address needs your password and a code from an e-mail.
@@ -31,9 +33,11 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 
 ![Four pop-ups: the entries of a day, saving a PDF, your profile with the themes, and changing your password](docs/popups.webp)
 
+![Four login screens: welcome, making an account, opening the app with a PIN code, and a forgotten PIN code](docs/login.webp)
+
 ![Two pages of the PDF: a month on one page, and the first page of a year](docs/pdf.webp)
 
-Coming next: the login screens, and a layout for the desktop.
+Coming next: a layout for the desktop.
 
 Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old accounting habits die hard.
 
@@ -81,7 +85,7 @@ Every route is described there, with its input, its answers and the error messag
 - A password has at least 12 characters with a capital letter, a digit and a special character. The app shows whether it is weak, good or strong.
 - Limits on logins and codes.
 - A strict Content Security Policy, and only the app itself can change data from a browser.
-- The app opens with a PIN code or Face ID, and after 3 wrong codes the password is needed.
+- The app opens with a PIN code or Face ID, and after 3 wrong codes the password is needed, followed by a new PIN code.
 - Secret keys are only in `.env`, which never goes to GitHub.
 
 ## Run it locally
