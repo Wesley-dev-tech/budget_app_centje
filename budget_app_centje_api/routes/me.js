@@ -9,7 +9,7 @@ import { sendMail } from '../mail.js';
 import { auth, clearCookies, setCookies } from '../middleware/auth.js';
 import { clearAttempts, countAttempt, countMail, secretHash } from '../middleware/limit.js';
 import { checkLeaked } from '../passwords.js';
-import { checkAvatar, checkCode, checkEmail, checkName, checkPassword, cleanEmail } from '../rules.js';
+import { checkAvatar, checkCode, checkEmail, checkName, checkPassword, checkTheme, cleanEmail } from '../rules.js';
 import { admin, userAuth } from '../supabase.js';
 import { startWithPassword } from './auth.js';
 
@@ -39,18 +39,23 @@ async function assertPassword(user, password) {
 // profile is null als de app stopte net na het bevestigen van het account: PUT /me maakt het dan alsnog.
 router.get('/me', auth, async (req, res) => {
   const [profile] = await withUser(req.user.id, (query) => query(
-    `SELECT p.name, a.updated_at AS "avatarVersion" FROM profiles p LEFT JOIN avatars a ON a.user_id = p.user_id WHERE p.user_id = $1`,
+    `SELECT p.name, p.theme_code AS "themeCode", p.is_dark AS "isDark", a.updated_at AS "avatarVersion"
+     FROM profiles p LEFT JOIN avatars a ON a.user_id = p.user_id WHERE p.user_id = $1`,
     [req.user.id]
   ));
-  res.json({ id: req.user.id, email: req.user.email, name: profile?.name ?? null, avatarVersion: profile?.avatarVersion ?? null });
+  res.json({
+    id: req.user.id, email: req.user.email, name: profile?.name ?? null, avatarVersion: profile?.avatarVersion ?? null,
+    themeCode: profile?.themeCode ?? 'pink', isDark: profile?.isDark ?? false,
+  });
 });
 
 router.put('/me', auth, async (req, res) => {
-  const { name } = req.body ?? {};
-  assertValid(checkName(name));
+  const { name, themeCode, isDark } = req.body ?? {};
+  assertValid(checkName(name) ?? checkTheme({ themeCode, isDark }));
   await withUser(req.user.id, (query) => query(
-    'INSERT INTO profiles (user_id, name) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET name = excluded.name',
-    [req.user.id, name]
+    `INSERT INTO profiles (user_id, name, theme_code, is_dark) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (user_id) DO UPDATE SET name = excluded.name, theme_code = excluded.theme_code, is_dark = excluded.is_dark`,
+    [req.user.id, name, themeCode, isDark]
   ));
   res.status(204).end();
 });

@@ -51,11 +51,17 @@ Content-Type: application/json
 ### Mijn gegevens (verwacht: 200)
 GET {{base}}/me
 
-### Naam wijzigen (verwacht: 204)
+### Naam en thema wijzigen (verwacht: 204)
 PUT {{base}}/me
 Content-Type: application/json
 
-{ "name": "Caroline" }
+{ "name": "Caroline", "themeCode": "olive", "isDark": true }
+
+### Een thema dat niet bestaat (verwacht: 400)
+PUT {{base}}/me
+Content-Type: application/json
+
+{ "name": "Caroline", "themeCode": "blue", "isDark": true }
 
 
 #####################################################################

@@ -24,6 +24,12 @@ CREATE TABLE frequencies (
   name TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 30)
 );
 
+-- De thema's van de app. De kleuren zelf staan in de app, hier enkel welke er bestaan.
+CREATE TABLE themes (
+  code TEXT PRIMARY KEY CHECK (code ~ '^[a-z]{1,20}$'),
+  name TEXT NOT NULL UNIQUE CHECK (char_length(name) BETWEEN 1 AND 30)
+);
+
 -- ---------- de gebruiker ----------
 
 -- Het profiel bij een account. Dit is de enige tabel die naar het account van Supabase verwijst.
@@ -31,8 +37,11 @@ CREATE TABLE frequencies (
 CREATE TABLE profiles (
   user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   name TEXT NOT NULL CHECK (char_length(name) BETWEEN 1 AND 30),
+  theme_code TEXT NOT NULL DEFAULT 'pink' REFERENCES themes(code),
+  is_dark BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE INDEX profiles_theme ON profiles (theme_code);
 
 -- De profielfoto: hoogstens 1 per gebruiker, altijd een JPEG van hoogstens 100 kB.
 -- Ze staat apart, zodat de foto niet telkens mee geladen wordt met het profiel.
@@ -162,8 +171,8 @@ REVOKE ALL ON ALL FUNCTIONS IN SCHEMA private FROM PUBLIC, anon, authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
 
 GRANT USAGE ON SCHEMA public, private TO centje_api;
-GRANT SELECT ON types, frequencies TO centje_api;
-GRANT SELECT, INSERT, UPDATE (name) ON profiles TO centje_api;
+GRANT SELECT ON types, frequencies, themes TO centje_api;
+GRANT SELECT, INSERT, UPDATE (name, theme_code, is_dark) ON profiles TO centje_api;
 GRANT SELECT, INSERT, DELETE, UPDATE (content, updated_at) ON avatars TO centje_api;
 -- De soort en de eigenaar van een categorie kunnen nooit wijzigen: anders veranderen oude totalen mee
 GRANT SELECT, INSERT (id, user_id, type_code, name, icon), DELETE, UPDATE (name, icon, archived) ON categories TO centje_api;
@@ -184,6 +193,7 @@ GRANT EXECUTE ON FUNCTION private.current_user_id(), private.check_category_owne
 -- Ook als er in de API ooit een fout zit, geeft de database enkel de eigen rijen.
 ALTER TABLE types ENABLE ROW LEVEL SECURITY;
 ALTER TABLE frequencies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE themes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE avatars ENABLE ROW LEVEL SECURITY;
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
@@ -195,6 +205,7 @@ ALTER TABLE private.auth_attempts ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY read_all ON types FOR SELECT TO centje_api USING (true);
 CREATE POLICY read_all ON frequencies FOR SELECT TO centje_api USING (true);
+CREATE POLICY read_all ON themes FOR SELECT TO centje_api USING (true);
 CREATE POLICY own_rows ON profiles TO centje_api
   USING (user_id = (SELECT private.current_user_id())) WITH CHECK (user_id = (SELECT private.current_user_id()));
 CREATE POLICY own_rows ON avatars TO centje_api
@@ -220,6 +231,7 @@ CREATE POLICY api_only ON private.auth_attempts TO centje_api USING (true) WITH 
 
 INSERT INTO types (code, name) VALUES ('income', 'Inkomsten'), ('expense', 'Uitgaven');
 INSERT INTO frequencies (code, name) VALUES ('week', 'Elke week'), ('month', 'Elke maand');
+INSERT INTO themes (code, name) VALUES ('pink', 'Roze'), ('olive', 'Olijf');
 
 INSERT INTO categories (type_code, name, icon, is_savings) VALUES
   ('income', 'Uitkering', 'building-columns', false),

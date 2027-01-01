@@ -500,6 +500,12 @@ paths:
                     format: date-time
                     nullable: true
                     description: Changes with every new photo
+                  themeCode:
+                    type: string
+                    enum: [pink, olive]
+                  isDark:
+                    type: boolean
+                    description: The dark version of the theme
         '401':
           $ref: '#/components/responses/Unauthorized'
         '500':
@@ -509,9 +515,9 @@ paths:
     put:
       tags:
         - Profile
-      summary: Change the name
+      summary: Change the name and the theme
       description: |
-        400: "Vul een naam in (maximaal 30 tekens)".
+        400: "Vul een naam in (maximaal 30 tekens)", "Kies een thema".
       operationId: updateMe
       requestBody:
         required: true
@@ -521,10 +527,18 @@ paths:
               type: object
               required:
                 - name
+                - themeCode
+                - isDark
               properties:
                 name:
                   type: string
                   maxLength: 30
+                themeCode:
+                  type: string
+                  enum: [pink, olive]
+                isDark:
+                  type: boolean
+                  description: The dark version of the theme
       responses:
         '204':
           $ref: '#/components/responses/Done'

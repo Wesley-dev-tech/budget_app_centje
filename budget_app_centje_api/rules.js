@@ -60,6 +60,11 @@ export function checkName(name) {
   return isText(name, 30) ? null : 'Vul een naam in (maximaal 30 tekens)';
 }
 
+// Het thema: { themeCode, isDark }. Welke thema's er zijn, staat in de tabel themes.
+export function checkTheme({ themeCode, isDark }) {
+  return ['pink', 'olive'].includes(themeCode) && typeof isDark === 'boolean' ? null : 'Kies een thema';
+}
+
 // De code uit de mail bestaat uit 6 tot 8 cijfers
 export function checkCode(code) {
   return typeof code === 'string' && /^\d{6,8}$/.test(code) ? null : 'Vul de code uit de mail in';
