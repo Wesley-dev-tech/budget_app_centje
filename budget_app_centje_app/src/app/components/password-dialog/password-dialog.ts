@@ -5,31 +5,32 @@ import { messageOf } from '../../services/api';
 import { Dialogs } from '../../services/dialogs';
 import { Lock } from '../../services/lock';
 import { Notices } from '../../services/notices';
-import { MIN_PASSWORD } from '../../services/rules';
+import { passwordProblem } from '../../services/rules';
 import { Field } from '../field/field';
+import { PasswordStrength } from '../password-strength/password-strength';
 
-// Het wachtwoord wijzigen. Daarna moeten andere toestellen zich opnieuw aanmelden.
+// Het wachtwoord wijzigen, met eronder hoe sterk het nieuwe is.
+// Daarna moeten andere toestellen zich opnieuw aanmelden.
 @Component({
   selector: 'app-password-dialog',
-  imports: [Field, Modal],
+  imports: [Field, Modal, PasswordStrength],
   template: `
     <dialog class="venster" aria-labelledby="password-title" [appModal]="isOpen()" (closed)="dialogs.close()">
-      <div class="venster-kop"><span class="vak"><i class="fa-solid fa-key"></i></span><div class="tekst"><h2 id="password-title" tabindex="-1">Wachtwoord</h2><small>Minstens 8 tekens</small></div><button type="button" class="rond sluit" aria-label="Sluiten" (click)="dialogs.close()"><i class="fa-solid fa-xmark"></i></button></div>
-      <form class="venster-form" novalidate (submit)="save($event)" (input)="error.set('')">
-        <div class="lijstkader">
+      <div class="venster-kop"><span class="vak"><i class="fa-solid fa-key"></i></span><div class="tekst"><h2 id="password-title" tabindex="-1">Wachtwoord</h2><small role="status" [class.mis]="error()">{{ error() || 'Kies een nieuw' }}</small></div><button type="button" class="rond sluit" aria-label="Sluiten" (click)="dialogs.close()"><i class="fa-solid fa-xmark"></i></button></div>
+      <form class="stapvorm" novalidate (submit)="save($event)" (input)="error.set('')">
+        <div class="stapvelden">
           <label appField icon="lock" label="Huidig wachtwoord" type="password" autocomplete="current-password" [max]="72" [(value)]="current"></label>
           <label appField icon="key" label="Nieuw wachtwoord" type="password" autocomplete="new-password" [max]="72" [(value)]="next"></label>
         </div>
-        <button type="button" class="slotlink" (click)="forgot()">Huidig wachtwoord vergeten?</button>
-        <p class="fout" role="alert">{{ error() }}</p>
-        <button type="submit" class="knop framboos" [disabled]="busy()"><i class="fa-solid fa-check"></i>Bewaren</button>
+        <app-password-strength [password]="next()" [known]="[account.name(), account.current()?.email ?? '']" />
+        <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop licht" (click)="forgot()">Vergeten?</button></div><div class="col"><button type="submit" class="knop framboos" [disabled]="busy()"><i class="fa-solid fa-check"></i>Bewaren</button></div></div>
       </form>
     </dialog>
   `,
 })
 export class PasswordDialog {
   protected readonly dialogs = inject(Dialogs);
-  private readonly account = inject(Account);
+  protected readonly account = inject(Account);
   private readonly lock = inject(Lock);
   private readonly notices = inject(Notices);
 
@@ -57,7 +58,7 @@ export class PasswordDialog {
   protected async save(event: Event) {
     event.preventDefault();
     (document.activeElement as HTMLElement | null)?.blur();
-    this.error.set(!this.current() ? 'Vul je huidige wachtwoord in' : this.next().length < MIN_PASSWORD ? 'Je nieuwe wachtwoord heeft minstens 8 tekens nodig' : '');
+    this.error.set(!this.current() ? 'Vul je huidige wachtwoord in' : passwordProblem(this.next()));
     if (this.error() || this.busy()) return;
     this.busy.set(true);
     try {

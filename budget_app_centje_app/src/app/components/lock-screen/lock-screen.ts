@@ -6,11 +6,12 @@ import { Dialogs } from '../../services/dialogs';
 import { FaceId } from '../../services/face-id';
 import { Lock, LockScreen, PIN_LENGTH } from '../../services/lock';
 import { Notices } from '../../services/notices';
-import { MIN_PASSWORD, SHORT_PASSWORD, isEmail } from '../../services/rules';
+import { PASSWORD_RULE, isEmail, passwordProblem } from '../../services/rules';
 import { makeSecret, matches } from '../../services/secret';
 import { Face } from '../face/face';
 import { Field } from '../field/field';
 import { Logo } from '../logo/logo';
+import { PasswordStrength } from '../password-strength/password-strength';
 import { PinPad } from '../pin-pad/pin-pad';
 
 interface Head {
@@ -25,7 +26,7 @@ type FieldName = 'name' | 'email' | 'password' | 'newPassword' | 'code';
 // Welk scherm er staat, bepaalt services/lock.ts.
 @Component({
   selector: 'app-lock-screen',
-  imports: [Face, Field, Logo, PinPad],
+  imports: [Face, Field, Logo, PasswordStrength, PinPad],
   host: { class: 'slot', '[hidden]': '!lock.visible()' },
   template: `
     @if (head(); as head) {
@@ -47,10 +48,11 @@ type FieldName = 'name' | 'email' | 'password' | 'newPassword' | 'code';
                 }
               }
             </div>
+            @if (fields().includes('newPassword')) { <app-password-strength [password]="password()" [known]="[name(), email()]" /> }
             <button type="submit" class="knop framboos" [disabled]="busy()">{{ submitLabel() }}</button>
             @if (kind() === 'code') { <button type="button" class="knop licht" [disabled]="busy()" (click)="sendAgain()">Stuur een nieuwe code</button> }
             @if (kind() === 'login' && !account.signedIn()) { <button type="button" class="knop licht" (click)="lock.show({ kind: 'register', email: email().trim(), name: '' })">Account maken</button> }
-            @if (kind() === 'login' && demo && account.current()) { <button type="button" class="knop licht" (click)="lock.unlock()">Verder zonder wachtwoord</button> }
+            @if (kind() === 'login' && demo && account.current()) { <button type="button" class="knop licht" (click)="lock.hasPin() || lock.hasFaceId() ? lock.unlock() : lock.show({ kind: 'choose' })">Verder zonder wachtwoord</button> }
           </form>
         }
         @switch (kind()) {
@@ -112,12 +114,13 @@ export class LockScreenView {
       case undefined: return null;
       case 'loading': return { title: 'Centje', text: 'Je gegevens worden geladen' };
       case 'welcome': return { title: 'Welkom bij Centje', text: this.inBrowser ? 'Zet Centje eerst op je beginscherm via de deelknop van Safari en open de app daar.' : 'Je inkomsten en uitgaven, altijd bij de hand.' };
-      case 'register': return { title: 'Account maken', text: 'Je wachtwoord heeft minstens 8 tekens. We sturen een code naar je e-mailadres.', link: 'Ik heb al een account' };
+      case 'register': return { title: 'Account maken', text: PASSWORD_RULE, link: 'Ik heb al een account' };
       case 'login': return { title: this.account.current() ? hello : 'Aanmelden', text: screen.message || 'Met je e-mailadres en wachtwoord', photo: this.account.current() !== null, link: 'Wachtwoord vergeten?' };
       case 'forgot': return { title: 'Nieuw wachtwoord', text: 'We sturen een code naar je e-mailadres. Daarmee kies je een nieuw wachtwoord. Je gegevens blijven bewaard.', link: 'Terug' };
       case 'code': return {
         title: screen.purpose === 'reset' ? 'Nieuw wachtwoord' : 'Bevestig je e-mailadres', link: 'Terug',
-        text: DEMO ? `Hier in de testversie vertrekt er geen mail. De code is ${DEMO_CODE}.` : `We stuurden een code naar ${screen.email}. Kijk ook bij je ongewenste mail.`,
+        text: (DEMO ? `Hier in de testversie vertrekt er geen mail. De code is ${DEMO_CODE}.` : `We stuurden een code naar ${screen.email}. Kijk ook bij je ongewenste mail.`)
+          + (this.fields().includes('newPassword') ? ` ${PASSWORD_RULE}` : ''),
       };
       case 'choose': return { title: hello, text: 'Hoe wil je Centje openen? Kies er een of allebei.' };
       case 'open': return { title: hello, photo: true, link: 'Aanmelden met wachtwoord', text: !this.lock.hasPin() ? 'Gebruik Face ID om te openen' : this.lock.hasFaceId() ? 'Geef je pincode in of gebruik Face ID' : 'Geef je pincode in' };
@@ -166,7 +169,7 @@ export class LockScreenView {
       if (field === 'email' && !isEmail(this.email().trim())) return 'Vul een geldig e-mailadres in';
       if (field === 'code' && this.code().replace(/\D/g, '').length < 6) return 'Vul de code uit de mail in';
       if (field === 'password' && !this.password()) return 'Vul je wachtwoord in';
-      if (field === 'newPassword' && this.password().length < MIN_PASSWORD) return SHORT_PASSWORD;
+      if (field === 'newPassword' && passwordProblem(this.password())) return passwordProblem(this.password());
     }
     return '';
   }
@@ -198,7 +201,7 @@ export class LockScreenView {
           if (screen.purpose === 'register') await this.account.confirmRegistration(screen.email, code, name, password);
           else await this.account.confirmReset(screen.email, code, password);
         } catch (error) {
-          // Het wachtwoord is geweigerd, bv. omdat het ooit gelekt is: dan komt het veld erbij om een ander te kiezen
+          // Het wachtwoord is geweigerd: dan komt het veld erbij om een ander te kiezen
           if (/wachtwoord/i.test(messageOf(error)) && screen.password) {
             this.lock.show({ ...screen, name, password: '' });
             this.code.set(code);

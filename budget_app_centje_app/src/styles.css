@@ -310,7 +310,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .toetsen .venster{top:calc(var(--boven) + 8px)}
 .venster-kop{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px}
 .venster-kop .tekst{flex:1;min-width:0}.venster h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.venster-kop .mis{font-weight:600;color:var(--accent)}.venster-kop small{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.venster-kop small{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.venster-kop .mis{font-weight:600;color:var(--accent);white-space:normal;text-wrap:balance}
 .venster .rond{background:var(--glas-tint)}.bladstap{flex:none;display:flex;gap:12px;margin-right:2px}
 .blad-lijst{position:relative;flex:1 1 0;min-height:0;padding:2px 14px;border:solid var(--blos);border-width:1px 0;display:flex;flex-direction:column}
 .blad-lijst p{padding:18px 0;margin:0;text-align:center}
@@ -347,10 +347,18 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 @container venster (max-height:379px){.profielkaart .gezicht{height:50px}}
 .venster .profielkaart .rond{color:var(--framboos);background:var(--wit);box-shadow:none}
 .wisseltegel{grid-template-columns:minmax(0,1fr);gap:5px}.wisseltegel .wissel{height:32px}.wisseltegel .wissel button{font-size:13px}
-/* een stap in een pop-up: de velden, eronder wat het betekent */
+/* een formulier in een pop-up: de velden, eronder wat het betekent */
 .stapvorm{flex:1;min-height:0;display:flex;flex-direction:column}
 .stapvelden{flex:none;display:grid;gap:8px;margin:0 14px 8px}.stapvelden .veldrij{min-height:52px;border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}.stapvelden .veldrij>input:not([type=checkbox]){height:52px}
 .stapbeeld{flex:1;min-height:0;display:grid;place-items:center;margin:0 14px;padding:0 18px;border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen);overflow:hidden}.stapbeeld p{margin:0;text-align:center;line-height:1.45;text-wrap:balance}.stapbeeld .merk{max-width:100%}.stapbeeld small{overflow:hidden;text-overflow:ellipsis;display:block}
+/* hoe sterk een nieuw wachtwoord is: een streepje per teken dat minstens nodig is, eronder de voorwaarden */
+.sterktetegel{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:16px;margin:0 14px;padding:0 18px;border-radius:14px}.sterkte{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.sterkte b{font:700 20px/1.25 var(--kop)}
+.slotform .sterktetegel{flex:none;gap:10px;margin:0;padding:12px 14px}
+.streepjes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.streepjes i{height:10px;border-radius:5px;background:#ffffff33;transition:background .2s}.streepjes .aan{background:var(--ring-deel)}
+.nodig{display:flex;justify-content:space-between;gap:6px;margin:0;padding:0;list-style:none;font-size:13px;line-height:18px;white-space:nowrap}.nodig li{position:relative;display:flex;align-items:center;gap:6px}
+.nodig i{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:9px;color:#0000;box-shadow:inset 0 0 0 1.500px #ffffff80}.nodig .aan i{color:rgb(var(--donker));background:var(--ring-deel);box-shadow:none}
+@container venster (max-width:300px){.nodig{gap:2px}.nodig li{font-size:10.500px;gap:3px}.nodig i{width:13px;height:13px;font-size:7px}}
+@container venster (max-height:379px){.sterktetegel{gap:9px;padding:0 14px}.nodig{font-size:12px}.nodig li{gap:4px}.stapvelden:has(+.sterktetegel) .veldrij,.stapvelden:has(+.sterktetegel) .veldrij>input:not([type=checkbox]){min-height:0;height:46px}}
 
 /* testversie: eigen gegevens of het voorbeeld */
 .voorbeeld{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;line-height:16px;margin:-4px 2px -4px}
@@ -360,7 +368,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .dicht .app,.weg .app{visibility:hidden}
 .slot{position:fixed;inset:0;z-index:20;max-width:480px;margin:auto;padding:calc(var(--boven) + 12px) var(--rand) max(12px,calc(var(--onder) - 8px));display:flex;flex-direction:column;align-items:center;overflow-y:auto;scrollbar-width:none}
 .slotkop{margin-top:auto;text-align:center;max-width:300px}
-.slotkop h1{font-size:20px;margin-top:10px}.slotkop p{margin:2px 0 0;font-size:14px;line-height:1.4}
+.slotkop h1{font-size:20px;margin-top:10px}.slotkop p{text-wrap:balance;margin:2px 0 0;font-size:14px;line-height:1.4}
 .slotlogo svg{width:64px;height:64px;overflow:visible}.slot .gezicht{margin:auto}
 .slotvak{width:100%;max-width:340px;margin-top:18px}.slotvak:empty{margin:0}
 .slotform{padding:12px;gap:12px;flex:none}
