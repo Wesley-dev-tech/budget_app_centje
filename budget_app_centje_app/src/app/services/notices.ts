@@ -1,16 +1,31 @@
 import { Service, signal } from '@angular/core';
 
+// Waarover de melding gaat, met een icoon en vier tegels met wat erbij hoort
+export interface Card {
+  icon: string;
+  label: string;
+  name: string;
+  tiles: { icon: string; label: string; value: string }[];
+}
+
+// Een zin, regels met naam en waarde, of een kaart
+export type Details = string | [string, string][] | Card;
+
 export interface Notice {
   title: string;
-  text: string | null;              // een zin
-  rows: [string, string][];         // of regels met naam en waarde
+  text: string | null;
+  rows: [string, string][];
+  card: Card | null;
   icon: string;
   cancel: { label: string; run: () => void } | null;   // de linkse knop, bv. Ongedaan maken
   confirm: { label: string; run: () => void };          // de rechtse knop
 }
 
-type Details = string | [string, string][];
-const split = (details: Details) => (typeof details === 'string' ? { text: details, rows: [] } : { text: null, rows: details });
+const split = (details: Details) => ({
+  text: typeof details === 'string' ? details : null,
+  rows: Array.isArray(details) ? details : [],
+  card: typeof details === 'string' || Array.isArray(details) ? null : details,
+});
 const nothing = () => {};
 
 // De melding in het midden van het scherm. Ze blijft staan tot je op een knop tikt.

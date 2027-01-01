@@ -43,10 +43,3 @@ export class ScrollHint {
     }
   }
 }
-
-// Zorgt dat het gekozen vak in beeld staat
-export function scrollToChosen(box: HTMLElement | undefined) {
-  if (!box) return;
-  const chosen = box.querySelector<HTMLElement>(':checked+.tegel,[aria-pressed=true]');
-  box.scrollTop = chosen ? chosen.offsetTop + chosen.offsetHeight - box.clientHeight : 0;
-}

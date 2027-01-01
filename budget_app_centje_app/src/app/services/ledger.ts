@@ -2,7 +2,7 @@ import { Service, computed, signal } from '@angular/core';
 import { Category, TypeCode } from '../models/category';
 import { Change } from '../models/change';
 import { Occurrence, Transaction } from '../models/transaction';
-import { monthsOfYear } from './dates';
+import { addMonths, monthOf, monthsOfYear } from './dates';
 import { readDevice, removeDevice, writeDevice } from './device';
 import { datesIn } from './series';
 
@@ -73,6 +73,20 @@ export class Ledger {
 
   occurrencesOfYear(year: string): Occurrence[] {
     return monthsOfYear(year).flatMap((month) => this.occurrencesOf(month));
+  }
+
+  // Hoe vaak een categorie tot en met een dag gebruikt is, en voor welk bedrag
+  usageOf(categoryId: string, until: string) {
+    let count = 0;
+    let amountCents = 0;
+    for (const t of this.data().transactions.filter((t) => t.categoryId === categoryId)) {
+      for (let month = monthOf(t.date); month <= monthOf(until); month = addMonths(month, 1)) {
+        const times = datesIn(month, t.date, t.recurrence).filter((date) => date <= until).length;
+        count += times;
+        amountCents += times * t.amountCents;
+      }
+    }
+    return { count, amountCents };
   }
 
   // Voert wijzigingen uit en geeft terug wat er echt gewijzigd is, om het ongedaan te kunnen maken.

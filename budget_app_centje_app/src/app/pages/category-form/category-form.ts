@@ -1,41 +1,33 @@
-import { Component, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
-import { ScrollHint, scrollToChosen } from '../../directives/scroll-hint';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { CategoryStrip } from '../../components/category-strip/category-strip';
+import { IconPicker } from '../../components/icon-picker/icon-picker';
 import { Category } from '../../models/category';
 import { Changes } from '../../services/changes';
+import { Clock } from '../../services/clock';
 import { Draft } from '../../services/draft';
 import { ICONS } from '../../services/icons';
 import { Ledger } from '../../services/ledger';
+import { euro } from '../../services/money';
+import { Card } from '../../services/notices';
 import { View } from '../../services/view';
 
-// Een eigen categorie maken, wijzigen of verwijderen: de naam, een icoon, en daaronder de eigen categorieen
+// Een eigen categorie maken, wijzigen of verwijderen: de naam, de eigen categorieen en een icoon
 @Component({
   selector: 'app-category-form',
-  imports: [ScrollHint],
-  host: { style: 'display:contents', '(window:resize)': 'fitIcons()' },
+  imports: [CategoryStrip, IconPicker],
+  host: { style: 'display:contents' },
   template: `
-    <form class="scherm drieluik" novalidate (submit)="save($event)">
-      <section class="kader glas">
-        <div class="titelrij"><button type="button" class="pijl" aria-label="Terug" (click)="back()"><i class="fa-solid fa-chevron-left"></i></button><h1>{{ editing() ? 'Categorie wijzigen' : type() === 'income' ? 'Categorie voor inkomsten' : 'Categorie voor uitgaven' }}</h1></div>
-        <label class="lijstkader veldrij naamrij"><span class="vak in"><i class="fa-solid" [class]="'fa-' + icon()"></i></span><input maxlength="14" autocomplete="off" enterkeyhint="done" placeholder="Naam van de categorie" aria-label="Naam van de categorie" aria-describedby="name-error" [value]="name()" (input)="name.set($any($event.target).value); error.set('')" (keydown.enter)="finish($event)"></label>
-        <div class="fout" id="name-error" role="alert">{{ error() }}</div>
-      </section>
-      <section class="kader glas smal groot"><fieldset class="iconenvak" aria-label="Icoon"><div class="iconen" appScrollHint #iconBox>
-        @for (option of icons(); track option) {
-          <input type="radio" class="btn-check" name="icon" [id]="'icon-' + option" [checked]="option === icon()" (change)="icon.set(option)"><label class="tegel" [attr.for]="'icon-' + option" [attr.aria-label]="'Icoon ' + ($index + 1)"><i class="fa-solid" [class]="'fa-' + option"></i></label>
-        }
-      </div></fieldset></section>
-      <section class="kader glas">
-        <div class="eigen"><div class="kopje"><span>Eigen categorieën</span><small>{{ own().length ? 'Tik om te wijzigen' : 'Nog geen toegevoegd' }}</small></div><div class="eigen-lijst" appScrollHint #ownBox>
-          @for (category of own(); track category.id) {
-            <button type="button" class="tegel" [attr.aria-pressed]="category.id === editing()?.id" [attr.aria-label]="category.name + ' wijzigen'" (click)="open(category.id === editing()?.id ? null : category)"><i class="fa-solid" [class]="'fa-' + category.icon"></i><span>{{ category.name }}</span></button>
-          }
-          @for (empty of fillers(); track $index) { <span class="tegel leeg"></span> }
-        </div></div>
-        <div class="row g-2">
-          @if (editing()) { <div class="col-6"><button type="button" class="knop licht" (click)="remove()"><i class="fa-solid fa-trash-can"></i>Verwijderen</button></div> }
-          <div class="col"><button type="submit" class="knop framboos" [disabled]="!ledger.isReady()"><i class="fa-solid" [class]="editing() ? 'fa-check' : 'fa-plus'"></i>{{ editing() ? 'Bewaren' : 'Categorie toevoegen' }}</button></div>
-        </div>
-      </section>
+    <form class="scherm invoer" novalidate (submit)="save($event)">
+      <div class="maandbalk glas"><button type="button" aria-label="Terug" (click)="back()"><span class="gezicht"><i class="fa-solid fa-chevron-left"></i></span></button><h1>Categorie {{ editing() ? 'wijzigen' : 'toevoegen' }}</h1></div>
+      <label class="donker bedragtegel naamtegel"><i class="fa-solid" [class]="'fa-' + icon()"></i><small id="name-error" aria-live="polite" [class.mis]="error()">{{ error() || 'Naam' }}</small>
+        <span class="bedragveld"><input maxlength="14" autocomplete="off" enterkeyhint="done" placeholder="Tik om te typen" aria-label="Naam van de categorie" aria-describedby="name-error" [value]="name()" (input)="name.set($any($event.target).value); error.set('')" (keydown.enter)="finish($event)"><button type="button" class="klaar" aria-label="Naam bevestigen"><i class="fa-solid fa-check"></i></button></span>
+      </label>
+      <app-category-strip [own]="true" [categories]="own()" [chosen]="editing()?.id ?? null" (picked)="toggle($event)" />
+      <app-icon-picker [icons]="icons()" [chosen]="icon()" (picked)="icon.set($event)" />
+      <div class="knoppen">
+        @if (editing()) { <button type="button" class="knop licht" [disabled]="!ledger.isReady()" (click)="remove()"><i class="fa-solid fa-trash-can"></i>Verwijderen</button> }
+        <button type="submit" class="knop framboos" [disabled]="!ledger.isReady()"><i class="fa-solid fa-check"></i>Bewaren</button>
+      </div>
     </form>
   `,
 })
@@ -44,42 +36,33 @@ export class CategoryForm {
   private readonly draft = inject(Draft);
   private readonly changes = inject(Changes);
   private readonly view = inject(View);
-  private readonly iconBox = viewChild.required<ElementRef<HTMLElement>>('iconBox');
-  private readonly ownBox = viewChild.required<ElementRef<HTMLElement>>('ownBox');
+  private readonly clock = inject(Clock);
+  private readonly picker = viewChild.required(IconPicker);
+  private readonly strip = viewChild.required(CategoryStrip);
 
   protected readonly type = this.draft.type;
   protected readonly icons = computed(() => ICONS[this.type()]);
   protected readonly own = computed(() => this.ledger.ownCategoriesOf(this.type()));
-  protected readonly fillers = computed(() => Array(Math.max(6, Math.ceil(this.own().length / 3) * 3) - this.own().length).fill(0));
 
   protected readonly editing = signal<Category | null>(null);   // null = een nieuwe
   protected readonly name = signal('');
   protected readonly icon = signal(ICONS[this.type()][0]);
   protected readonly error = signal('');
 
-  constructor() {
-    afterNextRender(() => this.fitIcons());
+  // Nog eens op dezelfde tegel tikken: terug naar een nieuwe categorie
+  protected toggle(id: string) {
+    this.open(id === this.editing()?.id ? null : this.own().find((c) => c.id === id)!);
   }
 
-  // Het kader ligt vast: de rijen verdelen de hoogte, zo staat er nooit een half icoon
-  protected fitIcons() {
-    const box = this.iconBox().nativeElement;
-    const frame = box.parentElement!;
-    const width = (frame.clientWidth - 35) / 6;
-    const height = frame.clientHeight + 7;
-    box.style.setProperty('--rij', height / Math.max(2, Math.round(height / (width + 7))) - 7 + 'px');
-    scrollToChosen(box);
-  }
-
-  protected open(category: Category | null) {
+  private open(category: Category | null) {
     this.editing.set(category);
     this.name.set(category?.name ?? '');
     this.icon.set(category?.icon ?? this.icons()[0]);
     this.error.set('');
-    // Even wachten tot het nieuwe icoon aangeduid is
+    // Even wachten tot de nieuwe keuze aangeduid is
     setTimeout(() => {
-      scrollToChosen(this.iconBox().nativeElement);
-      scrollToChosen(this.ownBox().nativeElement);
+      this.picker().showChosen();
+      this.strip().showChosen();
     });
   }
 
@@ -112,7 +95,7 @@ export class CategoryForm {
       if (!this.changes.perform([change])) return;
       this.draft.categoryId.set(category.id);
       this.back();
-    } else if (this.changes.perform([change], old ? 'Wijziging bewaard' : 'Categorie toegevoegd', this.summary(name))) {
+    } else if (this.changes.perform([change], old ? 'Wijziging bewaard' : 'Categorie toegevoegd', () => this.summary(category))) {
       this.open(null);
     }
   }
@@ -120,13 +103,25 @@ export class CategoryForm {
   // Gebruiken er nog bedragen deze categorie, dan wordt ze enkel verborgen: oude bedragen houden zo hun naam (ledger.ts)
   protected remove() {
     const old = this.editing()!;
-    if (this.changes.perform([{ kind: 'category', id: old.id, from: old, to: { ...old, archived: true } }], 'Categorie verwijderd', this.summary(old.name))) {
+    if (this.changes.perform([{ kind: 'category', id: old.id, from: old, to: { ...old, archived: true } }], 'Categorie verwijderd', () => this.summary(old))) {
       if (this.draft.categoryId() === old.id && !this.draft.editing()) this.draft.categoryId.set(null);
       this.open(null);
     }
   }
 
-  private summary(name: string): [string, string][] {
-    return [['Categorie', name], ['Soort', this.type() === 'income' ? 'Inkomsten' : 'Uitgaven']];
+  // De categorie zoals ze er na de wijziging uitziet, met wat ermee gebeurd is
+  private summary(category: Category): Card {
+    const { name, icon } = this.ledger.category(category.id) ?? category;
+    const { count, amountCents } = this.ledger.usageOf(category.id, this.clock.today());
+    const isIncome = category.typeCode === 'income';
+    return {
+      icon, name, label: 'Categorie',
+      tiles: [
+        { icon: isIncome ? 'plus' : 'minus', label: 'Soort', value: isIncome ? 'Inkomsten' : 'Uitgaven' },
+        { icon: 'list-ul', label: 'Categorieën', value: `${this.own().length} eigen` },
+        { icon: 'repeat', label: 'Gebruikt', value: count ? `${count} keer` : 'Nog niet' },
+        { icon: 'coins', label: 'Totaal', value: euro(amountCents) },
+      ],
+    };
   }
 }

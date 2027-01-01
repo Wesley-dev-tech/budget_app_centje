@@ -214,6 +214,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 /* het bedrag, een strook met categorieen, de kalender en de details */
 .invoer{display:flex;flex-direction:column;gap:var(--tussen);container-type:inline-size}
 .bedragtegel{flex:none;display:flex;flex-direction:column;justify-content:center;height:var(--bedrag);padding:0 10px 0 16px;cursor:text}
+.toetsen .invoer{overflow-y:auto;scrollbar-width:none}
 .bedragtegel small{line-height:1.3}.bedragtegel .mis{font-weight:600}
 .bedragveld{display:flex;align-items:center;gap:8px;height:38px;font:700 24px/1 var(--kop)}
 .bedragveld input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;font:inherit;color:inherit}.bedragveld input::placeholder{color:var(--wit);opacity:.7}
@@ -230,6 +231,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .kalenderbalk{flex:none;display:flex;align-items:center;gap:8px;height:32px;margin-bottom:var(--lucht,12px)}.kalenderbalk strong{flex:1;min-width:0;font:700 17px/1 var(--kop);white-space:nowrap}
 .vandaag,.blader{position:relative;height:32px;border-radius:16px;background:var(--glas-tint);box-shadow:var(--licht-binnen);transition:transform .12s}.vandaag:active,.blader:active{transform:scale(.94)}
 .vandaag{padding:0 12px;font-size:13px;font-weight:600;color:var(--framboos)}.blader{width:32px;display:grid;place-items:center;font-size:13px}
+.blader:disabled{opacity:.4}
 /* het tikvlak is groter dan de knop zelf */
 .vandaag::before,.blader::before{content:"";position:absolute;inset:-6px -4px}
 .maandkalender .dag-cel{--rond:min(38px,calc(var(--week) - 2px));color:inherit}.maandkalender .dag-cel b{width:max(26px,var(--rond));border-radius:20px;font-size:clamp(13px,calc(var(--week)*.4),17px)}
@@ -252,27 +254,21 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .maandtegels{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:7px;margin:0;padding:2px 0 4px;list-style:none}
 .maandtegels .tegel{font-size:13px;cursor:default}.maandtegels .aan{background:var(--framboos);color:var(--wit);font-weight:600}
 
-/* ---------- eigen categorie: drie vaste kaders ---------- */
-.drieluik{display:flex;flex-direction:column;gap:var(--tussen)}
-.toetsen .drieluik,.toetsen .invoer{overflow-y:auto;scrollbar-width:none}
-.drieluik .kader{flex:none;gap:8px;padding:12px}
-.drieluik .kader:first-child{padding-top:2px;gap:4px}
-.drieluik .kader.groot{flex:1 1 0;min-height:130px}
-.titelrij{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:38px;margin:0 -12px;text-align:center}
-.klaar{width:36px;height:36px;border-radius:50%;background:var(--framboos);color:var(--wit);font-size:14px;display:grid;place-items:center;flex:none;visibility:hidden}
-.eigen-lijst{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;scroll-snap-type:y mandatory}
-.eigen-lijst{grid-auto-rows:40px;height:87px} /* altijd twee rijen, de rest scrolt */
-.eigen-lijst>.tegel,.iconen .tegel{scroll-snap-align:start}
+/* ---------- eigen categorie: de naam, de eigen categorieen en de iconen ---------- */
+.naamtegel{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:0 14px;padding-left:12px}
+.naamtegel>i{grid-row:1/3;align-self:center;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--framboos);background:var(--wit)}
+.naamtegel .bedragveld{font-size:22px}
+.iconenkader{flex:1;min-height:0;gap:0;padding:12px 0 10px}.iconenkader .kalenderbalk{margin:0 14px 8px}
+.iconenbladen{flex:1;min-height:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory}
+.iconenblad{flex:0 0 100%;min-width:0;display:grid;grid-template:repeat(4,minmax(0,1fr))/repeat(5,minmax(0,1fr));gap:8px;padding:4px 14px;scroll-snap-align:start;scroll-snap-stop:always}
+.iconenblad .tegel{border-radius:14px}.iconenblad .tegel i{font-size:20px}
+
+/* een tegel met een icoon en een naam */
 .tegel{border-radius:12px;background:var(--glas-binnen);box-shadow:var(--licht-binnen);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:500;line-height:1;cursor:pointer;min-width:0}
 .tegel i{font-size:15px;line-height:1}
 .tegel span{max-width:100%;padding:0 4px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.btn-check:checked+.tegel,.tegel[aria-pressed=true]{background:var(--framboos);color:var(--wit);font-weight:600}
-.tegel.nieuw{border:1px dashed var(--framboos);color:var(--framboos);background:none}
-.tegel.leeg{background:none;border:1px solid var(--blos)}
-.iconenvak{flex:1 1 0;min-height:0;display:flex}
-.iconen{position:relative;flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:var(--rij,46px);gap:7px;scroll-snap-type:y mandatory}
-.iconen .tegel{min-height:0}
-.eigen{display:grid;gap:4px}
+.tegel[aria-pressed=true]{background:var(--framboos);color:var(--wit);font-weight:600}
+.tegel.leeg{margin:0;background:none;box-shadow:none;border:1px solid var(--roos);cursor:default}.strooktegels p.leeg{flex:1}
 /* regels met een lijn ertussen, zoals de instellingen op een iPhone */
 .lijstkader>*+*:not([hidden]){border-top:1px solid var(--blos)}
 .lijstkader{border-radius:12px;background:var(--glas-binnen);box-shadow:var(--licht-binnen);overflow:hidden}
@@ -280,7 +276,6 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .veldrij>i{font-size:14px;text-align:center;color:var(--framboos)}
 .veldrij>input:not([type=checkbox]){grid-column:2/-1;width:100%;height:42px;border:0;background:none;font:500 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;padding:0;outline:0}
 .veldrij:has(.oog)>input{grid-column:2}
-.lijstkader.naamrij{grid-template-columns:32px minmax(0,1fr);min-height:44px;padding:0 6px}
 
 /* ---------- instellingen ---------- */
 .instellingen{display:flex;flex-direction:column;gap:var(--tussen)}
@@ -334,6 +329,10 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .bericht>h2{flex:none;padding:0 14px;text-align:center}
 .berichttekst{flex:none;margin:12px 0 auto;padding:0 14px;text-align:center;line-height:1.4}
 .bericht .venster-voet{padding-top:10px}
+/* een kaart: bovenaan waarover het gaat, eronder 4 even grote tegels */
+.berichtkaart{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:8px;margin:0 14px}
+.berichtkaart .naamtegel{grid-column:1/-1;padding-right:14px;border-radius:14px}.berichtkaart .naamtegel small{align-self:end;line-height:1.3}.berichtkaart .naamtegel b{font:700 20px/1.25 var(--kop);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.berichtkaart .detailtegel{border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}
 /* de gegevens vullen het venster, elke regel even hoog */
 .bericht .gegevens{flex:1;min-height:0;margin:0 14px;display:grid;grid-auto-rows:minmax(0,1fr)}.bericht .gegevens div{height:auto;min-height:0}
 .tekstvak{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 14px 10px;padding:4px 14px 10px;border-radius:12px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}
@@ -389,9 +388,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
   .kop{height:46px;margin-top:calc(var(--boven) + 4px)}.venster{--hierboven:calc(var(--boven) + 4px + 46px + 46px + var(--bedrag) + 3*var(--tussen))}.merk svg{width:38px;height:38px}.kopacties{height:44px;border-radius:22px}
   .tegels{grid-template-rows:repeat(2,60px)}.kaart{padding:9px 15px 7px}.meter svg{width:58px;height:58px}.duo{height:122px}.tegeltje{padding:9px 14px 7px}
   .bedragveld{height:34px}
-  .titelrij{height:34px}.drieluik .kader{padding:9px 10px;gap:6px}.drieluik .kader:first-child{padding-top:0}
   .veldrij{min-height:36px}.veldrij>input:not([type=checkbox]){height:36px}
-  .eigen-lijst{grid-auto-rows:36px;height:79px}
   .profieltegel{padding:9px 15px}.profieltegel .gezicht{width:46px;height:46px}.insteltegel{padding:9px 13px}.insteltegel .vak{width:30px;height:30px;border-radius:9px}.wistegel{height:44px}
   .toetsenblok{gap:9px 24px}.punten{margin-bottom:16px}
 }
@@ -404,8 +401,3 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 /* te weinig hoogte (toestel gekanteld): dan scrolt het scherm zelf */
 @media (max-height:480px){.midden-vak{overflow-y:auto}.scherm{height:560px}.venster{top:0;bottom:0;margin:auto}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
-
-/* ---------- een scherm dat er nog aankomt ---------- */
-.binnenkort{height:100%;padding:16px;text-align:center}
-.binnenkort div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.binnenkort svg{width:104px;height:104px;margin-bottom:14px;overflow:visible}.binnenkort p{margin:4px 0 0}.binnenkort .knop{flex:none}

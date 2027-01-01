@@ -195,7 +195,8 @@ export class TransactionForm {
     } else {
       changes = [{ kind: 'transaction', id: old.id, from: old, to: next && { ...next, id: old.id, createdAt: old.createdAt } }];
     }
-    this.changes.perform(changes, title, this.summary(next ?? occurrence!));
+    const details = this.summary(next ?? occurrence!);
+    this.changes.perform(changes, title, () => details);
   }
 
   private summary({ amountCents, categoryId, description, date, recurrence }: Values): [string, string][] {

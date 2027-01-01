@@ -1,7 +1,5 @@
 import { Routes } from '@angular/router';
-import { READY } from './ready';
 import { CategoryForm } from './pages/category-form/category-form';
-import { ComingSoon } from './pages/coming-soon/coming-soon';
 import { Home } from './pages/home/home';
 import { Month } from './pages/month/month';
 import { Settings } from './pages/settings/settings';
@@ -18,6 +16,6 @@ export const routes: Routes = [
   { path: 'instellingen', component: Settings },
   { path: 'inkomsten', component: TransactionForm, data: { type: 'income' } },
   { path: 'uitgaven', component: TransactionForm, data: { type: 'expense' } },
-  { path: 'categorie', component: READY.category ? CategoryForm : ComingSoon, data: { title: 'Categorieën' } },
+  { path: 'categorie', component: CategoryForm },
   { path: '**', redirectTo: 'home' },
 ];

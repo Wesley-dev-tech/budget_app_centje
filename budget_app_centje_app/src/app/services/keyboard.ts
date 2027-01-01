@@ -28,7 +28,7 @@ export class Keyboard {
   }
 
   private resize(open: boolean, height: number) {
-    const frames = [...document.querySelectorAll<HTMLElement>('.drieluik > .kader, .invoer > *')];
+    const frames = [...document.querySelectorAll<HTMLElement>('.invoer > *')];
     if (open && !document.body.classList.contains('toetsen')) {
       const heights = frames.map((frame) => frame.offsetHeight);
       frames.forEach((frame, i) => {
