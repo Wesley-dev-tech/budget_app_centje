@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { Clock } from '../../services/clock';
-import { addDays, dayName, dayOf, daysInMonth, weekNumber, weekday, weeksOf } from '../../services/dates';
+import { dayName, dayOf, daysInMonth, weekNumber, weekday, weeksOf } from '../../services/dates';
 import { Ledger } from '../../services/ledger';
 import { euro } from '../../services/money';
 import { total } from '../../services/totals';
@@ -21,7 +21,7 @@ const DAYS = ['M', 'D', 'W', 'D', 'V', 'Z', 'Z'];
         } @else { <span></span> }
         @for (cell of row.cells; track $index) {
           @if (cell.date; as date) {
-            <button type="button" class="dag-cel" [class.nu]="cell.isToday" [class.aan]="cell.isToday" [class.dezeweek]="cell.isThisWeek" [class.eerst]="cell.isFirst" [class.laatst]="cell.isLast"
+            <button type="button" class="dag-cel" [class.nu]="cell.isToday" [class.aan]="cell.isToday"
               [attr.aria-label]="cell.label" (click)="dayChosen.emit(date)"><b>{{ cell.day }}</b><span class="stippen">@if (cell.income) {<i class="in"></i>}@if (cell.expense) {<i></i>}</span></button>
           } @else { <span class="dag-cel" [class.weg]="cell.isHidden"></span> }
         }
@@ -55,10 +55,8 @@ export class Calendar {
         const ofDay = list.filter((o) => o.date === date);
         const income = total(ofDay, 'income');
         const expense = total(ofDay, 'expense');
-        const isThisWeek = addDays(date, -column) === addDays(today, -weekday(today));
-        return {
-          date, day: dayOf(date), income, expense, isToday: date === today, isThisWeek, isHidden: false,
-          isFirst: isThisWeek && (column === 0 || day === 1), isLast: isThisWeek && (column === 6 || day === count),
+                return {
+          date, day: dayOf(date), income, expense, isToday: date === today, isHidden: false,
           label: dayName(date) + (income ? ', inkomsten ' + euro(income) : '') + (expense ? ', uitgaven ' + euro(expense) : ''),
         };
       }),
