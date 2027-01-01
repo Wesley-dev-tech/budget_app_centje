@@ -1,0 +1,59 @@
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { Occurrence } from '../../models/transaction';
+import { Line } from '../../services/groups';
+import { PageDots } from '../page-dots/page-dots';
+
+const COLUMNS = 3;
+const TILE_HEIGHT = 58;   // zo hoog is een tegel minstens
+const GAP = 7;
+
+// De laatste verrichtingen als tegels van dezelfde grootte: 3 naast elkaar, voor oudere veeg je opzij.
+// De tegels zijn altijd even groot, ook als er nog maar een paar verrichtingen zijn.
+@Component({
+  selector: 'app-recent-tiles',
+  imports: [PageDots],
+  host: { class: 'recent' },
+  template: `
+    <div class="recentbladen rolt" #row (scroll)="update()">
+      @for (tiles of pages(); track $index) {
+        <div class="recentblad" [style.--rijen]="rows()">
+          @for (line of tiles; track line.occurrence.id + line.occurrence.date) {
+            <button type="button" class="tegel" (click)="chosen.emit(line.occurrence)">
+              <small><i class="fa-solid" [class]="'fa-' + line.icon"></i>{{ line.detail }}</small><span>{{ line.title }}</span><b [class.in]="line.occurrence.category.typeCode === 'income'">{{ line.amount }}</b>
+            </button>
+          }
+        </div>
+      }
+    </div>
+    <app-page-dots [count]="pages().length" [page]="page()" />
+  `,
+})
+export class RecentTiles {
+  readonly lines = input.required<Line[]>();
+  readonly chosen = output<Occurrence>();
+  private readonly row = viewChild.required<ElementRef<HTMLElement>>('row');
+  protected readonly page = signal(0);
+  protected readonly rows = signal(2);   // hoeveel rijen er in het kader passen
+
+  protected readonly pages = computed(() => {
+    const size = this.rows() * COLUMNS;
+    return Array.from({ length: Math.ceil(this.lines().length / size) }, (_, i) => this.lines().slice(i * size, (i + 1) * size));
+  });
+
+  constructor() {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const measure = () => this.rows.set(Math.min(3, Math.max(1, Math.floor((host.clientHeight - 20 + GAP) / (TILE_HEIGHT + GAP)))));
+      const observer = new ResizeObserver(measure);
+      observer.observe(host);
+      measure();
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  protected update() {
+    const row = this.row().nativeElement;
+    this.page.set(Math.round(row.scrollLeft / row.clientWidth));
+  }
+}

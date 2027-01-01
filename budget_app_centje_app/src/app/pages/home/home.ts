@@ -1,13 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
 import { ColumnChart, heights } from '../../components/column-chart/column-chart';
 import { ExampleBar } from '../../components/example-bar/example-bar';
-import { TransactionGroups } from '../../components/transaction-groups/transaction-groups';
-import { ScrollHint } from '../../directives/scroll-hint';
+import { RecentTiles } from '../../components/recent-tiles/recent-tiles';
 import { Clock } from '../../services/clock';
 import { addDays, addMonths, dayName, monthName, monthOf, monthsOfYear, weekday } from '../../services/dates';
 import { Draft } from '../../services/draft';
 import { Example } from '../../services/example';
-import { byDay } from '../../services/groups';
+import { perTile } from '../../services/groups';
 import { Ledger } from '../../services/ledger';
 import { euro, percent } from '../../services/money';
 import { Sheets } from '../../services/sheets';
@@ -20,7 +19,7 @@ const SHADES = ['wijn', 'framboos', 'roos', 'wit'];
 // waar het geld naartoe gaat en de laatste verrichtingen
 @Component({
   selector: 'app-home',
-  imports: [ColumnChart, ExampleBar, ScrollHint, TransactionGroups],
+  imports: [ColumnChart, ExampleBar, RecentTiles],
   host: { class: 'scherm overzicht' },
   template: `
     <div class="thuis" [style.--langste]="longest()">
@@ -61,13 +60,10 @@ const SHADES = ['wijn', 'framboos', 'roos', 'wit'];
         <div class="kopje"><h2>Laatste verrichtingen</h2>
           @if (list().length) { <button type="button" class="alles" (click)="sheets.openMonth(clock.month())">Alles<i class="fa-solid fa-chevron-right"></i></button> }
         </div>
-        <div class="rol" appScrollHint>
-          <app-transaction-groups [groups]="latest()" (chosen)="draft.open($event.category.typeCode, $event)" />
-          @if (!latest().length) {
-            <p class="noot">Nog niets ingevuld. Voeg hierboven je eerste inkomsten of uitgaven toe.</p>
-            @if (!ledger.isExample() && !ledger.hasOwnTransactions()) { <button type="button" class="knop licht" (click)="example.start()">Bekijk het voorbeeld</button> }
-          }
-        </div>
+        @if (latest().length) { <app-recent-tiles [lines]="latest()" (chosen)="draft.open($event.category.typeCode, $event)" /> } @else {
+          <p class="noot">Nog niets ingevuld. Voeg hierboven je eerste inkomsten of uitgaven toe.</p>
+          @if (!ledger.isExample() && !ledger.hasOwnTransactions()) { <button type="button" class="knop licht" (click)="example.start()">Bekijk het voorbeeld</button> }
+        }
       </section>
     </div>
     <app-example-bar />
@@ -123,7 +119,7 @@ export class Home {
     const today = this.clock.today();
     const month = this.clock.month();
     const recent = [...this.ledger.occurrencesOf(month), ...this.ledger.occurrencesOf(addMonths(month, -1))].filter((o) => o.date <= today);
-    return byDay(newestFirst(recent).slice(0, 15), today, { category: true });
+    return perTile(newestFirst(recent).slice(0, 18), today);
   });
 
   // De 4 bedragen in de tegels zijn altijd even groot: het langste bepaalt de maat

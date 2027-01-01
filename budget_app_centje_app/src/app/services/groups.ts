@@ -3,7 +3,7 @@
 //   byMonth een heel jaar: de dag staat dan bij het bedrag zelf
 //   byType  1 dag: eerst inkomsten en dan uitgaven
 import { Occurrence } from '../models/transaction';
-import { addDays, capitalize, dayName, formatDate, monthName, monthOf } from './dates';
+import { addDays, capitalize, dayName, formatDate, monthName, monthOf, shortDate } from './dates';
 import { plain, signed } from './money';
 import { balance, ofType } from './totals';
 
@@ -45,9 +45,15 @@ function group(list: Occurrence[], keyOf: (o: Occurrence) => string, titleOf: (k
 // Bij 1 bedrag is een totaal overbodig
 const totalIfMore = (list: Occurrence[]) => (list.length > 1 ? signed(balance(list)) : '');
 
+const nearDay = (date: string, today: string, other: string) => (date === today ? 'Vandaag' : date === addDays(today, -1) ? 'Gisteren' : other);
+
 export function byDay(list: Occurrence[], today: string, options: Options = {}) {
-  const title = (date: string) => (date === today ? 'Vandaag' : date === addDays(today, -1) ? 'Gisteren' : capitalize(dayName(date)));
-  return group(list, (o) => o.date, title, totalIfMore, options);
+  return group(list, (o) => o.date, (date) => nearDay(date, today, capitalize(dayName(date))), totalIfMore, options);
+}
+
+// Losse tegels zonder groep: de dag staat op de tegel zelf
+export function perTile(list: Occurrence[], today: string): Line[] {
+  return list.map((o) => ({ ...toLine(o, {}), detail: nearDay(o.date, today, shortDate(o.date, { weekday: 'short', day: 'numeric', month: 'short' })) }));
 }
 
 export function byMonth(list: Occurrence[], options: Options = {}) {
