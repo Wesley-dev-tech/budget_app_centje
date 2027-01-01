@@ -14,6 +14,7 @@ import { View } from './view';
 
 export const PIN_LENGTH = 6;
 export const MAX_FAILURES = 3;          // daarna is het wachtwoord nodig
+const AFTER_PASSWORD = 'Hierna kies je een nieuwe pincode';
 const LOCK_AFTER = 60 * 1000;           // met automatisch vergrendelen: zo lang buiten de app, dan gaat ze op slot
 const PENDING_TIME = 60 * 60 * 1000;    // zo lang werkt een code uit de mail
 
@@ -27,7 +28,7 @@ export type LockScreen =
   | { kind: 'forgot'; email: string }
   | { kind: 'choose' }
   | { kind: 'open' }
-  | { kind: 'newPin'; first: string; message: string };
+  | { kind: 'newPin'; first: string };
 
 // Halverwege een account of een nieuw wachtwoord: de app kan afgesloten zijn terwijl je de code in je mail opzocht.
 // Het wachtwoord staat hier nooit bij.
@@ -56,6 +57,11 @@ export class Lock {
   readonly visible = computed(() => this.screen() !== null);
   readonly hasPin = computed(() => this.account.current()?.pin !== null && this.account.current()?.pin !== undefined);
   readonly hasFaceId = computed(() => !!this.account.current()?.faceId && this.faceId.available());
+  // Mag de app nog open met de pincode of Face ID, of is eerst het wachtwoord nodig?
+  readonly canOpen = computed(() => {
+    const account = this.account.current();
+    return !!account?.signedIn && account.failures < MAX_FAILURES && (this.hasPin() || this.hasFaceId());
+  });
   private awaySince = 0;
 
   constructor() {
@@ -82,9 +88,8 @@ export class Lock {
     if (pending && Date.now() - pending.time < PENDING_TIME) return this.show({ kind: 'code', purpose: pending.purpose, email: pending.email, name: pending.name, password: '' });
     const account = this.account.current();
     if (!account) return this.show({ kind: 'welcome' });
-    if (account.failures >= MAX_FAILURES) return this.show({ kind: 'login', message: 'Te veel foute pogingen, meld je aan met je wachtwoord' });
-    if (!account.signedIn || !(this.hasPin() || this.hasFaceId())) return this.show({ kind: 'login', message: '' });
-    this.show({ kind: 'open' });
+    if (account.failures >= MAX_FAILURES) return this.show({ kind: 'login', message: `${MAX_FAILURES} foute pogingen\n${AFTER_PASSWORD}` });
+    this.show(this.canOpen() ? { kind: 'open' } : { kind: 'login', message: '' });
   }
 
   // Terug uit een scherm dat vanuit Instellingen geopend is. Ging de app intussen op slot, dan eerst openen.
@@ -107,7 +112,21 @@ export class Lock {
     this.showFirst();
   }
 
+  // Pincode vergeten: eerst het wachtwoord, daarna een nieuwe pincode kiezen
+  forgotPin() {
+    this.account.update({ pinForgotten: true });
+    this.show({ kind: 'login', message: AFTER_PASSWORD });
+  }
+
+  // Het wachtwoord klopt. Is er nog geen pincode of Face ID, of is de pincode vergeten, dan kies je die eerst.
+  enter() {
+    if (!this.hasPin() && !this.hasFaceId()) return this.show({ kind: 'choose' });
+    if (this.hasPin() && this.account.current()?.pinForgotten) return this.show({ kind: 'newPin', first: '' });
+    this.unlock();
+  }
+
   unlock() {
+    if (this.account.current()?.pinForgotten) this.account.update({ pinForgotten: false });
     this.unlocked.set(true);
     this.screen.set(null);
     this.message.set('');
@@ -136,8 +155,7 @@ export class Lock {
     await this.sync.run().catch((error) => {
       if (!(error instanceof ApiError) || error.status !== 0) throw error;
     });
-    if (!this.hasPin() && !this.hasFaceId()) return this.show({ kind: 'choose' });
-    this.unlock();
+    this.enter();
     if (wasOpen) this.notices.success('Wachtwoord bewaard', { lines: ['Je nieuwe wachtwoord geldt vanaf nu.'] });
   }
 
@@ -146,7 +164,7 @@ export class Lock {
     const failures = (this.account.current()?.failures ?? 0) + 1;
     this.account.update({ failures });
     if (failures >= MAX_FAILURES) {
-      this.account.update({ signedIn: false });
+      this.account.update({ signedIn: false, pinForgotten: true });
       if (!DEMO) this.account.logout().catch(() => {});
       this.unlocked.set(false);
       this.dialogs.close();

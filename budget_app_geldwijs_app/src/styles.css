@@ -344,7 +344,6 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 /* een blad met lijnen om op te schrijven */
 .tekstvak textarea{flex:1;min-height:0;width:100%;padding:0;border:0;outline:0;resize:none;background:none;color:inherit;font:500 17px/36px Figtree,system-ui,sans-serif;background:repeating-linear-gradient(#0000 0 35px,var(--roos) 35px 36px) local;-webkit-user-select:text;user-select:text}.tekstvak textarea::placeholder{color:var(--wijn);opacity:.6}
 .tekstvak small{flex:none;text-align:right}
-.slotform .veldrij{min-height:46px}.slotform .veldrij>input:not([type=checkbox]){height:46px}
 .profieltegels+.venster-voet,.stapvorm .venster-voet{padding-top:10px}
 .profielkaart{grid-column:1/-1;min-width:0;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:14px}
 .profielkaart .gezicht{height:min(58px,100% - 8px);width:auto;aspect-ratio:1;font-size:20px;margin-right:4px}.profielkaart span{flex:1;min-width:0}.profielkaart b,.profielkaart small{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profielkaart b{font:700 20px/1.25 var(--kop)}
@@ -367,10 +366,10 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 @container venster (max-height:379px){.vastkop{gap:7px;padding-bottom:8px}.vastsom{height:38px}.vastsom small{display:none}.vastsom strong{font-size:17px}.vastlijst .regel{height:42px}.vastlijst .regel b{line-height:18px}.vastlijst .regel small{line-height:16px}}
 /* hoe sterk een nieuw wachtwoord is: een streepje per teken dat minstens nodig is, eronder de voorwaarden */
 .sterktetegel{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:16px;margin:0 14px;padding:0 18px;border-radius:14px}.sterkte{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.sterkte b{font:700 20px/1.25 var(--kop)}
-.slotform .sterktetegel{flex:none;gap:10px;margin:0;padding:12px 14px}
 .streepjes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.streepjes i{height:10px;border-radius:5px;background:#ffffff33;transition:background .2s}.streepjes .aan{background:var(--ring-deel)}
 .nodig{display:flex;justify-content:space-between;gap:6px;margin:0;padding:0;list-style:none;font-size:13px;line-height:18px;white-space:nowrap}.nodig li{position:relative;display:flex;align-items:center;gap:6px}
 .nodig i{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:9px;color:#0000;box-shadow:inset 0 0 0 1.500px #ffffff80}.nodig .aan i{color:rgb(var(--donker));background:var(--ring-deel);box-shadow:none}
+@container venster (max-width:350px){.nodig{font-size:12px}.nodig li{gap:4px}}
 @container venster (max-width:300px){.nodig{gap:2px}.nodig li{font-size:10.500px;gap:3px}.nodig i{width:13px;height:13px;font-size:7px}}
 @container venster (max-height:379px){.sterktetegel{gap:9px;padding:0 14px}.nodig{font-size:12px}.nodig li{gap:4px}.stapvelden:has(+.sterktetegel) .veldrij,.stapvelden:has(+.sterktetegel) .veldrij>input:not([type=checkbox]){min-height:0;height:46px}}
 
@@ -381,24 +380,34 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 /* ---------- aanmelden ---------- */
 .dicht .app,.weg .app{visibility:hidden}
 .slot{position:fixed;inset:0;z-index:20;max-width:480px;margin:auto;padding:calc(var(--boven) + 12px) var(--rand) max(12px,calc(var(--onder) - 8px));display:flex;flex-direction:column;align-items:center;overflow-y:auto;scrollbar-width:none}
-.slotkop{margin-top:auto;text-align:center;max-width:300px}
-.slotkop h1{font-size:20px;margin-top:10px}.slotkop p{text-wrap:balance;margin:2px 0 0;font-size:14px;line-height:1.4}
-.slotlogo svg{width:64px;height:64px;overflow:visible}.slot .gezicht{margin:auto}
-.slotvak{width:100%;max-width:340px;margin-top:18px}.slotvak:empty{margin:0}
-.slotform{padding:12px;gap:12px;flex:none}
+/* hier staat enkel de achtergrond achter het glas, geen tekst: daarom mag het helderder zijn dan in een pop-up */
+.slot{--glas:#ffffff4d;--glas-binnen:#ffffff5c;--glas-druk:#ffffffb3;--tegelkleur:rgb(var(--donker)/.8)}
+[data-bs-theme=dark] .slot{--glas:#ffffff17;--glas-binnen:#ffffff14;--glas-druk:#ffffff4d;--tegelkleur:rgb(var(--donker)/.6)}
+.slotvenster .veldrij,.slotvenster>.keuzerij{box-shadow:var(--licht)}
+@media (prefers-reduced-transparency:reduce){[data-theme][data-bs-theme] .slot{--glas:var(--vlak);--glas-binnen:var(--vlak);--glas-druk:var(--blos);--tegelkleur:rgb(var(--donker))}}
+/* een venster met bovenaan het logo en de titel, in het midden de velden of de toetsen en onderaan de knoppen */
+.slotvenster{flex:0 1 510px;min-height:0;width:100%;margin:auto 0;display:flex;flex-direction:column;container:venster/size;overflow:hidden}
+.slotvenster .venster-kop{gap:12px;height:64px;padding:2px 14px 0}.slotvenster .venster-kop small{line-height:15px;white-space:normal;overflow-wrap:anywhere}.slotvenster .logo{flex:none;width:36px;height:36px;overflow:visible}.slotvenster h1{font-size:20px;line-height:23px}.slotvenster .rond{background:var(--glas-tint)}
+.held{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 14px 8px;padding:8px 14px;border-radius:14px;text-align:center}.held:first-child{flex:1.5;margin-top:14px}
+.held b{font:700 20px/26px var(--kop)}.held:first-child b{font-size:24px;line-height:30px}.held small{font-size:clamp(9px,calc((100cqw - 64px)*1.85/var(--lengte)),14px);line-height:19px;white-space:nowrap}.slotvenster .held :is(.logo,.gezicht,.berichtlogo){flex:none;width:72px;height:72px;margin:0 0 12px;font-size:26px}.held .logo .boog{stroke:currentColor}
+.slotvenster>.keuzerij{width:auto;margin:0 14px 8px}.slotvenster>.keuzerij:not(button){flex:.75;min-height:0}.slotvenster>.sterktetegel{margin-bottom:8px}.slotvenster>app-pin-pad{margin:0 14px 2px}
+.slotknoppen{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin:6px 14px 14px}
+.slotlaad{margin:auto 0;text-align:center}.slotlaad .logo{width:64px;height:64px;overflow:visible}.slotlaad h1{margin-top:10px;font-size:20px}.slotlaad p{margin:2px 0 0;font-size:14px}
 .oog{width:44px;height:44px;margin-right:-12px;display:grid;place-items:center;font-size:14px}
-.keuzekaart{display:grid;grid-template-columns:32px minmax(0,1fr) 24px;align-items:center;gap:0 12px;width:100%;height:54px;padding:0 12px;text-align:left;border-radius:12px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}
-.keuzekaart b{display:block;font-weight:600;line-height:1.25}.keuzekaart small{line-height:1.3}
-.keuzekaart .vink{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#0000;border:1.500px solid var(--roos)}
-.keuzekaart[aria-checked=true] .vink{color:var(--wit);background:var(--framboos);border-color:var(--framboos)}.keuzekaart:disabled{opacity:.5}
-.slot .slotfout{display:block;min-height:20px;margin:10px 0 0;text-align:center;color:var(--accent)}
+.vink{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#0000;border:1.500px solid var(--roos)}
+[aria-checked=true]>.vink{color:var(--wit);background:var(--framboos);border-color:var(--framboos)}.keuzerij:disabled{opacity:.5}
 .slotlink{min-height:44px;padding:0 14px;font-weight:600;font-size:14px}
-.slot .voet{margin-top:auto;padding-top:10px}
-.punten{display:flex;justify-content:center;gap:16px;margin-bottom:22px}
-.punten i{width:11px;height:11px;border-radius:50%;border:1.500px solid var(--wijn)}.punten .vol{background:var(--wijn)}
-.toetsenblok{display:grid;grid-template-columns:repeat(3,58px);justify-content:center;gap:12px 24px}
-.toets{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:500 22px/1 var(--kop);background:var(--glas);border:0;box-shadow:var(--licht)}
-.toets.kaal{background:none;border:0;box-shadow:none;font-size:19px}
+.slot .voet{flex:none;padding-top:10px}
+/* de pincode: een donkere tegel met de bolletjes, eronder ronde toetsen van glas zoals op de iPhone. Is het venster lager, dan worden ze kleiner. */
+.slotvenster>app-pin-pad{--toets:min(70px,calc((100cqh - 230px)/4));flex:1;min-height:0;display:flex;flex-direction:column}
+.slotvenster .venster-kop .gezicht{width:38px;height:38px;font-size:16px}
+.punten{flex:none;display:flex;align-items:center;justify-content:center;gap:18px}
+.punten i{width:13px;height:13px;border-radius:50%;border:1.500px solid #ffffffb0}.punten .vol{background:var(--wit);border-color:var(--wit)}
+.slotvenster .punten{height:52px;border-radius:14px;background:var(--tegelkleur);box-shadow:var(--licht-donker)}
+.toetsenblok{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,var(--toets));place-content:center;gap:8px 32px}
+.toets{width:var(--toets);height:var(--toets);border-radius:50%;display:grid;place-items:center;font:500 28px/1 var(--kop);background:var(--glas);box-shadow:var(--licht)}
+.slotvenster .toets:active{background:var(--glas-druk)}
+.toets.kaal{background:none;box-shadow:none;font-size:22px}
 
 .puntenkop:not(.donker){display:contents}
 /* in de pop-up Pincode: bovenaan de stap met de bolletjes, eronder platte toetsen over de hele breedte */
@@ -427,7 +436,6 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
   .bedragveld{height:34px}
   .veldrij{min-height:36px}.veldrij>input:not([type=checkbox]){height:36px}
   .profieltegel{padding:9px 15px}.profieltegel .gezicht{width:46px;height:46px}.insteltegel{padding:9px 13px}.insteltegel .vak{width:30px;height:30px;border-radius:9px}.wistegel{height:44px}
-  .toetsenblok{gap:9px 24px}.punten{margin-bottom:16px}
 }
 @media (max-height:690px){
   :root{--tegel:44px;--bedrag:56px;--detail:46px}.strook{padding:3px 14px 5px}.strooktegels .tegel{gap:4px}.strooktegels .tegel i{font-size:15px}.datumkader{--lucht:8px;padding:6px 14px 4px}.venster{height:352px}

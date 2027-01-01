@@ -10,9 +10,6 @@ export const PASSWORD_PARTS = [
   { name: '1\u00a0speciaal\u00a0teken', isIn: (password: string) => /[^\p{L}\p{N}\s]/u.test(password) },
 ];
 
-// Voor de schermen waar je een wachtwoord kiest
-export const PASSWORD_RULE = `Kies een wachtwoord van minstens ${MIN_PASSWORD} tekens, met minstens 1 hoofdletter, 1 cijfer en 1 speciaal teken.`;
-
 // Wat er nog ontbreekt, bv. "Nog nodig: 3 tekens, 1 hoofdletter en 1 cijfer". Leeg als het wachtwoord goed is.
 export function passwordProblem(password: string): string {
   const short = MIN_PASSWORD - password.length;

@@ -39,7 +39,7 @@ const transactions = new Map<string, Transaction>();
 const device = new Map<string, string>();
 
 // ---------- opslag ----------
-const SAVED_KEYS = ['geldwijs-account', 'geldwijs-user', 'geldwijs-pending'];
+const SAVED_KEYS = ['geldwijs-account', 'geldwijs-user', 'geldwijs-pending', 'geldwijs-theme'];
 function saveDevice() {
   const values = Object.fromEntries(SAVED_KEYS.filter((key) => device.has(key)).map((key) => [key, device.get(key)]));
   collection?.doc('toestel').set({ kind: 'device', values }).catch(() => {});
@@ -88,6 +88,8 @@ export async function prepare(): Promise<void> {
     else if (data['kind'] === 'device') Object.entries(data['values']).forEach(([key, value]) => device.set('geldwijs-' + key.slice(key.indexOf('-') + 1), value as string));   // de app had eerst een andere naam
     else readOld(id, data);
   }
+  // Afgemeld in een vorige testversie, die het thema nog niet onthield
+  if (profile && !device.has('geldwijs-theme')) device.set('geldwijs-theme', JSON.stringify({ theme: profile.themeCode ?? 'pink', isDark: profile.isDark ?? false }));
   const account = docs.find((d) => d.id === 'account')?.data;
   if (!profile && account && account['ww']) {
     profile = { kind: 'profile', email: account['mail'], name: account['naam'], avatar: account['foto'] ?? '', avatarVersion: account['foto'] ? 'vorige' : null, password: oldSecret(account['ww'])! };

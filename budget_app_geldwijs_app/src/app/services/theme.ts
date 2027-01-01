@@ -16,12 +16,12 @@ export class Theme {
   private readonly root = inject(DOCUMENT).documentElement;
   // Terwijl je kiest, kleurt de app al mee. Pas met Bewaren hoort de keuze bij het account.
   readonly preview = signal<{ theme: ThemeCode; isDark: boolean } | null>(null);
-  private readonly chosen = computed(() => this.preview() ?? this.account.current());
-  readonly code = computed<ThemeCode>(() => this.chosen()?.theme ?? 'pink');
-  readonly isDark = computed(() => this.chosen()?.isDark ?? false);
+  private readonly chosen = computed(() => this.preview() ?? this.account.look());
+  readonly code = computed<ThemeCode>(() => this.chosen().theme);
+  readonly isDark = computed(() => this.chosen().isDark);
   readonly paper = computed(() => THEMES[this.code()].paper);
 
-  // Volgt het account, ook na het afmelden: dan is het weer het gewone thema
+  // Volgt het account. Na het afmelden blijven de laatst gekozen kleuren staan.
   private readonly follow = effect(() => {
     this.root.dataset['theme'] = this.code();
     this.root.dataset['bsTheme'] = this.isDark() ? 'dark' : 'light';
