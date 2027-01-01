@@ -1,0 +1,28 @@
+import { Component, input } from '@angular/core';
+import { HEIGHT, Mark, WIDTH } from '../../services/drawing';
+
+// Toont een pagina van de pdf in het klein. Het is dezelfde tekening als in het bestand zelf.
+@Component({
+  selector: 'app-pdf-page',
+  host: { class: 'pdfblad', 'aria-hidden': 'true' },
+  template: `
+    <svg [attr.width]="WIDTH" [attr.height]="HEIGHT" [attr.viewBox]="'0 0 ' + WIDTH + ' ' + HEIGHT">
+      @for (mark of marks(); track $index) {
+        @switch (mark.kind) {
+          @case ('box') { <rect [attr.x]="mark.x" [attr.y]="mark.y" [attr.width]="mark.width" [attr.height]="mark.height" [style.fill]="'var(--' + mark.color + ')'" /> }
+          @case ('text') { <text [attr.x]="mark.x" [attr.y]="mark.y" [attr.font-size]="mark.size" [attr.font-weight]="mark.bold ? 700 : 400" [style.fill]="'var(--' + mark.color + ')'">{{ mark.text }}</text> }
+          @case ('path') { <path [attr.d]="pathOf(mark.steps)" [attr.stroke-width]="mark.line" stroke-linecap="round" [style.fill]="mark.line === null ? 'var(--' + mark.color + ')' : 'none'" [style.stroke]="mark.line === null ? 'none' : 'var(--' + mark.color + ')'" /> }
+        }
+      }
+    </svg>
+  `,
+})
+export class PdfPage {
+  readonly marks = input.required<Mark[]>();
+  protected readonly WIDTH = WIDTH;
+  protected readonly HEIGHT = HEIGHT;
+
+  protected pathOf(steps: [string, ...number[]][]) {
+    return steps.map(([command, ...points]) => command + points.join(' ')).join('');
+  }
+}

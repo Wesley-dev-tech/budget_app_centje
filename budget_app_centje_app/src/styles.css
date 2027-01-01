@@ -55,12 +55,11 @@ fieldset{min-width:0}
 .knop.framboos,.knop.wijn{box-shadow:var(--licht-donker)}
 .rond{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen);position:relative}
 .rond::before{content:"";position:absolute;inset:-6px} /* het tikvlak is altijd 44 */
-.knop,.rond,.tegel,.pijl,.tab,.actie,.toets{transition:transform .12s}
-.knop:active,.rond:active,.tegel:active,.pijl:active,.actie:active,.toets:active{transform:scale(.96)}
+.knop,.rond,.tegel,.tab,.actie,.toets{transition:transform .12s}
+.knop:active,.rond:active,.tegel:active,.actie:active,.toets:active{transform:scale(.96)}
 .knop:disabled,.actie:disabled{opacity:.45}
 .vak{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:14px;background:var(--glas-tint);box-shadow:var(--licht-binnen)}
 .vak.in{background:var(--framboos);color:var(--wit)}
-.pijl{width:44px;height:36px;display:grid;place-items:center;font-size:14px}
 .kopje{flex:none;display:flex;align-items:center;justify-content:space-between;height:24px;font-size:15px;font-weight:600}
 .kopje h2{font-size:15px}.kopje small{font-weight:400}.kopje b{font:700 15px/1 var(--kop)}
 .noot{margin:0;font-size:13px;line-height:1.4;text-align:center}
@@ -165,7 +164,6 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .balkrij>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.balkrij b{font-size:15px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .balkrij .staaf{height:10px;margin:0}.balkrij .staaf i{background:var(--wijn)}.balkrij:active{opacity:.6}
 .balkrij.deze{font-weight:700;color:var(--framboos)}.balkrij.deze .staaf i{background:var(--framboos)}.balkrij.deze b{font-weight:700}
-.maand{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:36px;margin:0 -10px;text-align:center}
 .raster{flex:1;min-height:0;display:flex;flex-direction:column}
 .regel.verdeel{grid-template-columns:32px minmax(0,1fr) 5.800em;height:46px}
 .staaf{display:block;height:5px;border-radius:5px;background:var(--blos);margin-top:5px;overflow:hidden}
@@ -309,20 +307,24 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .toetsen .venster{top:calc(var(--boven) + 8px)}
 .venster-kop{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px}
 .venster-kop .tekst{flex:1;min-width:0}.venster h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.venster-kop small{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.venster-kop .mis{font-weight:600;color:var(--framboos)}.venster-kop small{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .venster .rond{background:var(--glas-tint)}.bladstap{flex:none;display:flex;gap:12px;margin-right:2px}
 .blad-lijst{position:relative;flex:1 1 0;min-height:0;padding:2px 14px;border:solid var(--blos);border-width:1px 0;display:flex;flex-direction:column}
 .blad-lijst p{padding:18px 0;margin:0;text-align:center}
 .venster-som{flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:42px;font-weight:600}
 .venster-som strong{font:700 17px/1 var(--kop);white-space:nowrap}
 .venster-voet{flex:none;margin:0;padding:4px 10px 14px}.blad .venster-som[hidden]+.venster-voet{padding-top:12px}
-.pdf-keuze{flex:1;min-height:0;padding:0 14px 8px;display:flex;flex-direction:column;justify-content:space-between}
-.pdf-keuze .maand strong{font:700 17px/1 var(--kop)}
+/* bewaren als pdf: links het document, rechts 4 even grote tegels. Het document krijgt zoveel breedte als zijn hoogte toelaat. */
+.pdfkeuze{flex:1;min-height:0;display:grid;grid-template:repeat(4,minmax(0,1fr))/min(53%,calc((100cqh - 172px)*.707 + 20px)) minmax(0,1fr);gap:8px;margin:0 14px}.pdfkeuze+.venster-voet{padding-top:10px}
+.pdfbeeld{grid-row:1/-1;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen);overflow:hidden}.pdfbeeld small{flex:none;line-height:1.1}
+.pdfblad{flex:0 1 auto;min-height:0;display:flex;justify-content:center}.pdfblad svg{display:block;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:3px;background:var(--wit);box-shadow:0 2px 8px #4a123033;font-family:Helvetica,Arial,sans-serif}
+.pdfkeuze .detailtegel b:nth-child(2){grid-row:1/3}
+.periodetegel{min-width:0;display:grid;grid-template-columns:38px minmax(0,1fr) 38px;align-items:center;border-radius:14px;text-align:center}.periodetegel button{height:100%;display:grid;place-items:center}
+.periodetegel i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--framboos);background:var(--wit)}.periodetegel b{display:block;font:700 15px/20px var(--kop)}.periodetegel small{display:block;line-height:1.2}
 .gegevens{margin:0;border-radius:12px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}
 .gegevens div{display:flex;align-items:center;justify-content:space-between;gap:14px;height:38px;padding:0 12px}
 .gegevens div+div{border-top:1px solid var(--blos)}
 .gegevens dt{font-weight:400}.gegevens dd{margin:0;min-width:0;font:700 15px/1.3 var(--kop);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pdf-uitleg{margin:0;text-align:center;font-size:13px;line-height:18px}.pdf-uitleg.mis{color:var(--framboos);font-weight:600}
 .berichtlogo{flex:none;width:52px;height:52px;margin:auto auto 8px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--wit);background:var(--framboos)}
 /* is er plaats genoeg, dan staat het icoon groot bovenaan */
 @container venster (min-height:380px){.bericht .venster-kop{flex-direction:column;gap:8px;padding:16px 14px 12px;text-align:center}.bericht .venster-kop .vak{width:52px;height:52px;border-radius:50%;font-size:20px}.bericht .venster-kop .tekst{flex:none}}
@@ -332,7 +334,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 /* een kaart: bovenaan waarover het gaat, eronder 4 even grote tegels */
 .berichtkaart{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:8px;margin:0 14px}
 .berichtkaart .naamtegel{grid-column:1/-1;padding-right:14px;border-radius:14px}.berichtkaart .naamtegel small{align-self:end;line-height:1.3}.berichtkaart .naamtegel b{font:700 20px/1.25 var(--kop);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.berichtkaart .detailtegel{border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}
+.venster .detailtegel{border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}.venster .detailtegel[aria-pressed=true]{background:var(--framboos);color:var(--wit)}.detailtegel[aria-pressed=true]>i{color:var(--wit);background:#ffffff33}
 /* de gegevens vullen het venster, elke regel even hoog */
 .bericht .gegevens{flex:1;min-height:0;margin:0 14px;display:grid;grid-auto-rows:minmax(0,1fr)}.bericht .gegevens div{height:auto;min-height:0}
 .tekstvak{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 14px 10px;padding:4px 14px 10px;border-radius:12px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}
