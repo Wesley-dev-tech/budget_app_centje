@@ -1,0 +1,13 @@
+/* De wijzer draait rond en trekt de ring achter zich aan. Ze schiet iets door en komt terug: samen vormen ze de G.
+   De wijzer en de ring hebben dezelfde duur en hetzelfde verloop, zo blijven ze aan elkaar vast. */
+.groot{width:128px;height:128px;overflow:visible}
+.groot .boog{stroke-dasharray:100 300;animation:g-zicht .1s .2s both,g-boog 1.05s .2s cubic-bezier(.45,.05,.35,1) both}
+.groot .wijzer{animation:g-in .3s .02s cubic-bezier(.2,.7,.3,1) both,g-draai 1.05s .2s cubic-bezier(.45,.05,.35,1) both,g-na .8s 1.22s both}
+strong{animation:naam .6s 1.05s cubic-bezier(.2,.7,.3,1) both}
+@keyframes g-zicht{0%{opacity:0}100%{opacity:1}}
+@keyframes g-boog{0%{stroke-dashoffset:100}100%{stroke-dashoffset:0}}
+@keyframes g-in{0%{scale:0}100%{scale:1}}
+@keyframes g-draai{0%{rotate:318deg}100%{rotate:0deg}}
+@keyframes g-na{0%{transform:rotate(0);animation-timing-function:cubic-bezier(.2,.6,.4,1)}26%{transform:rotate(-13deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}58%{transform:rotate(6deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}82%{transform:rotate(-2deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}100%{transform:rotate(0)}}
+@keyframes naam{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.groot *,strong{animation:none!important}}
