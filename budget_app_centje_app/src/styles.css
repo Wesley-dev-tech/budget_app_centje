@@ -329,6 +329,8 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .berichtvak h2{font-size:20px}.berichtvak p{max-width:28ch;min-height:4.35em;margin:0;font-size:15px;line-height:1.45;overflow-wrap:anywhere;text-wrap:balance}
 .berichtlogo{flex:none;width:72px;height:72px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:var(--wit);background:var(--framboos);box-shadow:var(--licht-binnen)}
 .bericht .venster-voet{padding-top:10px}
+/* mijn gegevens: een donkere tegel met de foto, eronder 4 even grote tegels, waarvan 2 met een schakelaar */
+.profieltegels{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:8px;margin:0 14px}
 .venster .detailtegel{border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}.venster .detailtegel[aria-pressed=true]{background:var(--framboos);color:var(--wit)}.detailtegel[aria-pressed=true]>i{color:var(--wit);background:#ffffff33}
 .tekstvak{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 14px 10px;padding:4px 14px 10px;border-radius:12px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}
 /* een blad met lijnen om op te schrijven */
@@ -337,6 +339,18 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .venster-form{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:0 14px 14px}
 .venster-form .veldrij,.slotform .veldrij{min-height:46px}.venster-form .veldrij>input:not([type=checkbox]),.slotform .veldrij>input:not([type=checkbox]){height:46px}
 .venster-form .knop.framboos{margin-top:auto;flex:none}.venster-form .slotlink{min-height:32px}.venster-form .fout,.venster-form .uitleg{margin:0;text-align:center;font-size:13px;line-height:1.4}
+.profieltegels+.venster-voet,.stapvorm .venster-voet{padding-top:10px}
+.profielkaart{grid-column:1/-1;min-width:0;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:14px}
+.profielkaart .gezicht{height:min(58px,100% - 8px);width:auto;aspect-ratio:1;font-size:20px;margin-right:4px}.profielkaart span{flex:1;min-width:0}.profielkaart b,.profielkaart small{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profielkaart b{font:700 20px/1.25 var(--kop)}
+/* een lang e-mailadres wordt kleiner, zodat het er helemaal staat */
+.profielkaart span{container-type:inline-size}.profielkaart small{font-size:clamp(9px,calc(182cqw/var(--lengte)),13px);line-height:18px}
+@container venster (max-height:379px){.profielkaart .gezicht{height:50px}}
+.venster .profielkaart .rond{color:var(--framboos);background:var(--wit);box-shadow:none}
+.wisseltegel{grid-template-columns:minmax(0,1fr);gap:5px}.wisseltegel .wissel{height:32px}.wisseltegel .wissel button{font-size:13px}
+/* een stap in een pop-up: de velden, eronder wat het betekent */
+.stapvorm{flex:1;min-height:0;display:flex;flex-direction:column}
+.stapvelden{flex:none;display:grid;gap:8px;margin:0 14px 8px}.stapvelden .veldrij{min-height:52px;border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen)}.stapvelden .veldrij>input:not([type=checkbox]){height:52px}
+.stapbeeld{flex:1;min-height:0;display:grid;place-items:center;margin:0 14px;padding:0 18px;border-radius:14px;background:var(--glas-binnen);box-shadow:var(--licht-binnen);overflow:hidden}.stapbeeld p{margin:0;text-align:center;line-height:1.45;text-wrap:balance}.stapbeeld .merk{max-width:100%}.stapbeeld small{overflow:hidden;text-overflow:ellipsis;display:block}
 
 /* testversie: eigen gegevens of het voorbeeld */
 .voorbeeld{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;line-height:16px;margin:-4px 2px -4px}

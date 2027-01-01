@@ -6,7 +6,7 @@ import { READY } from '../../ready';
 import { Account } from '../../services/account';
 import { messageOf } from '../../services/api';
 import { Clock } from '../../services/clock';
-import { DialogName, Dialogs } from '../../services/dialogs';
+import { Dialogs } from '../../services/dialogs';
 import { Draft } from '../../services/draft';
 import { FaceId } from '../../services/face-id';
 import { Ledger } from '../../services/ledger';
@@ -29,7 +29,7 @@ interface Tile {
   imports: [Face],
   host: { class: 'scherm instellingen' },
   template: `
-    <button type="button" class="donker profieltegel" aria-label="Mijn gegevens" (click)="openDialog('profile', 'Mijn gegevens')"><app-face [photo]="account.avatar()" /><span><b>{{ account.name() }}</b><small>{{ account.current()?.email }}</small></span><i class="fa-solid fa-chevron-right"></i></button>
+    <button type="button" class="donker profieltegel" aria-label="Mijn gegevens" (click)="dialogs.open.set('profile')"><app-face [photo]="account.avatar()" /><span><b>{{ account.name() }}</b><small>{{ account.current()?.email }}</small></span><i class="fa-solid fa-chevron-right"></i></button>
     <div class="insteltegels">
       <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met een pincode" [attr.aria-checked]="lock.hasPin()" (click)="togglePin()"><span class="vak"><i class="fa-solid fa-hashtag"></i></span><span class="schakel"></span><span class="tekst"><b>Pincode</b><small>{{ pinLength }} cijfers</small></span></button>
       <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met Face ID" [attr.aria-checked]="lock.hasFaceId()" [disabled]="!faceId.available()" (click)="toggleFaceId()"><span class="vak"><i class="fa-solid fa-face-smile"></i></span><span class="schakel"></span><span class="tekst"><b>Face ID</b><small>{{ faceId.available() ? 'Met je gezicht' : 'Niet in deze weergave' }}</small></span></button>
@@ -77,8 +77,8 @@ const active = this.ledger.data().transactions.filter(({ recurrence }) => recurr
   }
 
   // Een pop-up die nog niet af is, toont dat ze er binnenkort aankomt
-  protected openDialog(name: DialogName, title: string) {
-    if (READY.dialogs) this.dialogs.open.set(name); else this.notices.soon(title);
+  protected openDialog(name: 'password' | 'delete', title: string) {
+    if (READY[name]) this.dialogs.open.set(name); else this.notices.soon(title);
   }
 
   protected askSignOut() {
