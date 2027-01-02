@@ -9,7 +9,7 @@ It's a budget app for the iPhone, made as an installable web app (PWA). You add 
 
 ## Status
 
-The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, the fixed amounts, your PIN code, your profile, your password, the two color themes, deleting your account and all the login screens. Geldwijs is not online yet.
+The app is being built screen by screen. The four tabs are finished: **Home**, **Maand** (month), **Jaar** (year) and **Instellingen** (settings). So are the screens to add and change income and expenses, saving a month or a year as a PDF, the fixed amounts, your PIN code, your profile, your password, the two color themes, deleting your account, managing the users and all the login screens. Geldwijs is not online yet.
 
 ## What it does
 
@@ -18,13 +18,15 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 - **Year:** a tile for every month with what was left, or the expenses of the whole year per category.
 - **Add and change:** an amount, a category, a day in the calendar and a description. An entry can come back every week or every month, and the calendar shows right away on which days. Change or delete a recurring entry once, from now on or everywhere.
 - **Fixed amounts:** everything that comes back every week or every month in one list, with the total of this month. A weekly amount shows how often it counts, like 4 x 42,00. Tap an amount to change or stop it.
-- **Login screens:** make an account with a code from an e-mail, log in, and open the app with a PIN code or Face ID.
-- **Forgot something?** Without your PIN code, log in with your password and choose a new PIN code. Without your password too, a code from an e-mail lets you choose a new one. Your data always stays.
+- **Login screens:** make an account with a code from the superadmin, log in, and open the app with a PIN code or Face ID.
+- **Forgot something?** Without your PIN code, log in with your password and choose a new PIN code. Without your password too, your personal recovery code lets you choose a new one. You get that code when you make your account. Your data always stays.
+- **Another phone?** Log in and everything is there again: amounts, categories, photo and theme. Only the PIN code and Face ID belong to one device.
+- **Roles:** a superadmin invites people, changes their role and deletes users, but never sees their amounts. An invitation is a code of 8 digits that works for 7 days, and the share button sends it with any app on the phone. Did someone lose both the password and the recovery code? Then the superadmin makes a new one that works for 1 hour.
 - **Settings:** open the app with a PIN code or Face ID, and log out.
 - **Your PIN code:** choose a new one in three steps. You can also let the app lock itself when you are away for a minute.
-- **Your profile:** your photo, name and e-mail address. A new address needs your password and a code from an e-mail.
-- **Your password:** while you type, you see what is still missing and whether the password is weak, good or strong.
-- **Delete your account:** the app shows what disappears and asks for your password. Everything is then removed, on the phone and in the database.
+- **Your profile:** your photo, name and e-mail address. A new address needs your password.
+- **Your password:** while you type, you see what is still missing and whether the password is weak, good or strong. A new password comes with a new recovery code.
+- **Delete your account:** the app shows what disappears, asks for your password or your PIN code, and then asks once more if you are sure. Everything is then removed, on the phone and in the database.
 - **Two color themes:** pink or olive, both in light and dark. You see the theme right away, and it is saved with your account.
 - **Your own categories:** a name and one of 60 icons. Change or delete them later: entries that already use a deleted category keep its name.
 - **Save as PDF:** a month or a whole year as a document with the same tiles as the app: the totals, the expenses per category and every entry by date. A quiet month fits on one page, a busy one continues on the next. It uses the colors of your theme, and the pop-up shows it before you save it.
@@ -33,7 +35,9 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 
 ![Four pop-ups: the entries of a day, saving a PDF, your profile with the themes, and changing your password](docs/popups.webp)
 
-![Four login screens: welcome, making an account, opening the app with a PIN code, and a forgotten PIN code](docs/login.webp)
+![Four login screens: welcome, making an account, the recovery code, and choosing a PIN code](docs/login.webp)
+
+![Four pop-ups for the superadmin: the list of users, the role of a user, the code of an invitation, and deleting a user with the PIN code](docs/users.webp)
 
 ![Two pages of the PDF: a month on one page, and the first page of a year](docs/pdf.webp)
 
@@ -48,7 +52,6 @@ Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old ac
 | API | Node.js 22, Express 5 (REST, JSON) |
 | Database | PostgreSQL on Supabase, in 3NF with foreign keys |
 | Accounts | Supabase Auth, a JWT in an HttpOnly cookie |
-| E-mail | Resend, for the codes to confirm an e-mail address or choose a new password |
 | API documentation | [Swagger UI](#api-documentation) (`public/docs.html` with `openapi.yaml`) and `requests.http` with examples |
 | App | Angular 22 with signals, one folder per component |
 | Look | Bootstrap 5.3, Font Awesome Free 6.7, Quicksand and Figtree, palettes from Coolors: [pink](https://coolors.co/4a1230-b5305f-e38fae-f7d9e3-fdf3f6-ffffff) and [olive](https://coolors.co/606c38-283618-fefae0-dda15e-bc6c25) |
@@ -63,7 +66,7 @@ Fonts and icons are part of the app, so it doesn't load anything from a CDN.
 
 Every route is described there, with its input, its answers and the error messages. The link opens `openapi.yaml` in the online Swagger UI, so you can read it without installing anything. The API also has its own documentation page, in the dark olive colors of the app: start the API and open http://localhost:3000/docs.html. There you can try out every route.
 
-[![Swagger UI with all routes of the Geldwijs API: account, profile, categories and transactions](docs/swagger.webp)](https://petstore.swagger.io/?url=https://raw.githubusercontent.com/Wesley-dev-tech/budget_app_geldwijs/main/budget_app_geldwijs_api/public/openapi.yaml)
+[![Swagger UI with all routes of the Geldwijs API: account, users, profile, categories and transactions](docs/swagger.webp)](https://petstore.swagger.io/?url=https://raw.githubusercontent.com/Wesley-dev-tech/budget_app_geldwijs/main/budget_app_geldwijs_api/public/openapi.yaml)
 
 ## Database
 
@@ -80,6 +83,9 @@ Every route is described there, with its input, its answers and the error messag
 - The JWT is in an HttpOnly, SameSite=Strict cookie, so no script can read it. Logging out also ends the session on the server.
 - Middleware checks the JWT on every protected route. The id of the user always comes from the JWT, never from the request.
 - Row Level Security in the database: even with a mistake in a query, a user only gets their own rows.
+- Only someone with an invitation can make an account. The role of a user comes from the database on every request, and the database itself checks it too.
+- The app sends no e-mails. Of every code, the database only has a hash.
+- Deleting an account needs proof of the password. The app keeps that proof on the device, encrypted with the PIN code, so the PIN code never goes to the server.
 - The API connects with a limited database role that can only do what the app needs.
 - All queries use parameters, and every input is checked by the API and again by the database.
 - A password has at least 12 characters with a capital letter, a digit and a special character. The app shows whether it is weak, good or strong. A new password can never be the current one.
@@ -94,11 +100,10 @@ Needed: Node.js 22 or newer and a Supabase project.
 
 ### Step 1: the database
 
-Run the full content of `budget_app_geldwijs_api/database.sql` in the SQL Editor of Supabase. Then give the role of the API a password and allow your own e-mail address, because only addresses on this list can make an account:
+Run the full content of `budget_app_geldwijs_api/database.sql` in the SQL Editor of Supabase. Then give the role of the API a password:
 
 ```sql
 ALTER ROLE geldwijs_api LOGIN PASSWORD 'choose-a-long-password';
-INSERT INTO private.allowed_emails (email) VALUES ('you@example.com');
 ```
 
 ### Step 2: the API (port 3000)
@@ -108,7 +113,7 @@ cd budget_app_geldwijs_api
 npm install
 ```
 
-Copy `.env.example` to `.env` and fill in the values. `.env.example` explains every key. Then start the API:
+Copy `.env.example` to `.env` and fill in the values. `.env.example` explains every key. The first account uses `SETUP_EMAIL` and `SETUP_CODE`, and becomes the superadmin. Everyone after that gets a code from the superadmin. Then start the API:
 
 ```bash
 npm run dev
@@ -134,8 +139,8 @@ Open http://localhost:4200. The app calls the API on `/api`, and `src/proxy.conf
 budget_app_geldwijs_api/
   database.sql      Tables, relations, rights and standard categories
   server.js         Starts the API
-  middleware/       JWT and cookies, security headers, limits
-  routes/           Account, profile, categories and transactions
+  middleware/       JWT and cookies, the role, security headers, limits
+  routes/           Account, profile, users, categories and transactions
   rules.js          The rules for every input
   queries.js        The queries for categories and transactions
   public/           Swagger UI with openapi.yaml
