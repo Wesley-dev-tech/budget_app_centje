@@ -117,10 +117,12 @@ CREATE SCHEMA private;
 -- Van de code staat hier enkel de hash. Is het account gemaakt, dan verdwijnt de uitnodiging.
 CREATE TABLE private.invitations (
   email TEXT PRIMARY KEY CHECK (email = lower(email) AND char_length(email) BETWEEN 3 AND 80),
+  role_code TEXT NOT NULL DEFAULT 'user' REFERENCES roles(code),
   code_hash TEXT NOT NULL CHECK (char_length(code_hash) = 64),
   attempts SMALLINT NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 5),
   expires_at TIMESTAMPTZ NOT NULL
 );
+CREATE INDEX invitations_role ON private.invitations (role_code);
 
 -- De persoonlijke herstelcode, om een nieuw wachtwoord te kiezen als je het vergeten bent.
 -- Enkel de gebruiker kreeg ze te zien, hier staat de hash.
@@ -163,17 +165,20 @@ END $$;
 CREATE TRIGGER email_in_use AFTER UPDATE OF email ON auth.users
   FOR EACH ROW WHEN (lower(OLD.email) IS DISTINCT FROM lower(NEW.email)) EXECUTE FUNCTION private.drop_invitation();
 
--- De allereerste gebruiker beheert de app. Alle anderen zijn user, tot een superadmin dat wijzigt.
-CREATE FUNCTION private.first_is_superadmin() RETURNS trigger
+-- De allereerste gebruiker beheert de app. Alle anderen krijgen de rol uit hun uitnodiging.
+CREATE FUNCTION private.give_role() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.profiles) THEN
     NEW.role_code := 'superadmin';
+  ELSE
+    NEW.role_code := coalesce(
+      (SELECT i.role_code FROM private.invitations i JOIN auth.users u ON lower(u.email::text) = i.email WHERE u.id = NEW.user_id), 'user');
   END IF;
   RETURN NEW;
 END $$;
-CREATE TRIGGER first_user BEFORE INSERT ON profiles
-  FOR EACH ROW EXECUTE FUNCTION private.first_is_superadmin();
+CREATE TRIGGER role_from_invitation BEFORE INSERT ON profiles
+  FOR EACH ROW EXECUTE FUNCTION private.give_role();
 
 -- Een verrichting mag enkel een standaardcategorie of een eigen categorie gebruiken, nooit die van iemand anders.
 -- Een gewone foreign key kan dat niet nakijken, omdat user_id bij een standaardcategorie leeg is.
@@ -238,7 +243,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT p.user_id, lower(u.email::text), p.name, p.role_code, NULL::timestamptz
   FROM public.profiles p JOIN auth.users u ON u.id = p.user_id WHERE private.is_superadmin()
   UNION ALL
-  SELECT NULL, i.email, NULL, NULL, i.expires_at FROM private.invitations i WHERE private.is_superadmin()
+  SELECT NULL, i.email, NULL, i.role_code, i.expires_at FROM private.invitations i WHERE private.is_superadmin()
 $$;
 
 -- Nodigt de allereerste gebruiker uit, want dan is er nog geen superadmin om dat te doen.
