@@ -21,7 +21,7 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 - **Login screens:** make an account with a code from the superadmin, log in, and open the app with a PIN code or Face ID.
 - **Forgot something?** Without your PIN code, log in with your password and choose a new PIN code. Without your password too, your personal recovery code lets you choose a new one. You get that code when you make your account. Your data always stays.
 - **Another phone?** Log in and everything is there again: amounts, categories, photo and theme. Only the PIN code and Face ID belong to one device.
-- **Roles:** a superadmin invites people, changes their role and deletes users, but never sees their amounts. An invitation is a code of 8 digits that works for 7 days, and the share button sends it with any app on the phone. Did someone lose both the password and the recovery code? Then the superadmin makes a new one that works for 1 hour.
+- **Roles:** a superadmin invites people, chooses their role, changes it later and deletes users, but never sees their amounts. An invitation is a code of 8 digits that works for 7 days, and the share button sends it with any app on the phone. Did someone lose both the password and the recovery code? Then the superadmin makes a new one that works for 1 hour.
 - **Settings:** open the app with a PIN code or Face ID, and log out.
 - **Your PIN code:** choose a new one in three steps. You can also let the app lock itself when you are away for a minute.
 - **Your profile:** your photo, name and e-mail address. A new address needs your password.
@@ -89,6 +89,7 @@ Every route is described there, with its input, its answers and the error messag
 - The API connects with a limited database role that can only do what the app needs.
 - All queries use parameters, and every input is checked by the API and again by the database.
 - A password has at least 12 characters with a capital letter, a digit and a special character. The app shows whether it is weak, good or strong. A new password can never be the current one.
+- The API refuses a password that once leaked. It asks [Have I Been Pwned](https://haveibeenpwned.com/Passwords) and sends only the first 5 characters of the SHA-1 hash, never the password. If that service does not answer, nobody is locked out.
 - Limits on logins and codes.
 - A strict Content Security Policy, and only the app itself can change data from a browser.
 - The app opens with a PIN code or Face ID, and after 3 wrong codes the password is needed, followed by a new PIN code.
