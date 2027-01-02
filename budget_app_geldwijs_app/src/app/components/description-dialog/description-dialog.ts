@@ -3,6 +3,7 @@ import { form, FormField, maxLength } from '@angular/forms/signals';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faPen, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Modal } from '../../directives/modal';
+import { MAX_DESCRIPTION } from '../../services/draft';
 
 // De omschrijving typen in een pop-up. Pas met Oké wordt de tekst overgenomen.
 @Component({
@@ -44,11 +45,11 @@ export class DescriptionDialog {
   faPen = faPen;
   faXmark = faXmark;
 
-  MAX = 60;
+  MAX = MAX_DESCRIPTION;
 
   // Begint bij elk openen opnieuw met de bewaarde tekst
   model = linkedSignal({ source: () => ({ open: this.open(), text: this.text() }), computation: ({ text }) => ({ text: text }) });
-  descriptionForm = form(this.model, (field) => maxLength(field.text, 60));
+  descriptionForm = form(this.model, (field) => maxLength(field.text, MAX_DESCRIPTION));
 
   done(event: Event) {
     event.preventDefault();

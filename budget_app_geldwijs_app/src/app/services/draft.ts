@@ -1,12 +1,15 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { form, validate } from '@angular/forms/signals';
+import { form, maxLength, validate } from '@angular/forms/signals';
 import { TypeCode } from '../models/category';
 import { DraftModel } from '../models/draft-model';
 import { FrequencyCode, Occurrence, Recurrence } from '../models/transaction';
 import { Clock } from './clock';
 import { dayOf, monthOf } from './dates';
 import { parseAmount, plain } from './money';
+import { datesIn } from './series';
+
+export const MAX_DESCRIPTION = 60;
 
 // Wat er al ingevuld is als het formulier opent, bv. de dag waarop getikt is
 export interface Prefill {
@@ -29,6 +32,7 @@ export class Draft {
   draftForm = form(this.model, (field) => {
     validate(field.amount, ({ value }) => (parseAmount(value()) ? null : { kind: 'amount', message: 'Vul een bedrag in, bijvoorbeeld 12,50' }));
     validate(field.categoryId, ({ value }) => (value() === null ? { kind: 'category', message: 'Kies een categorie' } : null));
+    maxLength(field.description, MAX_DESCRIPTION);
   });
 
   // Is dit een latere keer van een reeks? Dan kan je ook vanaf deze keer wijzigen.
@@ -40,7 +44,7 @@ export class Draft {
     return occurrence.recurrence.frequencyCode === 'week' ? occurrence.date > occurrence.start : monthOf(occurrence.date) > monthOf(occurrence.start);
   });
 
-  returnTo = '/home';   // de pagina waar je vandaan komt, met het venster dat er open stond
+  returnTo = signal('/home');   // de pagina waar je vandaan komt, met het venster dat er open stond
   formUrl = '';         // het adres van het formulier, om er vanuit een categorie naar terug te keren
 
   private emptyModel(): DraftModel {
@@ -50,7 +54,7 @@ export class Draft {
   // Het formulier openen: leeg om iets toe te voegen, of met een bedrag dat er al staat
   open(type: TypeCode, editing: Occurrence | null = null, prefill: Prefill = {}) {
     this.fill(type, editing, prefill);
-    this.returnTo = this.router.url;
+    this.returnTo.set(this.router.url);
     const page = ['/maand', type === 'income' ? 'inkomsten' : 'uitgaven'];
     this.router.navigate(editing ? [...page, editing.id, editing.date] : page);
   }
@@ -80,6 +84,12 @@ export class Draft {
       return null;
     }
     return { frequencyCode: frequencyCode, dayOfMonth: frequencyCode === 'month' ? this.dayOfMonth() : null, endDate: null };
+  }
+
+  // De dagen van een maand waarop het bedrag met deze herhaling terugkomt
+  datesOf(frequencyCode: FrequencyCode | null): (month: string) => string[] {
+    const recurrence = this.recurrence(frequencyCode);
+    return (month) => datesIn(month, this.model().date, recurrence);
   }
 
   // Een of meer velden wijzigen

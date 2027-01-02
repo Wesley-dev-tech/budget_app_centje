@@ -1,12 +1,16 @@
 import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { FrequencyCode } from '../../models/transaction';
 import { Draft } from '../../services/draft';
-import { datesIn } from '../../services/series';
 import { Choice, ChoiceDialog } from '../choice-dialog/choice-dialog';
 import { MonthCalendar } from '../month-calendar/month-calendar';
 
 // Hoe het heet als een bedrag terugkomt
 export const RHYTHM = { never: 'Nooit', week: 'Elke week', month: 'Elke maand' };
+export const RHYTHM_CHOICES: Choice<FrequencyCode | null>[] = [
+  { value: null, icon: 'calendar-day', name: RHYTHM.never },
+  { value: 'week', icon: 'calendar-week', name: RHYTHM.week },
+  { value: 'month', icon: 'calendar', name: RHYTHM.month }
+];
 
 // Het venster Herhalen: hoe vaak komt het bedrag terug? De kalender toont meteen op welke dagen.
 @Component({
@@ -25,20 +29,13 @@ export class RhythmDialog {
 
   draft = inject(Draft);
 
-  choices: Choice<FrequencyCode | null>[] = [
-    { value: null, icon: 'calendar-day', name: RHYTHM.never },
-    { value: 'week', icon: 'calendar-week', name: RHYTHM.week },
-    { value: 'month', icon: 'calendar', name: RHYTHM.month }
-  ];
+  choices = RHYTHM_CHOICES;
 
   // De keuze in het venster. Ze begint bij elk openen opnieuw met wat er in het formulier staat.
   rhythm = linkedSignal<boolean, FrequencyCode | null>({ source: this.open, computation: () => this.draft.model().rhythm });
 
   // De dagen waarop het bedrag met deze keuze terugkomt
-  repeated = computed(() => {
-    const recurrence = this.draft.recurrence(this.rhythm());
-    return (month: string) => datesIn(month, this.draft.model().date, recurrence);
-  });
+  repeated = computed(() => this.draft.datesOf(this.rhythm()));
 
   confirm() {
     this.draft.change({ rhythm: this.rhythm() });
