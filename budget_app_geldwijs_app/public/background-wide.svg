@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <!-- dezelfde twee effen cirkels als in background.svg, voor een breed scherm -->
+  <circle cx="1250" cy="150" r="330" fill="#e38fae"/>
+  <circle cx="330" cy="860" r="360" fill="#e38fae"/>
+</svg>

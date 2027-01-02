@@ -1,0 +1,75 @@
+/* =====================================================
+   DESKTOP
+   Alles in dit bestand geldt enkel vanaf 1024 pixels breed, zo blijft de versie voor de iPhone zoals ze is (styles.css).
+   Bovenaan staat 1 balk van glas met het logo, de tabs en de knoppen. Daaronder vult de pagina de volle breedte.
+   Maten:  16 ertussen en 24 tot de rand, in een laag venster (tot 820 hoog) 12 ertussen.
+   ===================================================== */
+
+@media (min-width: 1024px) and (min-height: 560px) {
+  :root { --rand: 24px; --tussen: 16px; --tabs: 560px; }
+  body::before {
+    -webkit-mask: url(/background-wide.svg) center/cover no-repeat; mask: url(/background-wide.svg) center/cover no-repeat;
+  }
+
+  /* ---------- opbouw: de balk bovenaan, de pagina, de voet ---------- */
+  .app {
+    max-width: 2200px; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    padding: calc(var(--boven) + 20px) var(--rand) var(--onder);
+  }
+  .kop {
+    grid-area: 1/1; height: 72px; margin: 0; padding: 0 14px 0 20px; border-radius: 36px; background: var(--glas); box-shadow: var(--licht);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  }
+  .kopacties { height: 52px; padding: 0; gap: 10px; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .kopacties button { width: 46px; height: 46px; border-radius: 50%; }
+  .kopacties button:first-child { background: var(--glas-binnen); box-shadow: var(--licht-binnen); }
+  .kopacties button:first-child .gezicht { background: none; }
+  .kopacties .gezicht { width: 44px; height: 44px; }
+  /* een lange naam stopt voor de tabs, die in het midden van de balk liggen */
+  .merk { max-width: calc(50% - var(--tabs) / 2 - 12px); }
+  .tabbalk {
+    grid-area: 1/1; place-self: center; z-index: 1; width: var(--tabs); height: 52px; margin: 0; border-radius: 26px; background: var(--blos);
+    box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .tab { flex-direction: row; gap: 10px; border-radius: 22px; transition: background-color 0.12s; }
+  .tab span { font-size: 15px; }
+  .tab.active { background: var(--wit); color: var(--accent); box-shadow: var(--licht-binnen); }
+  [data-bs-theme='dark'] .tab.active { background: var(--framboos); color: var(--wit); }
+  .midden-vak { grid-area: 2/1; min-width: 0; padding: var(--tussen) 0 0; }
+  .app > .voet { grid-area: 3/1; padding: 12px 0; font-size: 12px; }
+
+  /* ---------- de muis ---------- */
+  /* bij het openen staat de focus op de titel, voor wie laat voorlezen: daar hoort geen rand bij */
+  .venster h2:focus-visible { outline: 0; }
+  @media (hover: hover) {
+    .app button:not(:disabled), .app .tab, .venster button:not(:disabled) { cursor: pointer; }
+    .tab:not(.active):hover, .kopacties button:hover { background: var(--glas-binnen); }
+    .actie:not(:disabled):hover fa-icon { transform: scale(1.06); }
+    .actie fa-icon { transition: transform 0.12s; }
+    .alles:hover, .balklijst button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+    .recent .tegel:hover { background: var(--wit); }
+    [data-bs-theme='dark'] .recent .tegel:hover { background: var(--glas-tint); }
+  }
+
+  /* ---------- nog in de maat van de iPhone, tot hun eigen desktopversie er is ---------- */
+  .midden-vak { width: 480px; justify-self: center; }
+  .venster { inset: 0; margin: auto; width: 448px; height: min(560px, calc(100dvh - 48px)); }
+}
+
+/* ---------- smal: de tabs komen dichter bij elkaar en de datum staat afgekort ---------- */
+@media (min-width: 1024px) and (max-width: 1239px) and (min-height: 560px) {
+  :root { --tabs: 460px; }
+  .tab { gap: 7px; }
+  .tab span { font-size: 14px; }
+  .groetdag { display: none; }
+  .groetdag.kort { display: inline; }
+}
+
+/* ---------- laag: een klein browservenster of een kleine laptop ---------- */
+@media (min-width: 1024px) and (min-height: 560px) and (max-height: 820px) {
+  :root { --tussen: 12px; }
+  .app { padding-top: calc(var(--boven) + 14px); }
+  .kop { height: 62px; }
+  .tabbalk { height: 46px; }
+  .app > .voet { padding: 8px 0; }
+}

@@ -28,7 +28,8 @@
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "src/tokens.css",
-              "src/styles.css"
+              "src/styles.css",
+              "src/desktop.css"
             ],
             "optimization": {
               "scripts": true,
