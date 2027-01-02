@@ -4,7 +4,7 @@ import { Directive, ElementRef, effect, inject, input, output } from '@angular/c
 // tenzij de gebruiker eerst op een knop moet tikken.
 @Directive({
   selector: 'dialog[appModal]',
-  host: { '(click)': 'click($event)', '(cancel)': 'mustAnswer() && $event.preventDefault()', '(close)': 'onClose()' },
+  host: { '(click)': 'click($event)', '(cancel)': 'cancel($event)', '(close)': 'onClose()' },
 })
 export class Modal {
   appModal = input.required<boolean>();
@@ -22,6 +22,13 @@ export class Modal {
         this.dialog.close();
       }
     });
+  }
+
+  // Escape
+  cancel(event: Event) {
+    if (this.mustAnswer()) {
+      event.preventDefault();
+    }
   }
 
   // Enkel melden als de gebruiker zelf sloot. Sloot de app, dan weet ze het al.
