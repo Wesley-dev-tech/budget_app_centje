@@ -16,15 +16,15 @@ import { monthsOfYear, shortDate } from '../../services/dates';
   `,
 })
 export class YearMonths {
-  readonly date = input.required<string>();                         // het jaar van deze datum staat er eerst
-  readonly marked = input.required<(month: string) => string[]>();  // op welke dagen van een maand komt het voor?
-  private readonly grid = viewChild.required<ElementRef<HTMLElement>>('grid');
-  protected readonly year = linkedSignal(() => Number(this.date().slice(0, 4)));
-  protected readonly months = computed(() => monthsOfYear(String(this.year())).map((key) => ({
-    key, name: shortDate(key, { month: 'short' }), marked: this.marked()(key).length > 0,
+  date = input.required<string>();                         // het jaar van deze datum staat er eerst
+  marked = input.required<(month: string) => string[]>();  // op welke dagen van een maand komt het voor?
+  private grid = viewChild.required<ElementRef<HTMLElement>>('grid');
+  year = linkedSignal(() => Number(this.date().slice(0, 4)));
+  months = computed(() => monthsOfYear(String(this.year())).map((key) => ({
+    key: key, name: shortDate(key, { month: 'short' }), marked: this.marked()(key).length > 0,
   })));
 
-  protected move(count: number) {
+  move(count: number) {
     this.year.update((year) => year + count);
     slideIn(this.grid().nativeElement, count);
   }

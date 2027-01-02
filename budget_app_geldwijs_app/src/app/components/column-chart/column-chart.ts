@@ -23,6 +23,6 @@ export function heights(values: number[], minimum = 6): number[] {
   `,
 })
 export class ColumnChart {
-  readonly columns = input.required<Column[]>();
-  protected readonly sizes = computed(() => heights(this.columns().map((c) => c.cents)));
+  columns = input.required<Column[]>();
+  sizes = computed(() => heights(this.columns().map((c) => c.cents)));
 }

@@ -21,7 +21,9 @@ export function writeDevice(key: string, value: unknown) {
   try {
     deviceStorage().setItem(PREFIX + key, text);
   } catch (error) {
-    if ((error as Error).name === 'QuotaExceededError') throw error;
+    if ((error as Error).name === 'QuotaExceededError') {
+      throw error;
+    }
     memory.set(key, text);
   }
 }

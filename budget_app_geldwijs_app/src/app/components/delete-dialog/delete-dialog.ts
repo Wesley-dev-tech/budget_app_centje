@@ -1,6 +1,8 @@
 import { Component, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { form, FormField, maxLength, required } from '@angular/forms/signals';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faArrowLeft, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Modal } from '../../directives/modal';
 import { Account } from '../../services/account';
 import { messageOf } from '../../services/api';
@@ -10,6 +12,7 @@ import { Notices } from '../../services/notices';
 import { Users } from '../../services/users';
 import { Field } from '../field/field';
 import { PinPad } from '../pin-pad/pin-pad';
+import { iconOf } from '../../services/icons';
 
 // Wat er samen met het account verdwijnt
 const LOSSES = [
@@ -23,19 +26,19 @@ const LOSSES = [
 // of de pincode, en daarna nog eens zeggen dat je zeker bent.
 @Component({
   selector: 'app-delete-dialog',
-  imports: [Field, FormField, Modal, PinPad],
+  imports: [FaIconComponent, Field, FormField, Modal, PinPad],
   template: `
     <dialog class="venster" aria-labelledby="delete-title" [appModal]="isOpen()" (closed)="close()">
       <div class="venster-kop">
-        <span class="vak"><i class="fa-solid fa-trash-can"></i></span>
+        <span class="vak"><fa-icon [icon]="faTrashCan" /></span>
         <div class="tekst">
           <h2 id="delete-title" tabindex="-1">{{ other() ? other()!.name + ' verwijderen' : 'Account verwijderen' }}</h2>
           <small role="status" [class.mis]="errorMessage()">{{ errorMessage() || warning() }}</small>
         </div>
         @if (id()) {
-          <button type="button" class="rond" aria-label="Terug" (click)="cancel()"><i class="fa-solid fa-arrow-left"></i></button>
+          <button type="button" class="rond" aria-label="Terug" (click)="cancel()"><fa-icon [icon]="faArrowLeft" /></button>
         }
-        <button type="button" class="rond sluit" aria-label="Sluiten" (click)="close()"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" class="rond sluit" aria-label="Sluiten" (click)="close()"><fa-icon [icon]="faXmark" /></button>
       </div>
       @if (account.canConfirmWithPin()) {
         <div class="bevestigkeuze">
@@ -56,7 +59,7 @@ const LOSSES = [
           <ul class="verdwijnt" aria-label="Dit verdwijnt voorgoed">
             @for (loss of LOSSES; track loss.icon) {
               <li>
-                <span class="vak"><i class="fa-solid" [class]="'fa-' + loss.icon"></i></span>
+                <span class="vak"><fa-icon [icon]="iconOf(loss.icon)" /></span>
                 <span><b>{{ other() ? loss.other : loss.own }}</b><small>{{ loss.text }}</small></span>
               </li>
             }
@@ -82,6 +85,11 @@ export class DeleteDialog implements OnInit {
   account = inject(Account);
   notices = inject(Notices);
   private pad = viewChild(PinPad);
+
+  faArrowLeft = faArrowLeft;
+  faTrashCan = faTrashCan;
+  faXmark = faXmark;
+  iconOf = iconOf;
 
   LOSSES = LOSSES;
 

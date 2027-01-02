@@ -15,12 +15,14 @@ import { APP_NAME, HAND, RING } from '../../services/brand';
   `,
 })
 export class Splash {
-  protected readonly APP_NAME = APP_NAME;
-  protected readonly RING = RING;
-  protected readonly HAND = HAND;
-  protected readonly gone = signal(false);
+  APP_NAME = APP_NAME;
+  RING = RING;
+  HAND = HAND;
+  gone = signal(false);
 
-  protected end(event: AnimationEvent) {
-    if (event.animationName.endsWith('weg')) this.gone.set(true);
+  end(event: AnimationEvent) {
+    if (event.animationName.endsWith('weg')) {
+      this.gone.set(true);
+    }
   }
 }

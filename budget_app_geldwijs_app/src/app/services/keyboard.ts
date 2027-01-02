@@ -12,18 +12,26 @@ export class Keyboard {
     document.addEventListener('pointerup', (event) => {
       const field = document.activeElement as HTMLElement | null;
       const target = event.target as HTMLElement;
-      if (field?.matches(FIELD) && (target.closest('.klaar') || !target.closest('input:not([type=radio]), label'))) field.blur();
+      if (field?.matches(FIELD) && (target.closest('.klaar') || !target.closest('input:not([type=radio]), label'))) {
+        field.blur();
+      }
     }, true);
 
     // De iPhone schuift de pagina soms op voor het toetsenbord. Daarna staat ze weer bovenaan.
     document.addEventListener('focusout', () => setTimeout(() => document.activeElement?.matches('input:not([type=radio]), textarea') || scrollTo(0, 0), 50));
 
     const viewport = window.visualViewport;
-    if (!viewport || window.top !== window) return;
+    if (!viewport || window.top !== window) {
+      return;
+    }
     viewport.addEventListener('resize', () => {
       const open = innerHeight - viewport.height > 120;
-      if (open) scrollTo(0, 0);
-      if (open || document.body.classList.contains('toetsen')) this.resize(open, viewport.height);
+      if (open) {
+        scrollTo(0, 0);
+      }
+      if (open || document.body.classList.contains('toetsen')) {
+        this.resize(open, viewport.height);
+      }
     });
   }
 
@@ -36,10 +44,14 @@ export class Keyboard {
         frame.style.height = heights[i] + 'px';
       });
     }
-    if (!open) frames.forEach((frame) => (frame.style.flex = frame.style.height = ''));
+    if (!open) {
+      frames.forEach((frame) => (frame.style.flex = frame.style.height = ''));
+    }
     document.body.classList.toggle('toetsen', open);
     document.querySelector<HTMLElement>('.app')!.style.height = open ? height + 'px' : '';
     const field = document.activeElement;
-    if (open && field?.matches(FIELD)) field.scrollIntoView({ block: 'center' });
+    if (open && field?.matches(FIELD)) {
+      field.scrollIntoView({ block: 'center' });
+    }
   }
 }

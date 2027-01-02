@@ -7,10 +7,10 @@ import { Directive, ElementRef, effect, inject, input, output } from '@angular/c
   host: { '(click)': 'click($event)', '(cancel)': 'mustAnswer() && $event.preventDefault()', '(close)': 'onClose()' },
 })
 export class Modal {
-  readonly appModal = input.required<boolean>();
-  readonly mustAnswer = input(false);
-  readonly closed = output<void>();
-  private readonly dialog: HTMLDialogElement = inject(ElementRef).nativeElement;
+  appModal = input.required<boolean>();
+  mustAnswer = input(false);
+  closed = output<void>();
+  private dialog: HTMLDialogElement = inject(ElementRef).nativeElement;
 
   constructor() {
     effect(() => {
@@ -26,13 +26,19 @@ export class Modal {
 
   // Enkel melden als de gebruiker zelf sloot. Sloot de app, dan weet ze het al.
   onClose() {
-    if (this.appModal() && !this.dialog.open) this.closed.emit();
+    if (this.appModal() && !this.dialog.open) {
+      this.closed.emit();
+    }
   }
 
   click(event: MouseEvent) {
-    if (this.mustAnswer()) return;
+    if (this.mustAnswer()) {
+      return;
+    }
     const box = this.dialog.getBoundingClientRect();
     const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
-    if (event.target === this.dialog && outside) this.dialog.close();
+    if (event.target === this.dialog && outside) {
+      this.dialog.close();
+    }
   }
 }

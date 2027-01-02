@@ -1,5 +1,7 @@
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faClock, faLock, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Modal } from '../../directives/modal';
 import { Account } from '../../services/account';
 import { Lock, PIN_LENGTH } from '../../services/lock';
@@ -14,23 +16,23 @@ const TITLES: Record<Step, string> = { current: 'Huidige pincode', new: 'Nieuwe 
 // Onderaan staat het automatisch vergrendelen.
 @Component({
   selector: 'app-pin-dialog',
-  imports: [Modal, PinPad],
+  imports: [FaIconComponent, Modal, PinPad],
   template: `
     <dialog class="venster" aria-labelledby="pin-title" [appModal]="notices.current() === null" (closed)="close()">
       <div class="venster-kop">
-        <span class="vak"><i class="fa-solid fa-lock"></i></span>
+        <span class="vak"><fa-icon [icon]="faLock" /></span>
         <div class="tekst">
           <h2 id="pin-title" tabindex="-1">Pincode</h2>
           <small role="status" [class.mis]="errorMessage()">{{ errorMessage() || subtitle() }}</small>
         </div>
-        <button type="button" class="rond sluit" aria-label="Sluiten" (click)="close()"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" class="rond sluit" aria-label="Sluiten" (click)="close()"><fa-icon [icon]="faXmark" /></button>
       </div>
       <div class="pinvak">
         <app-pin-pad [flat]="true" [check]="check" (typed)="errorMessage.set('')">
           <span><b aria-live="polite">{{ TITLES[step()] }}</b><small>Stap {{ number() }} van {{ steps.length }}</small></span>
         </app-pin-pad>
         <button type="button" class="keuzerij" role="switch" [attr.aria-checked]="autoLock()" (click)="toggleAutoLock()">
-          <span class="vak"><i class="fa-solid fa-clock"></i></span>
+          <span class="vak"><fa-icon [icon]="faClock" /></span>
           <span><b>Automatisch vergrendelen</b><small>Na 1 minuut buiten de app</small></span>
           <span class="schakel"></span>
         </button>
@@ -44,6 +46,10 @@ export class PinDialog {
   private lock = inject(Lock);
   notices = inject(Notices);
   private pad = viewChild.required(PinPad);
+
+  faClock = faClock;
+  faLock = faLock;
+  faXmark = faXmark;
 
   TITLES = TITLES;
 

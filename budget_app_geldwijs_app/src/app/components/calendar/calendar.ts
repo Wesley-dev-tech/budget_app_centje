@@ -30,15 +30,15 @@ const DAYS = ['M', 'D', 'W', 'D', 'V', 'Z', 'Z'];
   `,
 })
 export class Calendar {
-  private readonly ledger = inject(Ledger);
-  private readonly clock = inject(Clock);
-  readonly month = input.required<string>();
-  readonly dayChosen = output<string>();
-  readonly weekChosen = output<number>();
-  protected readonly dayNames = DAYS;
+  private ledger = inject(Ledger);
+  private clock = inject(Clock);
+  month = input.required<string>();
+  dayChosen = output<string>();
+  weekChosen = output<number>();
+  dayNames = DAYS;
 
   // Een maand heeft minstens 5 rijen, zo blijft een korte maand even groot
-  protected readonly rows = computed(() => {
+  rows = computed(() => {
     const month = this.month();
     const today = this.clock.today();
     const before = weekday(month + '-01');
@@ -50,13 +50,15 @@ export class Calendar {
       week: weeks[row] ? weekNumber(weeks[row].from) : null,
       cells: Array.from({ length: 7 }, (_, column) => {
         const day = row * 7 + column - before + 1;
-        if (day < 1 || day > count) return { date: null, isHidden: row > 0 && !weeks[row] };
+        if (day < 1 || day > count) {
+          return { date: null, isHidden: row > 0 && !weeks[row] };
+        }
         const date = `${month}-${String(day).padStart(2, '0')}`;
         const ofDay = list.filter((o) => o.date === date);
         const income = total(ofDay, 'income');
         const expense = total(ofDay, 'expense');
                 return {
-          date, day: dayOf(date), income, expense, isToday: date === today, isHidden: false,
+          date: date, day: dayOf(date), income: income, expense: expense, isToday: date === today, isHidden: false,
           label: dayName(date) + (income ? ', inkomsten ' + euro(income) : '') + (expense ? ', uitgaven ' + euro(expense) : ''),
         };
       }),

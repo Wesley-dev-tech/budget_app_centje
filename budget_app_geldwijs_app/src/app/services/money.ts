@@ -17,12 +17,16 @@ export function percent(value: number) {
 export function parseAmount(input: string) {
   let text = input.replace(/[\s€]/g, '');
   if (text.includes(',')) {
-    if (!/^(\d+|\d{1,3}(\.\d{3})+),\d{0,2}$/.test(text)) return null;
+    if (!/^(\d+|\d{1,3}(\.\d{3})+),\d{0,2}$/.test(text)) {
+      return null;
+    }
     text = text.replace(/\./g, '').replace(',', '.');
   } else if (/^\d{1,3}(\.\d{3})+$/.test(text)) {
     text = text.replace(/\./g, '');
   }
-  if (!/^\d+(\.\d{0,2})?$/.test(text)) return null;
+  if (!/^\d+(\.\d{0,2})?$/.test(text)) {
+    return null;
+  }
   const [whole, rest = ''] = text.split('.');
   const cents = Number(whole) * 100 + Number((rest + '00').slice(0, 2));
   return cents > 0 && cents <= 999999999 ? cents : null;

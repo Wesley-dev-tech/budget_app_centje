@@ -1,4 +1,6 @@
 import { Component, OnInit, computed, inject } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faChevronRight, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { ColumnChart, heights } from '../../components/column-chart/column-chart';
 import { ExampleBar } from '../../components/example-bar/example-bar';
 import { RecentTiles } from '../../components/recent-tiles/recent-tiles';
@@ -21,7 +23,7 @@ const SHADES = ['wijn', 'staaf', 'roos', 'rest'];
 // waar het geld naartoe gaat en de laatste verrichtingen
 @Component({
   selector: 'app-home',
-  imports: [ColumnChart, ExampleBar, RecentTiles],
+  imports: [ColumnChart, ExampleBar, FaIconComponent, RecentTiles],
   host: { class: 'scherm overzicht' },
   template: `
     <div class="thuis" [style.--langste]="longest()">
@@ -34,8 +36,8 @@ const SHADES = ['wijn', 'staaf', 'roos', 'rest'];
           </svg><small>{{ ringText() }}</small></div>
           <div class="saldo"><span>{{ left() < 0 ? 'Tekort deze maand' : 'Nog over deze maand' }}</span><strong [style.--lang]="euro(left()).length">{{ euro(left()) }}</strong></div>
         </section>
-        <button type="button" class="actie glas" aria-label="Inkomsten toevoegen" [disabled]="!ledger.isReady()" (click)="draft.open('income')"><span><small>Inkomsten</small><b>{{ euro(income()) }}</b></span><i class="fa-solid fa-plus"></i></button>
-        <button type="button" class="actie glas" aria-label="Uitgaven toevoegen" [disabled]="!ledger.isReady()" (click)="draft.open('expense')"><span><small>Uitgaven</small><b>{{ euro(expense()) }}</b></span><i class="fa-solid fa-plus uit"></i></button>
+        <button type="button" class="actie glas" aria-label="Inkomsten toevoegen" [disabled]="!ledger.isReady()" (click)="draft.open('income')"><span><small>Inkomsten</small><b>{{ euro(income()) }}</b></span><fa-icon [icon]="faPlus" /></button>
+        <button type="button" class="actie glas" aria-label="Uitgaven toevoegen" [disabled]="!ledger.isReady()" (click)="draft.open('expense')"><span><small>Uitgaven</small><b>{{ euro(expense()) }}</b></span><fa-icon class="uit" [icon]="faPlus" /></button>
       </div>
       <div class="duo">
         <section class="tegeltje glas" aria-label="Uitgaven van deze week"><small>Uitgaven deze week</small><strong>{{ euro(weekTotal()) }}</strong>
@@ -49,7 +51,7 @@ const SHADES = ['wijn', 'staaf', 'roos', 'rest'];
       </div>
       <section class="kader glas balkvak" aria-label="Verdeling van de uitgaven van deze maand">
         <div class="kopje"><h2>Waar gaat het geld naar?</h2>
-          @if (categoryCount() > 4) { <button type="button" class="alles" [attr.aria-label]="'Toon alle ' + categoryCount() + ' categorieën'" (click)="openAll()">Alle {{ categoryCount() }}<i class="fa-solid fa-chevron-right"></i></button> }
+          @if (categoryCount() > 4) { <button type="button" class="alles" [attr.aria-label]="'Toon alle ' + categoryCount() + ' categorieën'" (click)="openAll()">Alle {{ categoryCount() }}<fa-icon [icon]="faChevronRight" /></button> }
         </div>
         <div class="balk" aria-hidden="true" (click)="openAll()">@for (share of shares(); track $index) {<i [style.flex]="flex(share)" [style.background]="shade($index)"></i>}</div>
         <div class="balklijst">
@@ -60,7 +62,7 @@ const SHADES = ['wijn', 'staaf', 'roos', 'rest'];
       </section>
       <section class="kader glas" aria-label="Laatste verrichtingen">
         <div class="kopje"><h2>Laatste verrichtingen</h2>
-          @if (list().length) { <button type="button" class="alles" (click)="sheets.openMonth(clock.month())">Alles<i class="fa-solid fa-chevron-right"></i></button> }
+          @if (list().length) { <button type="button" class="alles" (click)="sheets.openMonth(clock.month())">Alles<fa-icon [icon]="faChevronRight" /></button> }
         </div>
         @if (latest().length) { <app-recent-tiles [lines]="latest()" (chosen)="draft.open($event.category.typeCode, $event)" /> } @else {
           <p class="noot">Nog niets ingevuld. Voeg hierboven je eerste inkomsten of uitgaven toe.</p>
@@ -72,57 +74,63 @@ const SHADES = ['wijn', 'staaf', 'roos', 'rest'];
   `,
 })
 export class Home implements OnInit {
-  protected readonly ledger = inject(Ledger);
-  protected readonly clock = inject(Clock);
-  protected readonly draft = inject(Draft);
-  protected readonly sheets = inject(Sheets);
-  protected readonly example = inject(Example);
-  private readonly view = inject(View);
-  protected readonly euro = euro;
+  ledger = inject(Ledger);
+  clock = inject(Clock);
+  draft = inject(Draft);
+  sheets = inject(Sheets);
+  example = inject(Example);
+  private view = inject(View);
+
+  faChevronRight = faChevronRight;
+  faPlus = faPlus;
+
+  euro = euro;
 
   // Deze maand
-  protected readonly list = computed(() => this.ledger.occurrencesOf(this.clock.month()));
-  protected readonly income = computed(() => total(this.list(), 'income'));
-  protected readonly expense = computed(() => total(this.list(), 'expense'));
-  protected readonly left = computed(() => this.income() - this.expense());
+  list = computed(() => this.ledger.occurrencesOf(this.clock.month()));
+  income = computed(() => total(this.list(), 'income'));
+  expense = computed(() => total(this.list(), 'expense'));
+  left = computed(() => this.income() - this.expense());
   // Hoeveel procent van de inkomsten al uitgegeven is
-  protected readonly spent = computed(() => (this.income() ? (this.expense() / this.income()) * 100 : this.expense() ? 100 : 0));
-  protected readonly RING = RING;
-  private readonly filled = computed(() => Math.min(this.spent(), 100));
-  protected readonly ring = computed(() => `${this.filled()} 200`);
+  spent = computed(() => (this.income() ? (this.expense() / this.income()) * 100 : this.expense() ? 100 : 0));
+  RING = RING;
+  private filled = computed(() => Math.min(this.spent(), 100));
+  ring = computed(() => `${this.filled()} 200`);
   // De wijzer wijst naar het einde van het gekleurde deel
-  protected readonly hand = computed(() => `rotate(${RING.start + (RING.sweep * this.filled()) / 100}deg)`);
-  protected readonly ringText = computed(() => (this.income() ? `${percent(this.spent())} uitgegeven` : this.expense() ? 'geen inkomsten' : 'niets ingevuld'));
+  hand = computed(() => `rotate(${RING.start + (RING.sweep * this.filled()) / 100}deg)`);
+  ringText = computed(() => (this.income() ? `${percent(this.spent())} uitgegeven` : this.expense() ? 'geen inkomsten' : 'niets ingevuld'));
 
   // Deze week. Dagen die nog moeten komen blijven leeg, enkel het voorbeeld toont een volle week.
-  protected readonly week = computed(() => {
+  week = computed(() => {
     const today = this.clock.today();
     const dates = Array.from({ length: 7 }, (_, i) => addDays(today, i - weekday(today)));
     const cents = dates.map((date) => {
-      if (date > today && !this.ledger.isExample()) return 0;
+      if (date > today && !this.ledger.isExample()) {
+        return 0;
+      }
       return total(this.ledger.occurrencesOf(monthOf(date)).filter((o) => o.date === date), 'expense');
     });
     const sizes = heights(cents);
-    return dates.map((date, i) => ({ date, name: dayName(date), cents: cents[i], height: sizes[i] }));
+    return dates.map((date, i) => ({ date: date, name: dayName(date), cents: cents[i], height: sizes[i] }));
   });
-  protected readonly weekTotal = computed(() => this.week().reduce((sum, day) => sum + day.cents, 0));
+  weekTotal = computed(() => this.week().reduce((sum, day) => sum + day.cents, 0));
 
   // Gespaard dit jaar
-  protected readonly year = computed(() => this.clock.today().slice(0, 4));
-  protected readonly savedPerMonth = computed(() => {
+  year = computed(() => this.clock.today().slice(0, 4));
+  savedPerMonth = computed(() => {
     const savings = this.sheets.savings();
     return monthsOfYear(this.year()).map((month) => ({
       label: monthName(month)[0].toUpperCase(), cents: total(savings.filter((o) => monthOf(o.date) === month), 'expense'), isNow: month === this.clock.month(),
     }));
   });
-  protected readonly saved = computed(() => this.savedPerMonth().reduce((sum, month) => sum + month.cents, 0));
+  saved = computed(() => this.savedPerMonth().reduce((sum, month) => sum + month.cents, 0));
 
   // De verdeling van de uitgaven
-  protected readonly shares = computed(() => threeAndRest(this.list()));
-  protected readonly categoryCount = computed(() => breakdown(this.list()).length);
+  shares = computed(() => threeAndRest(this.list()));
+  categoryCount = computed(() => breakdown(this.list()).length);
 
   // Wat er het laatst gebeurde, tot en met vandaag, van deze en de vorige maand
-  protected readonly latest = computed(() => {
+  latest = computed(() => {
     const today = this.clock.today();
     const month = this.clock.month();
     const recent = [...this.ledger.occurrencesOf(month), ...this.ledger.occurrencesOf(addMonths(month, -1))].filter((o) => o.date <= today);
@@ -130,23 +138,27 @@ export class Home implements OnInit {
   });
 
   // De 4 bedragen in de tegels zijn altijd even groot: het langste bepaalt de maat
-  protected readonly longest = computed(() => Math.max(...[this.income(), this.expense(), this.weekTotal(), this.saved()].map((cents) => euro(cents).length)));
+  longest = computed(() => Math.max(...[this.income(), this.expense(), this.weekTotal(), this.saved()].map((cents) => euro(cents).length)));
 
   // Op Home begint Maand opnieuw bij de maand van vandaag
   ngOnInit() {
     this.view.chosenMonth.set(this.clock.month());
   }
 
-  protected shade(index: number) {
+  shade(index: number) {
     return `var(--${SHADES[index]})`;
   }
-  protected flex(share: Share) {
+  flex(share: Share) {
     return Math.max(share.cents / this.expense(), 0.02);
   }
-  protected openAll() {
+  openAll() {
     this.sheets.openAllCategories({ month: this.clock.month(), wholeYear: false });
   }
-  protected openShare(share: Share) {
-    if (share.category) this.sheets.openCategory(share.category, { month: this.clock.month(), wholeYear: false }); else this.openAll();
+  openShare(share: Share) {
+    if (share.category) {
+      this.sheets.openCategory(share.category, { month: this.clock.month(), wholeYear: false });
+    } else {
+      this.openAll();
+    }
   }
 }

@@ -14,7 +14,9 @@ export const PASSWORD_PARTS = [
 export function passwordProblem(password: string): string {
   const short = MIN_PASSWORD - password.length;
   const missing = PASSWORD_PARTS.filter((part) => !part.isIn(password)).map((part) => part.name);
-  if (short > 0) missing.unshift(short === 1 ? '1 teken' : `${short} tekens`);
+  if (short > 0) {
+    missing.unshift(short === 1 ? '1 teken' : `${short} tekens`);
+  }
   const last = missing.pop();
   return last ? `Nog nodig: ${missing.length ? `${missing.join(', ')} en ` : ''}${last}` : '';
 }
@@ -26,10 +28,18 @@ const EASY = /wachtwoord|paswoord|passwoord|password|welkom|geheim|qwert|azert|g
 // Zwak, goed of sterk, met een korte hint. De voorwaarden zijn verplicht, de sterkte is enkel een raad.
 export function passwordStrength(password: string, known: string[] = []): { level: string; hint: string } {
   const short = MIN_PASSWORD - password.length;
-  if (!password) return { level: `Minstens ${MIN_PASSWORD} tekens`, hint: '' };
-  if (short > 0) return { level: 'Zwak', hint: `Nog ${short} ${short === 1 ? 'teken' : 'tekens'}` };
-  if (passwordProblem(password)) return { level: 'Zwak', hint: 'Nog niet volledig' };
+  if (!password) {
+    return { level: `Minstens ${MIN_PASSWORD} tekens`, hint: '' };
+  }
+  if (short > 0) {
+    return { level: 'Zwak', hint: `Nog ${short} ${short === 1 ? 'teken' : 'tekens'}` };
+  }
+  if (passwordProblem(password)) {
+    return { level: 'Zwak', hint: 'Nog niet volledig' };
+  }
   const words = known.flatMap((text) => text.split('@')[0].toLowerCase().split(/[^\p{L}]+/u)).filter((word) => word.length > 2);
-  if (EASY.test(password) || words.some((word) => password.toLowerCase().includes(word))) return { level: 'Zwak', hint: 'Makkelijk te raden' };
+  if (EASY.test(password) || words.some((word) => password.toLowerCase().includes(word))) {
+    return { level: 'Zwak', hint: 'Makkelijk te raden' };
+  }
   return password.length < STRONG_FROM ? { level: 'Goed', hint: `Sterk vanaf ${STRONG_FROM} tekens` } : { level: 'Sterk', hint: 'Moeilijk te raden' };
 }

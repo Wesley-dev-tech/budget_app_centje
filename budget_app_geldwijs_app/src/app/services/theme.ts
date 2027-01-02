@@ -12,17 +12,17 @@ export const THEMES = {
 // Het thema van de gebruiker, in licht of donker, op <html>
 @Service()
 export class Theme {
-  private readonly account = inject(Account);
-  private readonly root = inject(DOCUMENT).documentElement;
+  private account = inject(Account);
+  private root = inject(DOCUMENT).documentElement;
   // Terwijl je kiest, kleurt de app al mee. Pas met Bewaren hoort de keuze bij het account.
-  readonly preview = signal<{ theme: ThemeCode; isDark: boolean } | null>(null);
-  private readonly chosen = computed(() => this.preview() ?? this.account.look());
-  readonly code = computed<ThemeCode>(() => this.chosen().theme);
-  readonly isDark = computed(() => this.chosen().isDark);
-  readonly paper = computed(() => THEMES[this.code()].paper);
+  preview = signal<{ theme: ThemeCode; isDark: boolean } | null>(null);
+  private chosen = computed(() => this.preview() ?? this.account.look());
+  code = computed<ThemeCode>(() => this.chosen().theme);
+  isDark = computed(() => this.chosen().isDark);
+  paper = computed(() => THEMES[this.code()].paper);
 
   // Volgt het account. Na het afmelden blijven de laatst gekozen kleuren staan.
-  private readonly follow = effect(() => {
+  private follow = effect(() => {
     this.root.dataset['theme'] = this.code();
     this.root.dataset['bsTheme'] = this.isDark() ? 'dark' : 'light';
   });

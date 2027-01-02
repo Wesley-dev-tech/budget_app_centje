@@ -1,5 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faCamera, faCheck, faEnvelope, faPen } from '@fortawesome/free-solid-svg-icons';
 import { ThemeCode } from '../../models/user';
 import { messageOf } from '../../services/api';
 import { Notices } from '../../services/notices';
@@ -10,17 +12,17 @@ import { Face } from '../face/face';
 // Het overzicht van Mijn gegevens: tegels om te wijzigen, het thema en de weergave. Met Bewaren gaat alles naar het account.
 @Component({
   selector: 'app-profile-overview',
-  imports: [Face, RouterLink],
+  imports: [FaIconComponent, Face, RouterLink],
   host: { style: 'display: contents' },
   template: `
     <div class="profieltegels">
       <div class="donker profielkaart">
         <app-face [photo]="draft.photo()" />
         <span><b>{{ draft.name() }}</b><small [style.--lengte]="draft.email().length || 1">{{ draft.email() }}</small></span>
-        <button type="button" class="rond" aria-label="Foto wijzigen" (click)="editPhoto(file)"><i class="fa-solid fa-camera"></i></button>
+        <button type="button" class="rond" aria-label="Foto wijzigen" (click)="editPhoto(file)"><fa-icon [icon]="faCamera" /></button>
       </div>
-      <button type="button" class="detailtegel" routerLink="/instellingen/gegevens/naam"><i class="fa-solid fa-pen"></i><small>Naam</small><b>Wijzigen</b></button>
-      <button type="button" class="detailtegel" routerLink="/instellingen/gegevens/email"><i class="fa-solid fa-envelope"></i><small>E-mailadres</small><b>Wijzigen</b></button>
+      <button type="button" class="detailtegel" routerLink="/instellingen/gegevens/naam"><fa-icon [icon]="faPen" /><small>Naam</small><b>Wijzigen</b></button>
+      <button type="button" class="detailtegel" routerLink="/instellingen/gegevens/email"><fa-icon [icon]="faEnvelope" /><small>E-mailadres</small><b>Wijzigen</b></button>
       <div class="detailtegel wisseltegel">
         <small>Thema</small>
         <div class="wissel" role="group" aria-label="Thema" [attr.data-stand]="theme.code() === 'olive' ? 1 : 0">
@@ -38,7 +40,7 @@ import { Face } from '../face/face';
       </div>
     </div>
     <div class="row g-2 venster-voet">
-      <div class="col"><button type="button" class="knop framboos" [disabled]="sending()" (click)="save()"><i class="fa-solid fa-check"></i>Bewaren</button></div>
+      <div class="col"><button type="button" class="knop framboos" [disabled]="sending()" (click)="save()"><fa-icon [icon]="faCheck" />Bewaren</button></div>
     </div>
     <input type="file" accept="image/*" hidden #file (change)="draft.choosePhoto(file)" />
   `
@@ -48,6 +50,11 @@ export class ProfileOverview {
   private notices = inject(Notices);
   draft = inject(ProfileDraft);
   theme = inject(Theme);
+
+  faCamera = faCamera;
+  faCheck = faCheck;
+  faEnvelope = faEnvelope;
+  faPen = faPen;
 
   THEMES = THEMES;
   CODES = Object.keys(THEMES) as ThemeCode[];

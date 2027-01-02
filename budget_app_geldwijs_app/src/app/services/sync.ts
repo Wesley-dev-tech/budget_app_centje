@@ -14,32 +14,38 @@ const BATCH = 200;
 // Zonder internet blijft alles in de wachtrij staan, tot er weer verbinding is.
 @Service()
 export class Sync {
-  private readonly ledger = inject(Ledger);
-  private readonly account = inject(Account);
-  private readonly notices = inject(Notices);
+  private ledger = inject(Ledger);
+  private account = inject(Account);
+  private notices = inject(Notices);
 
   private running: Promise<void> | null = null;
   private next: Promise<void> | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
-  readonly lastSync = signal<number>(readDevice('synced', 0));
+  lastSync = signal<number>(readDevice('synced', 0));
   // Gaat de aanmelding verloren, dan doet lock.ts de app op slot
-  readonly sessionLost = signal(0);
+  sessionLost = signal(0);
 
   constructor() {
     // Elke wijziging gaat kort daarna naar de API
     effect(() => {
-      if (this.ledger.queue().length && untracked(this.account.signedIn)) this.soon();
+      if (this.ledger.queue().length && untracked(this.account.signedIn)) {
+        this.soon();
+      }
     });
     addEventListener('online', () => this.soon());
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) this.soon();
+      if (!document.hidden) {
+        this.soon();
+      }
     });
   }
 
   soon() {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
-      if (this.account.signedIn()) this.run().catch(() => {});
+      if (this.account.signedIn()) {
+        this.run().catch(() => {});
+      }
     }, 400);
   }
 
@@ -85,7 +91,9 @@ export class Sync {
         await this.send(batch);
       } catch (error) {
         const refused = error instanceof ApiError && [400, 404, 409].includes(error.status);
-        if (!refused) throw error;
+        if (!refused) {
+          throw error;
+        }
         await this.sendOneByOne(batch);
       }
     }
@@ -117,12 +125,16 @@ export class Sync {
       try {
         await this.send([item]);
       } catch (error) {
-        if (!(error instanceof ApiError) || ![400, 404, 409].includes(error.status)) throw error;
+        if (!(error instanceof ApiError) || ![400, 404, 409].includes(error.status)) {
+          throw error;
+        }
         refused++;
         this.ledger.setQueue(this.ledger.queue().filter((key) => key !== `${item.kind}:${item.id}`));
       }
     }
-    if (refused) this.notices.error('Niet alles is bewaard', { lines: [`${refused} ${refused === 1 ? 'wijziging is' : 'wijzigingen zijn'} geweigerd.`, 'Kijk je laatste bedragen na.'] });
+    if (refused) {
+      this.notices.error('Niet alles is bewaard', { lines: [`${refused} ${refused === 1 ? 'wijziging is' : 'wijzigingen zijn'} geweigerd.`, 'Kijk je laatste bedragen na.'] });
+    }
   }
 
   // Wat online staat, met daarover wat hier nog in de wachtrij zit

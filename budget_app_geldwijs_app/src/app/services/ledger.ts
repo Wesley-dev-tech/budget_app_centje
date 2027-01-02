@@ -19,23 +19,23 @@ const UNKNOWN: Category = { id: '', typeCode: 'expense', name: 'Andere', icon: '
 // Wijzigingen gaan eerst naar het toestel en daarna naar de API (sync.ts). Zo werkt de app ook zonder internet.
 @Service()
 export class Ledger {
-  private readonly own = signal<LedgerData>(readDevice('data', EMPTY));
-  private readonly example = signal<LedgerData | null>(null);   // het voorbeeld staat apart en wordt nooit bewaard
+  private own = signal<LedgerData>(readDevice('data', EMPTY));
+  private example = signal<LedgerData | null>(null);   // het voorbeeld staat apart en wordt nooit bewaard
 
   // Wat nog naar de API moet: 'category:id' of 'transaction:id'
-  private readonly waiting = signal<string[]>(readDevice('queue', []));
-  readonly queue = this.waiting.asReadonly();
+  private waiting = signal<string[]>(readDevice('queue', []));
+  queue = this.waiting.asReadonly();
 
-  readonly isExample = computed(() => this.example() !== null);
-  readonly data = computed(() => this.example() ?? this.own());
-  readonly ownData = this.own.asReadonly();
-  readonly hasOwnTransactions = computed(() => this.own().transactions.length > 0);
+  isExample = computed(() => this.example() !== null);
+  data = computed(() => this.example() ?? this.own());
+  ownData = this.own.asReadonly();
+  hasOwnTransactions = computed(() => this.own().transactions.length > 0);
   // Zonder categorieen kan je niets invullen: dan zijn de gegevens nog niet opgehaald
-  readonly isReady = computed(() => this.data().categories.length > 0);
+  isReady = computed(() => this.data().categories.length > 0);
 
-  private readonly categoryById = computed(() => new Map(this.data().categories.map((c) => [c.id, c])));
+  private categoryById = computed(() => new Map(this.data().categories.map((c) => [c.id, c])));
   // De verrichtingen per maand, 1 keer berekend tot er iets wijzigt
-  private readonly cache = computed(() => {
+  private cache = computed(() => {
     this.data();
     return new Map<string, Occurrence[]>();
   });
@@ -60,12 +60,16 @@ export class Ledger {
   // Alle verrichtingen van een maand. Een vaste verrichting staat er zo vaak in als ze voorkomt.
   occurrencesOf(month: string): Occurrence[] {
     const known = this.cache().get(month);
-    if (known) return known;
+    if (known) {
+      return known;
+    }
     const list: Occurrence[] = [];
     for (const transaction of this.data().transactions) {
       const category = this.category(transaction.categoryId) ?? UNKNOWN;
       const start = transaction.date;
-      for (const date of datesIn(month, start, transaction.recurrence)) list.push({ ...transaction, category, start, date });
+      for (const date of datesIn(month, start, transaction.recurrence)) {
+        list.push({ ...transaction, category: category, start: start, date: date });
+      }
     }
     this.cache().set(month, list);
     return list;
@@ -83,8 +87,16 @@ export class Ledger {
     const transactions = new Map(before.transactions.map((t) => [t.id, t]));
     const write = (change: Change) => {
       if (change.kind === 'category') {
-        if (change.to) categories.set(change.id, change.to); else categories.delete(change.id);
-      } else if (change.to) transactions.set(change.id, change.to); else transactions.delete(change.id);
+        if (change.to) {
+          categories.set(change.id, change.to);
+        } else {
+          categories.delete(change.id);
+        }
+      } else if (change.to) {
+        transactions.set(change.id, change.to);
+      } else {
+        transactions.delete(change.id);
+      }
     };
     changes.forEach(write);
     // Een verwijderde categorie die door niets meer gebruikt wordt, mag nu echt weg. De API doet hetzelfde.
@@ -106,7 +118,9 @@ export class Ledger {
 
   // Alles vervangen door wat de API teruggeeft
   replace(data: LedgerData) {
-    if (JSON.stringify(data) !== JSON.stringify(this.own())) this.store(data);
+    if (JSON.stringify(data) !== JSON.stringify(this.own())) {
+      this.store(data);
+    }
   }
 
   setQueue(queue: string[]) {

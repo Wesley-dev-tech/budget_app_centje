@@ -40,9 +40,13 @@ export function wrap(text: string, size: number, font: Letters, max: number): st
       lines[lines.length - 1] = line;
       continue;
     }
-    if (lines.at(-1)) lines.push('');
+    if (lines.at(-1)) {
+      lines.push('');
+    }
     for (const c of word) {
-      if (widthOf(lines.at(-1) + c, size, font) > max) lines.push('');
+      if (widthOf(lines.at(-1) + c, size, font) > max) {
+        lines.push('');
+      }
       lines[lines.length - 1] += c;
     }
   }
@@ -81,7 +85,7 @@ function outline(x: number, y: number, width: number, height: number, radius: nu
 
 // y telt van boven naar onder
 export class Drawing {
-  readonly pages: Mark[][] = [];
+  pages: Mark[][] = [];
   private marks: Mark[] = [];
 
   select(page: Mark[]) {
@@ -99,7 +103,7 @@ export class Drawing {
   }
 
   circle(x: number, y: number, radius: number, color: Color) {
-    this.box(x - radius, y - radius, 2 * radius, 2 * radius, { color, radius });
+    this.box(x - radius, y - radius, 2 * radius, 2 * radius, { color: color, radius: radius });
   }
 
   // Een zachte schaduw rond een vlak: een paar doorschijnende randen over elkaar
@@ -119,13 +123,13 @@ export class Drawing {
   text(text: string, x: number, y: number, { size = 15, font = 'text', color = 'wijn', align = 'left', max = Infinity }: TextStyle = {}) {
     const fitted = Math.min(size, Math.floor(size * max / widthOf(text, size, font) * 10) / 10);
     const width = widthOf(text, fitted, font);
-    this.marks.push({ kind: 'text', x: round(align === 'right' ? x - width : align === 'center' ? x - width / 2 : x), y: round(y), text: clean(text), size: fitted, font, color });
+    this.marks.push({ kind: 'text', x: round(align === 'right' ? x - width : align === 'center' ? x - width / 2 : x), y: round(y), text: clean(text), size: fitted, font: font, color: color });
   }
 
   // Een icoon in het midden van een vakje van size op size
   icon(name: string, x: number, y: number, box: number, size: number, color: Color) {
     const [char, width] = ICON[name] ?? ICON['ellipsis'];
-    this.marks.push({ kind: 'text', x: round(x + (box - width * size / 1000) / 2), y: round(y + box / 2 + size * 0.375), text: char, size, font: 'icon', color });
+    this.marks.push({ kind: 'text', x: round(x + (box - width * size / 1000) / 2), y: round(y + box / 2 + size * 0.375), text: char, size: size, font: 'icon', color: color });
   }
 
   // De G met de wijzer
@@ -138,6 +142,6 @@ export class Drawing {
   }
 
   private path(steps: Step[], color: Color, line: number | null = null, alpha = 1) {
-    this.marks.push({ kind: 'path', steps: steps.map(([command, ...points]): Step => [command, ...points.map(round)]), line: line && round(line), color, alpha: +alpha.toFixed(3) });
+    this.marks.push({ kind: 'path', steps: steps.map(([command, ...points]): Step => [command, ...points.map(round)]), line: line && round(line), color: color, alpha: +alpha.toFixed(3) });
   }
 }

@@ -1,9 +1,12 @@
 import { Component, OnDestroy, OnInit, computed, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faArrowLeft, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Modal } from '../../directives/modal';
 import { UserAdmin, userIcon } from '../../services/user-admin';
 import { Users } from '../../services/users';
 import { View } from '../../services/view';
+import { iconOf } from '../../services/icons';
 
 interface Head {
   icon: string;
@@ -19,19 +22,19 @@ const STEPS = ['nieuw', 'code', 'uitnodiging'];
 // Bedragen van iemand anders staan hier nergens, want de API geeft die nooit door.
 @Component({
   selector: 'app-users-dialog',
-  imports: [Modal, RouterOutlet],
+  imports: [FaIconComponent, Modal, RouterOutlet],
   template: `
     <dialog class="venster blad" aria-labelledby="users-title" [appModal]="admin.isOpen()" (closed)="close()">
       <div class="venster-kop">
-        <span class="vak"><i class="fa-solid" [class]="'fa-' + head().icon"></i></span>
+        <span class="vak"><fa-icon [icon]="iconOf(head().icon)" /></span>
         <div class="tekst">
           <h2 id="users-title" tabindex="-1">{{ head().title }}</h2>
           <small role="status" [class.mis]="admin.errorMessage()">{{ admin.errorMessage() || head().text }}</small>
         </div>
         @if (head().canGoBack) {
-          <button type="button" class="rond" aria-label="Terug" (click)="admin.openList()"><i class="fa-solid fa-arrow-left"></i></button>
+          <button type="button" class="rond" aria-label="Terug" (click)="admin.openList()"><fa-icon [icon]="faArrowLeft" /></button>
         }
-        <button type="button" class="rond sluit" aria-label="Sluiten" (click)="close()"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" class="rond sluit" aria-label="Sluiten" (click)="close()"><fa-icon [icon]="faXmark" /></button>
       </div>
       <router-outlet />
     </dialog>
@@ -42,6 +45,10 @@ export class UsersDialog implements OnInit, OnDestroy {
   private users = inject(Users);
   private view = inject(View);
   admin = inject(UserAdmin);
+
+  faArrowLeft = faArrowLeft;
+  faXmark = faXmark;
+  iconOf = iconOf;
 
   // De kop hoort bij de stap in het adres: gebruikers, gebruikers/nieuw, gebruikers/:id, ...
   head = computed<Head>(() => {

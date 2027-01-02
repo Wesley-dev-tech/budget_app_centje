@@ -1,16 +1,18 @@
 import { Component, inject } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Modal } from '../../directives/modal';
 import { Notices } from '../../services/notices';
+import { iconOf } from '../../services/icons';
 
 // De melding in het midden van het scherm. Elke melding in de app ziet er zo uit: een icoon, een titel en de tekst, elke zin op een regel. Ze sluit enkel met een knop.
 @Component({
   selector: 'app-notice',
-  imports: [Modal],
+  imports: [FaIconComponent, Modal],
   template: `
     <dialog class="venster bericht" aria-labelledby="notice-title" aria-describedby="notice-text" [appModal]="notices.current() !== null" [mustAnswer]="true" (closed)="notices.close()">
       @if (notices.current(); as notice) {
         <div class="berichtvak">
-          <span class="berichtlogo"><i class="fa-solid" [class]="'fa-' + notice.icon"></i></span>
+          <span class="berichtlogo"><fa-icon [icon]="iconOf(notice.icon)" /></span>
           <h2 id="notice-title" tabindex="-1">{{ notice.title }}</h2>
           <p id="notice-text">@if (notice.text.amount) { <b>{{ notice.text.amount }}</b> } @for (line of notice.text.lines; track $index) { <span>{{ line }}</span> }</p>
         </div>
@@ -23,9 +25,11 @@ import { Notices } from '../../services/notices';
   `,
 })
 export class NoticeDialog {
-  protected readonly notices = inject(Notices);
+  notices = inject(Notices);
 
-  protected choose(run: () => void) {
+  iconOf = iconOf;
+
+  choose(run: () => void) {
     this.notices.close();
     run();
   }

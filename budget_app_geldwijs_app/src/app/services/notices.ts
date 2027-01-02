@@ -19,21 +19,21 @@ const nothing = () => {};
 // De melding in het midden van het scherm: overal in de app hetzelfde venster. Ze blijft staan tot je op een knop tikt.
 @Service()
 export class Notices {
-  readonly current = signal<Notice | null>(null);
+  current = signal<Notice | null>(null);
 
   success(title: string, text: NoticeText, undo?: () => void) {
     this.current.set({
-      title, text, icon: 'check', confirm: { label: 'Oké', run: nothing },
+      title: title, text: text, icon: 'check', confirm: { label: 'Oké', run: nothing },
       cancel: undo ? { label: 'Ongedaan maken', run: undo } : null,
     });
   }
 
   error(title: string, text: NoticeText) {
-    this.current.set({ title, text, icon: 'exclamation', confirm: { label: 'Oké', run: nothing }, cancel: null });
+    this.current.set({ title: title, text: text, icon: 'exclamation', confirm: { label: 'Oké', run: nothing }, cancel: null });
   }
 
   ask(title: string, text: NoticeText, label: string, run: () => void, cancel = nothing) {
-    this.current.set({ title, text, icon: 'exclamation', confirm: { label, run }, cancel: { label: 'Annuleren', run: cancel } });
+    this.current.set({ title: title, text: text, icon: 'exclamation', confirm: { label: label, run: run }, cancel: { label: 'Annuleren', run: cancel } });
   }
 
   close() {

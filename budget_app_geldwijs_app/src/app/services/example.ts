@@ -9,9 +9,9 @@ import { Ledger, sortCategories } from './ledger';
 // Het voorbeeld voor wie nog niets invulde. Het staat apart van de eigen gegevens en wordt nooit bewaard.
 @Service()
 export class Example {
-  private readonly ledger = inject(Ledger);
-  private readonly clock = inject(Clock);
-  private readonly router = inject(Router);
+  private ledger = inject(Ledger);
+  private clock = inject(Clock);
+  private router = inject(Router);
 
   start() {
     const standard = this.ledger.ownData().categories.filter((c) => c.isStandard);
@@ -33,10 +33,12 @@ function makeExample(standard: Category[], today: string) {
 
   const put = (type: TypeCode, category: string, description: string, amount: number, date: string, frequencyCode: 'week' | 'month' | null = null) => {
     const found = categories.find((c) => c.typeCode === type && c.name === category);
-    if (!found) return;
-    const recurrence: Recurrence | null = frequencyCode && { frequencyCode, dayOfMonth: frequencyCode === 'month' ? dayOf(date) : null, endDate: null };
+    if (!found) {
+      return;
+    }
+    const recurrence: Recurrence | null = frequencyCode && { frequencyCode: frequencyCode, dayOfMonth: frequencyCode === 'month' ? dayOf(date) : null, endDate: null };
     const id = 'voorbeeld-' + String(transactions.length).padStart(3, '0');
-    transactions.push({ id, categoryId: found.id, amountCents: Math.round(amount * 100), description, date, recurrence, createdAt: id });
+    transactions.push({ id: id, categoryId: found.id, amountCents: Math.round(amount * 100), description: description, date: date, recurrence: recurrence, createdAt: id });
   };
 
   put('income', 'Uitkering', '', 1650, start + '-04', 'month');
@@ -54,9 +56,15 @@ function makeExample(standard: Category[], today: string) {
     put('expense', 'Horeca', 'Lunch met vriendin', 27.5 + i, day(11));
     put('expense', 'Verzorging', i % 2 ? 'Kapper' : 'Make-up', i % 2 ? 58 : 34.95, day(18));
     put('expense', 'Huisdier', 'Kattenvoer', 31.2, day(9));
-    if (extraSavings[i]) put('expense', 'Sparen', 'Extra gespaard', extraSavings[i], day(8));
-    if (i % 2) put('expense', 'Gezondheid', 'Apotheek', 18.75, day(12));
-    if (i === 2) put('expense', 'Shoppen', 'Winterjas', 129.95, day(20));
+    if (extraSavings[i]) {
+      put('expense', 'Sparen', 'Extra gespaard', extraSavings[i], day(8));
+    }
+    if (i % 2) {
+      put('expense', 'Gezondheid', 'Apotheek', 18.75, day(12));
+    }
+    if (i === 2) {
+      put('expense', 'Shoppen', 'Winterjas', 129.95, day(20));
+    }
     if (i === 4) {
       put('expense', 'Shoppen', 'Nieuwe laptop', 899, day(24));
       put('income', 'Cadeau', 'Verjaardag', 100, day(17));
@@ -76,5 +84,5 @@ function makeExample(standard: Category[], today: string) {
     [['Horeca', 'Lunch', 18.5]], [['Verzorging', 'Kapper', 38]], [['Boodschappen', 'Supermarkt', 56.3], ['Shoppen', 'Sjaal', 19.95]], [['Vrije tijd', 'Bioscoop', 24], ['Horeca', 'IJsje', 5.4]],
   ];
   days.forEach((list, i) => list.forEach(([category, description, amount]) => put('expense', category, description, amount, addDays(monday, i - 7))));
-  return { categories, transactions };
+  return { categories: categories, transactions: transactions };
 }

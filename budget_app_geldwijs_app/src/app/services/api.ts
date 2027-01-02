@@ -3,7 +3,7 @@ import { request } from '../platform/platform';
 
 // Een fout van de API, met haar Nederlandse melding. Status 0: geen verbinding.
 export class ApiError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(public status: number, message: string) {
     super(message);
   }
 }
@@ -29,7 +29,7 @@ export async function api<T = null>(path: string, options: RequestInit = {}): Pr
 
 // Hetzelfde, maar met een JSON-body (voor POST, PUT en DELETE)
 export function sendJson<T = null>(method: string, path: string, body: object): Promise<T> {
-  return api<T>(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return api<T>(path, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 }
 
 // De melding voor de gebruiker, ook bij een fout die we niet verwachten

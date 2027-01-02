@@ -44,7 +44,7 @@ export function weeksOf(month: string) {
   for (let from = month + '-01'; from <= end;) {
     const sunday = addDays(from, 6 - weekday(from));
     const to = sunday < end ? sunday : end;
-    weeks.push({ from, to });
+    weeks.push({ from: from, to: to });
     from = addDays(to, 1);
   }
   return weeks;

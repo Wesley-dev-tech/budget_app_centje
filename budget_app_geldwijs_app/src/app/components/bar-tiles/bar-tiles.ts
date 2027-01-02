@@ -24,7 +24,7 @@ export interface BarTile {
   `,
 })
 export class BarTiles {
-  readonly tiles = input.required<BarTile[]>();
-  readonly chosen = output<string>();
-  protected readonly plain = plain;
+  tiles = input.required<BarTile[]>();
+  chosen = output<string>();
+  plain = plain;
 }

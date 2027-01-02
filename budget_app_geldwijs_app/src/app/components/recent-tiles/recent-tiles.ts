@@ -1,7 +1,9 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { Occurrence } from '../../models/transaction';
 import { Line } from '../../services/groups';
 import { PageDots } from '../page-dots/page-dots';
+import { iconOf } from '../../services/icons';
 
 const COLUMNS = 3;
 const TILE_HEIGHT = 58;   // zo hoog is een tegel minstens
@@ -11,7 +13,7 @@ const GAP = 7;
 // De tegels zijn altijd even groot, ook als er nog maar een paar verrichtingen zijn.
 @Component({
   selector: 'app-recent-tiles',
-  imports: [PageDots],
+  imports: [FaIconComponent, PageDots],
   host: { class: 'recent' },
   template: `
     <div class="recentbladen rolt" #row (scroll)="update()">
@@ -19,7 +21,7 @@ const GAP = 7;
         <div class="recentblad" [style.--rijen]="rows()">
           @for (line of tiles; track line.occurrence.id + line.occurrence.date) {
             <button type="button" class="tegel" (click)="chosen.emit(line.occurrence)">
-              <small><i class="fa-solid" [class]="'fa-' + line.icon"></i>{{ line.detail }}</small><span>{{ line.title }}</span><b [class.in]="line.occurrence.category.typeCode === 'income'">{{ line.amount }}</b>
+              <small><fa-icon [icon]="iconOf(line.icon)" />{{ line.detail }}</small><span>{{ line.title }}</span><b [class.in]="line.occurrence.category.typeCode === 'income'">{{ line.amount }}</b>
             </button>
           }
         </div>
@@ -29,13 +31,16 @@ const GAP = 7;
   `,
 })
 export class RecentTiles {
-  readonly lines = input.required<Line[]>();
-  readonly chosen = output<Occurrence>();
-  private readonly row = viewChild.required<ElementRef<HTMLElement>>('row');
-  protected readonly page = signal(0);
-  protected readonly rows = signal(2);   // hoeveel rijen er in het kader passen
+  lines = input.required<Line[]>();
+  chosen = output<Occurrence>();
+  private row = viewChild.required<ElementRef<HTMLElement>>('row');
 
-  protected readonly pages = computed(() => {
+  iconOf = iconOf;
+
+  page = signal(0);
+  rows = signal(2);   // hoeveel rijen er in het kader passen
+
+  pages = computed(() => {
     const size = this.rows() * COLUMNS;
     return Array.from({ length: Math.ceil(this.lines().length / size) }, (_, i) => this.lines().slice(i * size, (i + 1) * size));
   });
@@ -52,7 +57,7 @@ export class RecentTiles {
     });
   }
 
-  protected update() {
+  update() {
     const row = this.row().nativeElement;
     this.page.set(Math.round(row.scrollLeft / row.clientWidth));
   }

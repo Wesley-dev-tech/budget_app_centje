@@ -4,9 +4,9 @@ import { monthOf, todayText } from './dates';
 // De dag van vandaag. Ze verspringt om middernacht vanzelf, en klopt meteen weer als je naar de app terugkeert.
 @Service()
 export class Clock {
-  private readonly date = signal(todayText());
-  readonly today = this.date.asReadonly();
-  readonly month = computed(() => monthOf(this.date()));
+  private date = signal(todayText());
+  today = this.date.asReadonly();
+  month = computed(() => monthOf(this.date()));
 
   constructor() {
     const update = () => this.date.set(todayText());

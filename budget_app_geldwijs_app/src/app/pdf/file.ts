@@ -11,7 +11,9 @@ import titleFont from './title.ttf';
 // De breedte van de iconen op de plaats van hun teken, van teken 32 tot 255
 const iconWidths = () => {
   const widths: number[] = Array(224).fill(0);
-  for (const [char, width] of Object.values(ICON)) widths[char.charCodeAt(0) - 32] = width;
+  for (const [char, width] of Object.values(ICON)) {
+    widths[char.charCodeAt(0) - 32] = width;
+  }
   return widths;
 };
 const FONTS: { key: Font; name: string; bytes: Uint8Array; widths: () => number[] }[] = [
@@ -45,7 +47,9 @@ const alphaName = (alpha: number) => 'a' + Math.round(alpha * 1000);
 
 function binary(bytes: Uint8Array) {
   let text = '';
-  for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  for (let i = 0; i < bytes.length; i += 8192) {
+    text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  }
   return text;
 }
 const stream = (content: string, extra = '') => `<< /Length ${content.length}${extra} >>\nstream\n${content}\nendstream`;

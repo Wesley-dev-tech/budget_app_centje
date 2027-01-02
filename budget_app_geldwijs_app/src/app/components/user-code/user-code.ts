@@ -1,4 +1,6 @@
 import { Component, OnInit, computed, inject } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faClock, faKey, faUser, faUserShield } from '@fortawesome/free-solid-svg-icons';
 import { APP_NAME } from '../../services/brand';
 import { copyText, shareText } from '../../services/share';
 import { UserAdmin, roleName } from '../../services/user-admin';
@@ -6,6 +8,7 @@ import { UserAdmin, roleName } from '../../services/user-admin';
 // De code om door te geven, met hoelang ze werkt. Ze staat hier maar 1 keer: in de database staat enkel de hash.
 @Component({
   selector: 'app-user-code',
+  imports: [FaIconComponent],
   host: { style: 'display: contents' },
   template: `
     @if (admin.given(); as given) {
@@ -15,13 +18,13 @@ import { UserAdmin, roleName } from '../../services/user-admin';
         <small>De code staat hier maar 1 keer</small>
       </div>
       <div class="codetegels">
-        <div class="detailtegel"><i class="fa-solid fa-clock"></i><b>{{ validity() }}</b><small>Geldig</small></div>
+        <div class="detailtegel"><fa-icon [icon]="faClock" /><b>{{ validity() }}</b><small>Geldig</small></div>
         @if (given.role) {
           <div class="detailtegel">
-            <i class="fa-solid" [class]="given.role === 'superadmin' ? 'fa-user-shield' : 'fa-user'"></i><b>{{ roleName(given.role) }}</b><small>Rol</small>
+            <fa-icon [icon]="given.role === 'superadmin' ? faUserShield : faUser" /><b>{{ roleName(given.role) }}</b><small>Rol</small>
           </div>
         } @else {
-          <div class="detailtegel"><i class="fa-solid fa-key"></i><b>1 keer</b><small>Te gebruiken</small></div>
+          <div class="detailtegel"><fa-icon [icon]="faKey" /><b>1 keer</b><small>Te gebruiken</small></div>
         }
       </div>
       <div class="row g-2 venster-voet">
@@ -33,6 +36,11 @@ import { UserAdmin, roleName } from '../../services/user-admin';
 })
 export class UserCode implements OnInit {
   admin = inject(UserAdmin);
+
+  faClock = faClock;
+  faKey = faKey;
+  faUser = faUser;
+  faUserShield = faUserShield;
 
   roleName = roleName;
 

@@ -20,21 +20,23 @@ export interface FixedAmount {
 // De vaste bedragen die nog niet gestopt zijn
 @Service()
 export class Fixed {
-  private readonly ledger = inject(Ledger);
-  private readonly clock = inject(Clock);
+  private ledger = inject(Ledger);
+  private clock = inject(Clock);
 
-  readonly type = signal<TypeCode>('expense');   // wat de pop-up toont
-  readonly monthName = computed(() => monthName(this.clock.month()));
-  readonly all = computed(() => this.build());
-  readonly list = computed(() => this.all().filter((fixed) => fixed.next.category.typeCode === this.type()));
-  readonly total = computed(() => this.list().reduce((sum, fixed) => sum + fixed.cents, 0));
+  type = signal<TypeCode>('expense');   // wat de pop-up toont
+  monthName = computed(() => monthName(this.clock.month()));
+  all = computed(() => this.build());
+  list = computed(() => this.all().filter((fixed) => fixed.next.category.typeCode === this.type()));
+  total = computed(() => this.list().reduce((sum, fixed) => sum + fixed.cents, 0));
 
   private build(): FixedAmount[] {
     const today = this.clock.today();
     // Een reeks kan in stukken bewaard zijn, als 1 keer apart gewijzigd is (series.ts). Die stukken horen hier samen.
     const series = new Map<string, string[]>();
     for (const { id, categoryId, description, amountCents, date, recurrence } of this.ledger.data().transactions) {
-      if (!recurrence) continue;
+      if (!recurrence) {
+        continue;
+      }
       const day = recurrence.dayOfMonth ?? formatDate(date, { weekday: 'long' });
       const key = [categoryId, description, amountCents, recurrence.frequencyCode, day].join('|');
       series.set(key, [...(series.get(key) ?? []), id]);
@@ -50,7 +52,10 @@ export class Fixed {
   private toFixed(key: string, ids: string[], today: string) {
     const now = this.timesIn(this.clock.month(), ids);
     const next = this.nextTime(ids, today) ?? now.at(-1);
-    if (!next) return null;   // er komt niets meer en deze maand was er ook niets
+    // er komt niets meer en deze maand was er ook niets
+    if (!next) {
+      return null;
+    }
     const { amountCents, category, description, recurrence } = next;
     const rule = recurrence!;
     const short = (date: string) => formatDate(date, { day: 'numeric', month: 'short' }).replace('.', '');
@@ -58,12 +63,12 @@ export class Fixed {
     const note = now.length > 1 ? `${now.length} x ${plain(amountCents)}` : !now.length ? `vanaf ${short(next.date)}` : end ? `tot ${short(end)}` : '';
     const cents = now.length * amountCents;
     const fixed: FixedAmount = {
-      key, next, cents, note,
+      key: key, next: next, cents: cents, note: note,
       title: description || category.name,
       rhythm: rule.frequencyCode === 'week' ? `Elke week op ${formatDate(next.date, { weekday: 'long' })}` : `Elke maand op de ${rule.dayOfMonth}e`,
       amount: `${category.typeCode === 'income' ? '+' : '-'} ${plain(cents || amountCents)}`,
     };
-    return { fixed, first: now[0]?.date ?? next.date };
+    return { fixed: fixed, first: now[0]?.date ?? next.date };
   }
 
   private timesIn(month: string, ids: string[]) {

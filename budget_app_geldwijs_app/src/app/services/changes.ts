@@ -6,8 +6,8 @@ import { NoticeText, Notices } from './notices';
 // Voert wijzigingen uit en toont de melding, met de mogelijkheid om ze ongedaan te maken
 @Service()
 export class Changes {
-  private readonly ledger = inject(Ledger);
-  private readonly notices = inject(Notices);
+  private ledger = inject(Ledger);
+  private notices = inject(Notices);
 
   // Zonder titel komt er geen melding. Geeft terug of het gelukt is.
   // De tekst van de melding wordt pas na de wijziging bepaald, zo klopt ze ook na ongedaan maken.
@@ -21,11 +21,16 @@ export class Changes {
       return false;
     }
     const undo = () => {
-      if (this.ledger.isExample() !== example) return;   // intussen van of naar het voorbeeld gegaan
+      // intussen van of naar het voorbeeld gegaan
+      if (this.ledger.isExample() !== example) {
+        return;
+      }
       const reversed = done.map((c) => ({ ...c, from: c.to, to: c.from }) as Change).reverse();
       this.perform(reversed, 'Ongedaan gemaakt', text, false);
     };
-    if (title) this.notices.success(title, text(), canUndo ? undo : undefined);
+    if (title) {
+      this.notices.success(title, text(), canUndo ? undo : undefined);
+    }
     return true;
   }
 }

@@ -33,13 +33,15 @@ function toLine(occurrence: Occurrence, options: Options): Line {
   const detail = [day, options.category && description ? category.name : ''].filter(Boolean).join(', ');
   const rhythm = recurrence && options.rhythm ? (recurrence.frequencyCode === 'week' ? 'Elke week' : 'Elke maand') : '';
   const sign = options.withoutSign ? '' : category.typeCode === 'income' ? '+ ' : '- ';
-  return { occurrence, icon: category.icon, title: description || category.name, detail: detail || rhythm, amount: sign + plain(amountCents) };
+  return { occurrence: occurrence, icon: category.icon, title: description || category.name, detail: detail || rhythm, amount: sign + plain(amountCents) };
 }
 
 function group(list: Occurrence[], keyOf: (o: Occurrence) => string, titleOf: (key: string) => string, totalOf: (list: Occurrence[]) => string, options: Options): Group[] {
   const groups = new Map<string, Occurrence[]>();
-  for (const o of list) groups.set(keyOf(o), [...(groups.get(keyOf(o)) ?? []), o]);
-  return [...groups].map(([key, items]) => ({ key, title: titleOf(key), total: totalOf(items), lines: items.map((o) => toLine(o, options)) }));
+  for (const o of list) {
+    groups.set(keyOf(o), [...(groups.get(keyOf(o)) ?? []), o]);
+  }
+  return [...groups].map(([key, items]) => ({ key: key, title: titleOf(key), total: totalOf(items), lines: items.map((o) => toLine(o, options)) }));
 }
 
 // Bij 1 bedrag is een totaal overbodig

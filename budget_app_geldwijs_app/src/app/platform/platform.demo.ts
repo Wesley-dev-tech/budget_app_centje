@@ -34,7 +34,7 @@ const STANDARD: Category[] = ([
   ['income', 'Cadeau', 'gift'], ['income', 'Terugbetaling', 'rotate-left'], ['income', 'Uitkering', 'building-columns'],
   ['expense', 'Boodschappen', 'basket-shopping'], ['expense', 'Gezondheid', 'heart-pulse'], ['expense', 'Horeca', 'utensils'], ['expense', 'Huishoudhulp', 'house-chimney-user'],
   ['expense', 'Shoppen', 'bag-shopping'], ['expense', 'Sparen', 'piggy-bank'], ['expense', 'Vervoer', 'car'], ['expense', 'Verzorging', 'spray-can-sparkles'], ['expense', 'Vrije tijd', 'champagne-glasses'],
-] as const).map(([typeCode, name, icon]) => ({ id: 'standaard-' + name.toLowerCase().replace(' ', ''), typeCode, name, icon, archived: false, isStandard: true, isSavings: name === 'Sparen' }));
+] as const).map(([typeCode, name, icon]) => ({ id: 'standaard-' + name.toLowerCase().replace(' ', ''), typeCode: typeCode, name: name, icon: icon, archived: false, isStandard: true, isSavings: name === 'Sparen' }));
 
 let collection: Collection | null = null;
 let downloads: { save(file: { filename: string; data: Blob }): Promise<unknown> } | null = null;
@@ -47,16 +47,20 @@ const device = new Map<string, string>();
 const SAVED_KEYS = ['geldwijs-account', 'geldwijs-user', 'geldwijs-pending', 'geldwijs-theme'];
 function saveDevice() {
   const values = Object.fromEntries(SAVED_KEYS.filter((key) => device.has(key)).map((key) => [key, device.get(key)]));
-  collection?.doc('toestel').set({ kind: 'device', values }).catch(() => {});
+  collection?.doc('toestel').set({ kind: 'device', values: values }).catch(() => {});
 }
 export const deviceStorage = (): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> => ({
   getItem: (key) => device.get(key) ?? null,
   setItem: (key, value) => {
     device.set(key, value);
-    if (SAVED_KEYS.includes(key)) saveDevice();
+    if (SAVED_KEYS.includes(key)) {
+      saveDevice();
+    }
   },
   removeItem: (key) => {
-    if (device.delete(key) && SAVED_KEYS.includes(key)) saveDevice();
+    if (device.delete(key) && SAVED_KEYS.includes(key)) {
+      saveDevice();
+    }
   },
 });
 
@@ -64,12 +68,12 @@ export const deviceStorage = (): Pick<Storage, 'getItem' | 'setItem' | 'removeIt
 function readOld(id: string, old: Record<string, any>) {
   const typeCode = old['soort'] === 'in' ? 'income' : 'expense';
   if (old['type'] === 'cat') {
-    categories.set(id, { id, typeCode, name: old['naam'], icon: old['icoon'], archived: !!old['weg'], isStandard: false, isSavings: false });
+    categories.set(id, { id: id, typeCode: typeCode, name: old['naam'], icon: old['icoon'], archived: !!old['weg'], isStandard: false, isSavings: false });
   } else if (typeof old['centen'] === 'number') {
     const standard = STANDARD.find((c) => c.id === 'standaard-' + old['cat']);
     const weekly = old['ritme'] === 'week';
     transactions.set(id, {
-      id, categoryId: standard?.id ?? old['cat'], amountCents: old['centen'], description: old['oms'] ?? '', date: old['datum'], createdAt: id,
+      id: id, categoryId: standard?.id ?? old['cat'], amountCents: old['centen'], description: old['oms'] ?? '', date: old['datum'], createdAt: id,
       recurrence: old['vast'] ? { frequencyCode: weekly ? 'week' : 'month', dayOfMonth: weekly ? null : old['dag'], endDate: old['tot'] ? (weekly ? old['tot'] : dayInMonth(old['tot'], 31)) : null } : null,
     });
   }
@@ -79,22 +83,34 @@ const oldSecret = (old: { zout: string; hash: string } | null): Secret | null =>
 
 export async function prepare(): Promise<void> {
   const claude = (window as any).claude;
-  if (!claude?.use) return;
+  if (!claude?.use) {
+    return;
+  }
   claude.use('downloads').then((d: typeof downloads) => (downloads = d)).catch(() => {});
   const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
   const id = await user?.id();
-  if (!db || !id) return;
+  if (!db || !id) {
+    return;
+  }
   collection = db.collection('data/users/' + id) as Collection;
   const docs = (await collection.get()).docs.map((d) => ({ id: d.id, data: d.data() }));
   for (const { id, data } of docs) {
-    if (data['kind'] === 'category') categories.set(id, data['value']);
-    else if (data['kind'] === 'transaction') transactions.set(id, data['value']);
-    else if (data['kind'] === 'profile') profile = { ...data } as Profile;
-    else if (data['kind'] === 'device') Object.entries(data['values']).forEach(([key, value]) => device.set('geldwijs-' + key.slice(key.indexOf('-') + 1), value as string));   // de app had eerst een andere naam
-    else readOld(id, data);
+    if (data['kind'] === 'category') {
+      categories.set(id, data['value']);
+    } else if (data['kind'] === 'transaction') {
+      transactions.set(id, data['value']);
+    } else if (data['kind'] === 'profile') {
+      profile = { ...data } as Profile;
+    } else if (data['kind'] === 'device') {
+      Object.entries(data['values']).forEach(([key, value]) => device.set('geldwijs-' + key.slice(key.indexOf('-') + 1), value as string));
+    } else {
+      readOld(id, data);
+    }
   }
   // Afgemeld in een vorige testversie, die het thema nog niet onthield
-  if (profile && !device.has('geldwijs-theme')) device.set('geldwijs-theme', JSON.stringify({ theme: profile.themeCode ?? 'pink', isDark: profile.isDark ?? false }));
+  if (profile && !device.has('geldwijs-theme')) {
+    device.set('geldwijs-theme', JSON.stringify({ theme: profile.themeCode ?? 'pink', isDark: profile.isDark ?? false }));
+  }
   const account = docs.find((d) => d.id === 'account')?.data;
   if (!profile && account && account['ww']) {
     profile = { kind: 'profile', email: account['mail'], name: account['naam'], avatar: account['foto'] ?? '', avatarVersion: account['foto'] ? 'vorige' : null, password: oldSecret(account['ww'])! };
@@ -109,15 +125,15 @@ export async function prepare(): Promise<void> {
 }
 
 // ---------- de API ----------
-const reply = (status: number, body: unknown = null) => new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-const refuse = (status: number, error: string) => reply(status, { error });
+const reply = (status: number, body: unknown = null) => new Response(status === 204 ? null : JSON.stringify(body), { status: status, headers: { 'Content-Type': 'application/json' } });
+const refuse = (status: number, error: string) => reply(status, { error: error });
 const saveProfile = async (change: Partial<Profile>) => {
   profile = { kind: 'profile', email: '', name: '', avatar: '', avatarVersion: null, password: { salt: '', hash: '' }, ...profile, ...change };
   await collection?.doc('profiel').set(profile);
 };
 const put = (kind: 'category' | 'transaction', id: string, value: object | null) => {
   const doc = collection?.doc(id);
-  return value ? doc?.set({ kind, value }) : doc?.delete();
+  return value ? doc?.set({ kind: kind, value: value }) : doc?.delete();
 };
 
 // ---------- de gebruikers: verzonnen, enkel om het beheer te tonen ----------
@@ -140,23 +156,29 @@ function randomCode() {
 }
 async function newRecoveryCode() {
   const recoveryCode = randomCode();
-  await saveProfile({ recoveryCode });
+  await saveProfile({ recoveryCode: recoveryCode });
   return recoveryCode;
 }
 
 async function manageUser(method: string, id: string, body: { roleCode: RoleCode; password: string; confirmKey: string }): Promise<Response> {
   const users = otherUsers();
   if (method === 'DELETE') {
-    if (body.confirmKey !== DEMO_KEY) return refuse(400, NOT_CONFIRMED);
+    if (body.confirmKey !== DEMO_KEY) {
+      return refuse(400, NOT_CONFIRMED);
+    }
     await saveProfile({ users: users.filter((u) => u.id !== id) });
     return reply(204);
   }
   if (method === 'POST') {
-    if (!await matches(body.password, profile!.password)) return refuse(400, 'Je huidige wachtwoord klopt niet');
+    if (!await matches(body.password, profile!.password)) {
+      return refuse(400, 'Je huidige wachtwoord klopt niet');
+    }
     return reply(200, { code: randomCode(), expiresAt: inDays(1 / 24) });
   }
   const changed = listUsers().map((u) => (u.id === id ? { ...u, roleCode: body.roleCode } : u));
-  if (!changed.some((u) => u.roleCode === 'superadmin')) return refuse(409, 'Er moet minstens 1 superadmin blijven');
+  if (!changed.some((u) => u.roleCode === 'superadmin')) {
+    return refuse(409, 'Er moet minstens 1 superadmin blijven');
+  }
   await saveProfile(id === 'demo' ? { roleCode: body.roleCode } : { users: changed.filter((u) => u.id !== 'demo') });
   return reply(204);
 }
@@ -165,19 +187,29 @@ export async function request(path: string, options: RequestInit = {}): Promise<
   const route = `${options.method ?? 'GET'} ${path}`;
   const body = typeof options.body === 'string' ? JSON.parse(options.body) : {};
   const user = route.match(/^(PUT|POST|DELETE) \/users\/([^/]+?)(\/role|\/recovery)?$/);
-  if (user && user[2] !== 'invitations') return manageUser(user[1], user[2], body);
+  if (user && user[2] !== 'invitations') {
+    return manageUser(user[1], user[2], body);
+  }
   switch (route) {
     case 'POST /register':
-      if (body.code !== TEST_CODE) return refuse(400, 'Deze code klopt niet of is vervallen');
+      if (body.code !== TEST_CODE) {
+        return refuse(400, 'Deze code klopt niet of is vervallen');
+      }
       await saveProfile({ email: body.email, name: body.name, avatar: '', avatarVersion: null, roleCode: 'superadmin', users: undefined, password: await makeSecret(body.password) });
       return reply(201, { recoveryCode: await newRecoveryCode(), confirmKey: DEMO_KEY });
     case 'POST /password/reset':
-      if (![TEST_CODE, profile?.recoveryCode].includes(body.code.trim().toUpperCase()) || body.email !== profile?.email) return refuse(400, 'Deze code klopt niet of is vervallen');
-      if (await matches(body.password, profile!.password)) return refuse(400, 'Kies een ander wachtwoord dan je huidige');
+      if (![TEST_CODE, profile?.recoveryCode].includes(body.code.trim().toUpperCase()) || body.email !== profile?.email) {
+        return refuse(400, 'Deze code klopt niet of is vervallen');
+      }
+      if (await matches(body.password, profile!.password)) {
+        return refuse(400, 'Kies een ander wachtwoord dan je huidige');
+      }
       await saveProfile({ password: await makeSecret(body.password) });
       return reply(200, { recoveryCode: await newRecoveryCode(), confirmKey: DEMO_KEY });
     case 'POST /login':
-      if (body.email !== profile?.email || !await matches(body.password, profile!.password)) return refuse(401, 'E-mailadres of wachtwoord klopt niet');
+      if (body.email !== profile?.email || !await matches(body.password, profile!.password)) {
+        return refuse(401, 'E-mailadres of wachtwoord klopt niet');
+      }
       return reply(200, { confirmKey: DEMO_KEY });
     case 'POST /logout': return reply(204);
     case 'GET /me': return profile ? reply(200, { id: 'demo', email: profile.email, name: profile.name, roleCode: roleOf(), avatarVersion: profile.avatarVersion, themeCode: profile.themeCode ?? 'pink', isDark: profile.isDark ?? false }) : refuse(401, 'Meld je opnieuw aan');
@@ -186,18 +218,28 @@ export async function request(path: string, options: RequestInit = {}): Promise<
     case 'PUT /me/avatar': await saveProfile({ avatar: await toText(options.body as Blob), avatarVersion: String(Date.now()) }); return reply(204);
     case 'DELETE /me/avatar': await saveProfile({ avatar: '', avatarVersion: null }); return reply(204);
     case 'PUT /me/password':
-      if (!await matches(body.currentPassword, profile!.password)) return refuse(400, 'Je huidige wachtwoord klopt niet');
-      if (body.currentPassword === body.newPassword) return refuse(400, 'Kies een ander wachtwoord dan het huidige');
+      if (!await matches(body.currentPassword, profile!.password)) {
+        return refuse(400, 'Je huidige wachtwoord klopt niet');
+      }
+      if (body.currentPassword === body.newPassword) {
+        return refuse(400, 'Kies een ander wachtwoord dan het huidige');
+      }
       await saveProfile({ password: await makeSecret(body.newPassword) });
       return reply(200, { recoveryCode: await newRecoveryCode() });
     case 'PUT /me/email':
-      if (!await matches(body.password, profile!.password)) return refuse(400, 'Je huidige wachtwoord klopt niet');
-      if (body.email === profile!.email || otherUsers().some((u) => u.email === body.email)) return refuse(409, 'Dit e-mailadres kan je niet gebruiken');
+      if (!await matches(body.password, profile!.password)) {
+        return refuse(400, 'Je huidige wachtwoord klopt niet');
+      }
+      if (body.email === profile!.email || otherUsers().some((u) => u.email === body.email)) {
+        return refuse(409, 'Dit e-mailadres kan je niet gebruiken');
+      }
       await saveProfile({ email: body.email });
       return reply(204);
     case 'GET /users': return reply(200, listUsers());
     case 'POST /users/invitations': {
-      if (listUsers().some((u) => u.id && u.email === body.email)) return refuse(409, 'Dit e-mailadres heeft al een account');
+      if (listUsers().some((u) => u.id && u.email === body.email)) {
+        return refuse(409, 'Dit e-mailadres heeft al een account');
+      }
       const invitation: Invitation = { email: body.email, code: String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e8).padStart(8, '0'), expiresAt: inDays(7) };
       await saveProfile({ users: [...otherUsers().filter((u) => u.email !== body.email), { id: null, email: body.email, name: null, roleCode: body.roleCode, expiresAt: invitation.expiresAt }] });
       return reply(201, invitation);
@@ -208,7 +250,9 @@ export async function request(path: string, options: RequestInit = {}): Promise<
     case 'POST /me/confirm':
       return await matches(body.password, profile!.password) ? reply(200, { confirmKey: DEMO_KEY }) : refuse(400, 'Je huidige wachtwoord klopt niet');
     case 'DELETE /me':
-      if (body.confirmKey !== DEMO_KEY) return refuse(400, NOT_CONFIRMED);
+      if (body.confirmKey !== DEMO_KEY) {
+        return refuse(400, NOT_CONFIRMED);
+      }
       await Promise.all([...categories.keys(), ...transactions.keys(), 'profiel', 'account'].map((id) => collection?.doc(id).delete()));
       categories.clear();
       transactions.clear();
@@ -218,11 +262,19 @@ export async function request(path: string, options: RequestInit = {}): Promise<
     case 'GET /transactions': return reply(200, [...transactions.values()]);
     case 'POST /changes':
       for (const { id, category } of body.categories) {
-        if (category) categories.set(id, category); else categories.delete(id);
+        if (category) {
+          categories.set(id, category);
+        } else {
+          categories.delete(id);
+        }
         await put('category', id, category);
       }
       for (const { id, transaction } of body.transactions) {
-        if (transaction) transactions.set(id, transaction); else transactions.delete(id);
+        if (transaction) {
+          transactions.set(id, transaction);
+        } else {
+          transactions.delete(id);
+        }
         await put('transaction', id, transaction);
       }
       return reply(204);
@@ -243,12 +295,16 @@ function toText(blob: Blob): Promise<string> {
 
 // ---------- de pdf ----------
 export async function saveFile(blob: Blob, name: string): Promise<'saved' | 'done' | 'cancelled'> {
-  if (!downloads) throw new Error('Opslaan kan niet in deze weergave');
+  if (!downloads) {
+    throw new Error('Opslaan kan niet in deze weergave');
+  }
   try {
     await downloads.save({ filename: name, data: blob });
     return 'saved';
   } catch (error) {
-    if (['declined', 'rate_limited'].includes((error as { code?: string }).code ?? '')) return 'cancelled';
+    if (['declined', 'rate_limited'].includes((error as { code?: string }).code ?? '')) {
+      return 'cancelled';
+    }
     throw error;
   }
 }

@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { form, FormField, maxLength, required } from '@angular/forms/signals';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faCheck, faKey, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Modal } from '../../directives/modal';
 import { Account } from '../../services/account';
 import { messageOf } from '../../services/api';
@@ -15,16 +17,16 @@ import { PasswordStrength } from '../password-strength/password-strength';
 // Daarna moeten andere toestellen zich opnieuw aanmelden, en is er een nieuwe herstelcode.
 @Component({
   selector: 'app-password-dialog',
-  imports: [Field, FormField, Modal, PasswordStrength],
+  imports: [FaIconComponent, Field, FormField, Modal, PasswordStrength],
   template: `
     <dialog class="venster" aria-labelledby="password-title" [appModal]="notices.current() === null" (closed)="close()">
       <div class="venster-kop">
-        <span class="vak"><i class="fa-solid fa-key"></i></span>
+        <span class="vak"><fa-icon [icon]="faKey" /></span>
         <div class="tekst">
           <h2 id="password-title" tabindex="-1">Wachtwoord</h2>
           <small role="status" [class.mis]="errorMessage()">{{ errorMessage() || 'Kies een nieuw' }}</small>
         </div>
-        <button type="button" class="rond sluit" aria-label="Sluiten" (click)="close()"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" class="rond sluit" aria-label="Sluiten" (click)="close()"><fa-icon [icon]="faXmark" /></button>
       </div>
       <form class="stapvorm" novalidate (submit)="save($event)" (input)="errorMessage.set('')">
         <div class="stapvelden">
@@ -34,7 +36,7 @@ import { PasswordStrength } from '../password-strength/password-strength';
         <app-password-strength [password]="passwordModel().newPassword" [known]="[account.name(), account.current()?.email ?? '']" />
         <div class="row g-2 venster-voet">
           <div class="col"><button type="button" class="knop licht" (click)="forgot()">Vergeten?</button></div>
-          <div class="col"><button type="submit" class="knop framboos" [disabled]="sending()"><i class="fa-solid fa-check"></i>Bewaren</button></div>
+          <div class="col"><button type="submit" class="knop framboos" [disabled]="sending()"><fa-icon [icon]="faCheck" />Bewaren</button></div>
         </div>
       </form>
     </dialog>
@@ -46,6 +48,10 @@ export class PasswordDialog {
   private draft = inject(LoginDraft);
   account = inject(Account);
   notices = inject(Notices);
+
+  faCheck = faCheck;
+  faKey = faKey;
+  faXmark = faXmark;
 
   passwordModel = signal({ currentPassword: '', newPassword: '' });
 

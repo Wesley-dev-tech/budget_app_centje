@@ -1,4 +1,6 @@
 import { Component, inject, input, output } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { Account } from '../../services/account';
 import { APP_NAME } from '../../services/brand';
 import { Lock } from '../../services/lock';
@@ -9,7 +11,7 @@ import { Logo } from '../logo/logo';
 // Het is 1 formulier: een knop van het type submit verstuurt het naar de pagina.
 @Component({
   selector: 'app-login-frame',
-  imports: [Face, Logo],
+  imports: [FaIconComponent, Face, Logo],
   host: { class: 'slot' },
   template: `
     <form class="slotvenster glas" novalidate (input)="lock.message.set('')">
@@ -21,7 +23,7 @@ import { Logo } from '../logo/logo';
             <small class="slotfout" role="status" [class.mis]="lock.message()">{{ lock.message() || text() }}</small>
           </div>
           @if (canGoBack()) {
-            <button type="button" class="rond" aria-label="Terug" (click)="back.emit()"><i class="fa-solid fa-arrow-left"></i></button>
+            <button type="button" class="rond" aria-label="Terug" (click)="back.emit()"><fa-icon [icon]="faArrowLeft" /></button>
           }
         </div>
       }
@@ -40,6 +42,8 @@ export class LoginFrame {
 
   account = inject(Account);
   lock = inject(Lock);
+
+  faArrowLeft = faArrowLeft;
 
   APP_NAME = APP_NAME;
   year = new Date().getFullYear();

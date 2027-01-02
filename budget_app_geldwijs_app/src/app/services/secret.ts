@@ -15,7 +15,7 @@ async function hash(text: string, salt: string) {
 
 export async function makeSecret(text: string): Promise<Secret> {
   const salt = toBase64(randomBytes(16));
-  return { salt, hash: await hash(text, salt) };
+  return { salt: salt, hash: await hash(text, salt) };
 }
 
 export async function matches(text: string, secret: Secret | null) {
@@ -36,8 +36,8 @@ async function sealKey(pin: string, salt: string) {
 
 export async function seal(text: string, pin: string): Promise<Sealed> {
   const [salt, iv] = [toBase64(randomBytes(16)), randomBytes(12)];
-  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await sealKey(pin, salt), new TextEncoder().encode(text));
-  return { salt, iv: toBase64(iv), data: toBase64(data) };
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, await sealKey(pin, salt), new TextEncoder().encode(text));
+  return { salt: salt, iv: toBase64(iv), data: toBase64(data) };
 }
 
 // null bij een verkeerde pincode

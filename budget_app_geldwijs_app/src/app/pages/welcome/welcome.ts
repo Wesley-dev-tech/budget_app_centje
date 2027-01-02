@@ -1,21 +1,23 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { LoginFrame } from '../../components/login-frame/login-frame';
 import { LoginHero } from '../../components/login-hero/login-hero';
 import { DEMO } from '../../platform/platform';
 import { APP_NAME } from '../../services/brand';
 import { LoginDraft } from '../../services/login-draft';
+import { iconOf } from '../../services/icons';
 
 // Het eerste scherm voor wie nog geen account heeft op dit toestel: wat de app doet, en aanmelden of een account maken
 @Component({
   selector: 'app-welcome',
-  imports: [LoginFrame, LoginHero, RouterLink],
+  imports: [FaIconComponent, LoginFrame, LoginHero, RouterLink],
   template: `
     <app-login-frame>
       <app-login-hero [title]="APP_NAME" [lines]="['Welkom']" />
       @for (tile of tiles; track tile.title) {
         <div class="keuzerij">
-          <span class="vak"><i class="fa-solid" [class]="'fa-' + tile.icon"></i></span>
+          <span class="vak"><fa-icon [icon]="iconOf(tile.icon)" /></span>
           <span><b>{{ tile.title }}</b><small>{{ tile.text }}</small></span>
         </div>
       }
@@ -28,6 +30,8 @@ import { LoginDraft } from '../../services/login-draft';
 })
 export class Welcome {
   draft = inject(LoginDraft);
+
+  iconOf = iconOf;
 
   APP_NAME = APP_NAME;
 

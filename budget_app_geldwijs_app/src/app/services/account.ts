@@ -33,16 +33,16 @@ const NEW_ACCOUNT: DeviceAccount = { name: '', email: '', avatar: '', avatarVers
 // De gebruiker: aanmelden, afmelden en het profiel
 @Service()
 export class Account {
-  private readonly state = signal<DeviceAccount | null>(readDevice('account', null));
-  readonly current = this.state.asReadonly();
+  private state = signal<DeviceAccount | null>(readDevice('account', null));
+  current = this.state.asReadonly();
   // Het thema blijft op het toestel na het afmelden: zo houden ook de aanmeldschermen de gekozen kleuren
-  private readonly kept = signal<Look | null>(readDevice('theme', null));
-  readonly look = computed<Look>(() => this.state() ?? this.kept() ?? { theme: 'pink', isDark: false });
-  readonly name = computed(() => this.state()?.name ?? '');
-  readonly avatar = computed(() => this.state()?.avatar ?? '');
-  readonly signedIn = computed(() => this.state()?.signedIn ?? false);
+  private kept = signal<Look | null>(readDevice('theme', null));
+  look = computed<Look>(() => this.state() ?? this.kept() ?? { theme: 'pink', isDark: false });
+  name = computed(() => this.state()?.name ?? '');
+  avatar = computed(() => this.state()?.avatar ?? '');
+  signedIn = computed(() => this.state()?.signedIn ?? false);
   // Enkel om het beheer te tonen. Of iemand echt mag, kijkt de API telkens zelf na.
-  readonly isSuperadmin = computed(() => this.hasRole('superadmin'));
+  isSuperadmin = computed(() => this.hasRole('superadmin'));
 
   // Heeft de gebruiker een van deze rollen?
   hasRole(...roles: RoleCode[]) {
@@ -58,8 +58,8 @@ export class Account {
 
   forget() {
     const { theme, isDark } = this.look();
-    writeDevice('theme', { theme, isDark });
-    this.kept.set({ theme, isDark });
+    writeDevice('theme', { theme: theme, isDark: isDark });
+    this.kept.set({ theme: theme, isDark: isDark });
     removeDevice('account');
     this.state.set(null);
   }
@@ -67,7 +67,7 @@ export class Account {
   // ---------- de pincode ----------
   // De sleutel van het laatste wachtwoord. Ze staat hier enkel zolang de app open is, tot er een pincode gekozen is.
   private confirmKey: string | null = DEMO_KEY || null;
-  readonly canConfirmWithPin = computed(() => !!this.state()?.pin && !!this.state()?.pinKey);
+  canConfirmWithPin = computed(() => !!this.state()?.pin && !!this.state()?.pinKey);
 
   // Zonder wachtwoord (bij een gewone wijziging) verhuist de sleutel van de vorige pincode naar de nieuwe
   async setPin(pin: string, previous = '') {
@@ -78,7 +78,9 @@ export class Account {
 
   // De app ging open met de pincode. Is er intussen een sleutel, dan hoort ze voortaan bij die pincode.
   async keepKey(pin: string) {
-    if (this.confirmKey && !this.state()?.pinKey) this.update({ pinKey: await seal(this.confirmKey, pin) });
+    if (this.confirmKey && !this.state()?.pinKey) {
+      this.update({ pinKey: await seal(this.confirmKey, pin) });
+    }
   }
 
   // Bevestigen voor het verwijderen van een account. Geeft de sleutel voor de API, of null bij een foute pincode.
@@ -87,19 +89,19 @@ export class Account {
     return account?.pinKey && await matches(pin, account.pin) ? unseal(account.pinKey, pin) : null;
   }
   async confirmWithPassword(password: string): Promise<string> {
-    return (await sendJson<Confirmed>('POST', '/me/confirm', { password })).confirmKey;
+    return (await sendJson<Confirmed>('POST', '/me/confirm', { password: password })).confirmKey;
   }
 
   // ---------- zonder aanmelding ----------
   // Een nieuw account of een nieuw wachtwoord geeft telkens een nieuwe herstelcode
   register(email: string, code: string, name: string, password: string) {
-    return this.remember(sendJson<NewCode & Confirmed>('POST', '/register', { email, code, name, password }));
+    return this.remember(sendJson<NewCode & Confirmed>('POST', '/register', { email: email, code: code, name: name, password: password }));
   }
   login(email: string, password: string) {
-    return this.remember(sendJson<Confirmed>('POST', '/login', { email, password }));
+    return this.remember(sendJson<Confirmed>('POST', '/login', { email: email, password: password }));
   }
   resetPassword(email: string, code: string, password: string) {
-    return this.remember(sendJson<NewCode & Confirmed>('POST', '/password/reset', { email, code, password }));
+    return this.remember(sendJson<NewCode & Confirmed>('POST', '/password/reset', { email: email, code: code, password: password }));
   }
   private async remember<T extends Confirmed>(answer: Promise<T>) {
     const data = await answer;
@@ -113,9 +115,12 @@ export class Account {
     const user = await api<User>('/me');
     const known = this.state();
     let avatar = known?.avatar ?? '';
-    if (!user.avatarVersion) avatar = '';
-    else if (user.avatarVersion !== known?.avatarVersion || !avatar) avatar = await this.loadAvatar();
-    this.update({ email: user.email, name: user.name ?? known?.name ?? user.email.split('@')[0], avatar, avatarVersion: user.avatarVersion, role: user.roleCode, theme: user.themeCode, isDark: user.isDark });
+    if (!user.avatarVersion) {
+      avatar = '';
+    } else if (user.avatarVersion !== known?.avatarVersion || !avatar) {
+      avatar = await this.loadAvatar();
+    }
+    this.update({ email: user.email, name: user.name ?? known?.name ?? user.email.split('@')[0], avatar: avatar, avatarVersion: user.avatarVersion, role: user.roleCode, theme: user.themeCode, isDark: user.isDark });
     return user;
   }
 
@@ -126,7 +131,9 @@ export class Account {
 
   async saveProfile({ name, avatar, theme, isDark }: Pick<DeviceAccount, 'name' | 'avatar' | 'theme' | 'isDark'>) {
     const now = this.state();
-    if (name !== now?.name || theme !== now.theme || isDark !== now.isDark) await sendJson('PUT', '/me', { name, themeCode: theme, isDark });
+    if (name !== now?.name || theme !== now.theme || isDark !== now.isDark) {
+      await sendJson('PUT', '/me', { name: name, themeCode: theme, isDark: isDark });
+    }
     if (avatar !== this.avatar()) {
       if (avatar) {
         await api('/me/avatar', { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: dataUrlToBlob(avatar) });
@@ -134,21 +141,21 @@ export class Account {
         await api('/me/avatar', { method: 'DELETE' });
       }
     }
-    this.update({ name, avatar, theme, isDark });
+    this.update({ name: name, avatar: avatar, theme: theme, isDark: isDark });
   }
 
   changePassword(currentPassword: string, newPassword: string) {
-    return sendJson<NewCode>('PUT', '/me/password', { currentPassword, newPassword });
+    return sendJson<NewCode>('PUT', '/me/password', { currentPassword: currentPassword, newPassword: newPassword });
   }
   async changeEmail(email: string, password: string) {
-    await sendJson('PUT', '/me/email', { email, password });
-    this.update({ email });
+    await sendJson('PUT', '/me/email', { email: email, password: password });
+    this.update({ email: email });
   }
   logout() {
     this.confirmKey = DEMO_KEY || null;
     return api('/logout', { method: 'POST' });
   }
   deleteAccount(confirmKey: string) {
-    return sendJson('DELETE', '/me', { confirmKey });
+    return sendJson('DELETE', '/me', { confirmKey: confirmKey });
   }
 }

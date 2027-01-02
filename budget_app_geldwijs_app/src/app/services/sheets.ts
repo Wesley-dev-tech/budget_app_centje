@@ -40,10 +40,10 @@ const PAGES = ['/home', '/maand', '/jaar'];   // de pagina's met pop-ups
 // De pop-ups met details. Open je er een vanuit een andere, dan kan je terug: ze staan op een stapel.
 @Service()
 export class Sheets {
-  private readonly ledger = inject(Ledger);
-  private readonly clock = inject(Clock);
-  private readonly view = inject(View);
-  private readonly notices = inject(Notices);
+  private ledger = inject(Ledger);
+  private clock = inject(Clock);
+  private view = inject(View);
+  private notices = inject(Notices);
 
   // Op een formulier of onder een melding zijn de pop-ups even weg. Daarna staan ze er weer.
   private stack = signal<Sheet[]>([]);
@@ -55,7 +55,7 @@ export class Sheets {
   scroll = computed(() => this.visible().at(-1)?.scroll ?? 0);
 
   rememberScroll(scroll: number) {
-    this.stack.update((stack) => stack.map((s, i) => (i === stack.length - 1 ? { ...s, scroll } : s)));
+    this.stack.update((stack) => stack.map((s, i) => (i === stack.length - 1 ? { ...s, scroll: scroll } : s)));
   }
 
   close() {
@@ -67,7 +67,7 @@ export class Sheets {
   }
 
   private show(build: () => SheetContent) {
-    this.stack.update((stack) => [...stack, { build, scroll: 0 }]);
+    this.stack.update((stack) => [...stack, { build: build, scroll: 0 }]);
   }
 
   // "Elke week" staat er niet bij vanaf Home
@@ -77,7 +77,7 @@ export class Sheets {
 
   private groups(list: Occurrence[], period: Period, category = false) {
     const newest = newestFirst(list);
-    return period.wholeYear ? byMonth(newest, { category, rhythm: this.rhythm }) : byDay(newest, this.clock.today(), { category, rhythm: this.rhythm });
+    return period.wholeYear ? byMonth(newest, { category: category, rhythm: this.rhythm }) : byDay(newest, this.clock.today(), { category: category, rhythm: this.rhythm });
   }
 
   openCategory(category: Category, period: Period) {
@@ -99,13 +99,13 @@ export class Sheets {
       const count = `${shares.length} ${shares.length === 1 ? 'categorie' : 'categorieën'}`;
       return {
         icon: 'chart-pie', title: 'Waar gaat het geld naar?', subtitle: `${this.view.nameOf(period)}, ${count}`, total: euro(shares.reduce((t, s) => t + s.cents, 0)),
-        empty: 'Nog geen uitgaven.', shares, period, buttons: [{ type: 'expense', label: 'Toevoegen' }],
+        empty: 'Nog geen uitgaven.', shares: shares, period: period, buttons: [{ type: 'expense', label: 'Toevoegen' }],
       };
     });
   }
 
   openMonth(month: string) {
-    const period = { month, wholeYear: false };
+    const period = { month: month, wholeYear: false };
     this.show(() => {
       const list = this.view.occurrences(period);
       return {
@@ -121,8 +121,8 @@ export class Sheets {
     this.show(() => {
       const list = ofType(this.view.occurrences(period), type);
       return {
-        icon: type === 'income' ? 'plus' : 'minus', type, title: name, subtitle: this.view.nameOf(period), total: euro(total(list, type)),
-        empty: `Nog geen ${name.toLowerCase()}.`, groups: this.groups(list, period, true), buttons: [{ type, label: 'Toevoegen' }],
+        icon: type === 'income' ? 'plus' : 'minus', type: type, title: name, subtitle: this.view.nameOf(period), total: euro(total(list, type)),
+        empty: `Nog geen ${name.toLowerCase()}.`, groups: this.groups(list, period, true), buttons: [{ type: type, label: 'Toevoegen' }],
       };
     });
   }
@@ -142,11 +142,13 @@ export class Sheets {
 
   // De uitgaven van 1 week van een maand
   openWeek(month: string, index: number) {
-    const at = signal({ month, index });
+    const at = signal({ month: month, index: index });
     const go = (count: number) => at.update(({ month, index }) => {
       const next = index + count;
-      if (next < 0) return { month: addMonths(month, -1), index: weeksOf(addMonths(month, -1)).length - 1 };
-      return next < weeksOf(month).length ? { month, index: next } : { month: addMonths(month, 1), index: 0 };
+      if (next < 0) {
+        return { month: addMonths(month, -1), index: weeksOf(addMonths(month, -1)).length - 1 };
+      }
+      return next < weeksOf(month).length ? { month: month, index: next } : { month: addMonths(month, 1), index: 0 };
     });
     this.show(() => {
       const { from, to } = weeksOf(at().month)[at().index];
@@ -155,7 +157,7 @@ export class Sheets {
       const today = this.clock.today();
       return {
         icon: 'calendar-week', title: `Week ${weekNumber(from)}`, subtitle: from === to ? long(from) : `${dayOf(from)} tot ${long(to)}`, total: euro(total(list, 'expense')),
-        empty: 'Geen uitgaven in deze week.', groups: byDay(newestFirst(list), today, { category: true, rhythm: this.rhythm }), step: { name: 'week', go },
+        empty: 'Geen uitgaven in deze week.', groups: byDay(newestFirst(list), today, { category: true, rhythm: this.rhythm }), step: { name: 'week', go: go },
         buttons: [{ type: 'expense', label: 'Toevoegen', prefill: { date: today >= from && today <= to ? today : from } }],
       };
     });

@@ -20,13 +20,13 @@ const LOOK: Record<Font, { family: string; weight: number }> = { text: { family:
   `,
 })
 export class PdfPage {
-  readonly marks = input.required<Mark[]>();
-  readonly palette = input.required<Palette>();
-  protected readonly LOOK = LOOK;
-  protected readonly WIDTH = WIDTH;
-  protected readonly HEIGHT = HEIGHT;
+  marks = input.required<Mark[]>();
+  palette = input.required<Palette>();
+  LOOK = LOOK;
+  WIDTH = WIDTH;
+  HEIGHT = HEIGHT;
 
-  protected pathOf(steps: Step[]) {
+  pathOf(steps: Step[]) {
     return steps.map(([command, ...points]) => command + points.join(' ')).join('');
   }
 }

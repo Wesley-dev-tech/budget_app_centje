@@ -1,5 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faChevronRight, faFaceSmile, faLock, faRightFromBracket, faTrashCan, faUsers } from '@fortawesome/free-solid-svg-icons';
 import { Face } from '../../components/face/face';
 import { DEMO } from '../../platform/platform';
 import { TypeCode } from '../../models/category';
@@ -11,6 +13,7 @@ import { Fixed } from '../../services/fixed';
 import { Ledger } from '../../services/ledger';
 import { Lock, PIN_LENGTH } from '../../services/lock';
 import { Notices } from '../../services/notices';
+import { iconOf } from '../../services/icons';
 
 interface Tile {
   icon: string;
@@ -24,50 +27,50 @@ interface Tile {
 // Een superadmin ziet daar de gebruikers. Zijn eigen account verwijdert hij via zijn naam in die lijst.
 @Component({
   selector: 'app-settings',
-  imports: [Face, RouterLink, RouterOutlet],
+  imports: [FaIconComponent, Face, RouterLink, RouterOutlet],
   host: { style: 'display: contents' },
   template: `
     <div class="scherm instellingen">
       <button type="button" class="donker profieltegel" aria-label="Mijn gegevens" routerLink="/instellingen/gegevens">
         <app-face [photo]="account.avatar()" />
         <span><b>{{ account.name() }}</b><small>{{ account.current()?.email }}</small></span>
-        <i class="fa-solid fa-chevron-right"></i>
+        <fa-icon [icon]="faChevronRight" />
       </button>
       <div class="insteltegels">
         <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met een pincode" [attr.aria-checked]="lock.hasPin()" (click)="togglePin()">
-          <span class="vak"><i class="fa-solid fa-lock"></i></span>
+          <span class="vak"><fa-icon [icon]="faLock" /></span>
           <span class="schakel"></span>
           <span class="tekst"><b>Pincode</b><small>{{ PIN_LENGTH }} cijfers</small></span>
         </button>
         <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met Face ID" [attr.aria-checked]="lock.hasFaceId()" [disabled]="!faceId.available()" (click)="toggleFaceId()">
-          <span class="vak"><i class="fa-solid fa-face-smile"></i></span>
+          <span class="vak"><fa-icon [icon]="faFaceSmile" /></span>
           <span class="schakel"></span>
           <span class="tekst"><b>Face ID</b><small>{{ faceId.available() ? 'Met je gezicht' : 'Niet in deze weergave' }}</small></span>
         </button>
         @for (tile of tiles(); track tile.name) {
           <button type="button" class="insteltegel glas" [attr.aria-label]="tile.label" [routerLink]="tile.link">
-            <span class="vak"><i class="fa-solid" [class]="'fa-' + tile.icon"></i></span>
-            <i class="fa-solid fa-chevron-right pijltje"></i>
+            <span class="vak"><fa-icon [icon]="iconOf(tile.icon)" /></span>
+            <fa-icon class="pijltje" [icon]="faChevronRight" />
             <span class="tekst"><b>{{ tile.name }}</b><small>{{ tile.detail }}</small></span>
           </button>
         }
         <button type="button" class="insteltegel glas" aria-label="Afmelden" (click)="askSignOut()">
-          <span class="vak"><i class="fa-solid fa-right-from-bracket"></i></span>
-          <i class="fa-solid fa-chevron-right pijltje"></i>
+          <span class="vak"><fa-icon [icon]="faRightFromBracket" /></span>
+          <fa-icon class="pijltje" [icon]="faChevronRight" />
           <span class="tekst"><b>Afmelden</b><small>Op dit toestel</small></span>
         </button>
       </div>
       @if (account.isSuperadmin()) {
         <button type="button" class="glas wistegel" routerLink="/instellingen/gebruikers">
-          <span class="vak"><i class="fa-solid fa-users"></i></span>
+          <span class="vak"><fa-icon [icon]="faUsers" /></span>
           <span>Gebruikers</span>
-          <i class="fa-solid fa-chevron-right pijltje"></i>
+          <fa-icon class="pijltje" [icon]="faChevronRight" />
         </button>
       } @else {
         <button type="button" class="glas wistegel" routerLink="/instellingen/verwijderen">
-          <span class="vak"><i class="fa-solid fa-trash-can"></i></span>
+          <span class="vak"><fa-icon [icon]="faTrashCan" /></span>
           <span>Account verwijderen</span>
-          <i class="fa-solid fa-chevron-right pijltje"></i>
+          <fa-icon class="pijltje" [icon]="faChevronRight" />
         </button>
       }
     </div>
@@ -85,6 +88,14 @@ export class Settings {
   lock = inject(Lock);
   faceId = inject(FaceId);
 
+  faChevronRight = faChevronRight;
+  faFaceSmile = faFaceSmile;
+  faLock = faLock;
+  faRightFromBracket = faRightFromBracket;
+  faTrashCan = faTrashCan;
+  faUsers = faUsers;
+  iconOf = iconOf;
+
   PIN_LENGTH = PIN_LENGTH;
 
   // De tegels die een venster of een pagina openen
@@ -101,28 +112,35 @@ export class Settings {
     return `${count} ${count === 1 ? 'categorie' : 'categorieën'}`;
   }
 
-  protected askSignOut() {
+  askSignOut() {
     const stored = DEMO ? [] : ['Je gegevens verdwijnen van dit toestel.', 'Online blijft alles bewaard.'];
     const lines = [...stored, 'Aanmelden doe je met je wachtwoord.'];
-    this.notices.ask('Afmelden?', { lines }, 'Afmelden', () => {
+    this.notices.ask('Afmelden?', { lines: lines }, 'Afmelden', () => {
       this.lock.signOut().catch((error) => this.notices.error('Afmelden is niet gelukt', { lines: [messageOf(error)] }));
     });
   }
 
   // Er blijft altijd minstens 1 manier over om de app te openen
-  protected togglePin() {
+  togglePin() {
     if (!this.lock.hasPin()) {
       this.router.navigate(['/instellingen/pincode']);
       return;
     }
-    if (!this.lock.hasFaceId()) return this.keepOne('Face ID');
+    if (!this.lock.hasFaceId()) {
+      this.keepOne('Face ID');
+      return;
+    }
     this.account.update({ pin: null, pinKey: null });
   }
 
-  protected async toggleFaceId() {
+  async toggleFaceId() {
     if (this.lock.hasFaceId()) {
-      if (!this.lock.hasPin()) return this.keepOne('de pincode');
-      return this.account.update({ faceId: null });
+      if (!this.lock.hasPin()) {
+        this.keepOne('de pincode');
+        return;
+      }
+      this.account.update({ faceId: null });
+      return;
     }
     try {
       this.account.update({ faceId: await this.faceId.register(this.account.name()) });

@@ -6,7 +6,7 @@ import { DestroyRef, Directive, ElementRef, afterNextRender, inject } from '@ang
   host: { class: 'rolt', '(scroll)': 'update()' },
 })
 export class ScrollHint {
-  private readonly box: HTMLElement = inject(ElementRef).nativeElement;
+  private box: HTMLElement = inject(ElementRef).nativeElement;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -34,7 +34,9 @@ export class ScrollHint {
   update() {
     const box = this.box;
     const parent = box.parentElement;
-    if (!parent) return;
+    if (!parent) {
+      return;
+    }
     const height = box.clientHeight;
     const part = (height - (parent.classList.contains('kader') ? 22 : 0)) / box.scrollHeight;
     const more = box.scrollHeight - height > 4;

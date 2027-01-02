@@ -35,49 +35,49 @@ import { View } from '../../services/view';
   `,
 })
 export class Year {
-  protected readonly sheets = inject(Sheets);
-  private readonly view = inject(View);
-  private readonly ledger = inject(Ledger);
-  private readonly clock = inject(Clock);
-  private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
-  protected readonly euro = euro;
+  sheets = inject(Sheets);
+  private view = inject(View);
+  private ledger = inject(Ledger);
+  private clock = inject(Clock);
+  private panel = viewChild.required<ElementRef<HTMLElement>>('panel');
+  euro = euro;
 
-  protected readonly year = computed(() => this.view.month().slice(0, 4));
-  protected readonly period = computed(() => ({ month: this.view.month(), wholeYear: true }));
-  private readonly list = computed(() => this.ledger.occurrencesOfYear(this.year()));
-  protected readonly income = computed(() => total(this.list(), 'income'));
-  protected readonly expense = computed(() => total(this.list(), 'expense'));
-  protected readonly left = computed(() => this.income() - this.expense());
-  protected readonly leftName = computed(() => balanceName(this.left(), this.year() < this.clock.today().slice(0, 4)));
+  year = computed(() => this.view.month().slice(0, 4));
+  period = computed(() => ({ month: this.view.month(), wholeYear: true }));
+  private list = computed(() => this.ledger.occurrencesOfYear(this.year()));
+  income = computed(() => total(this.list(), 'income'));
+  expense = computed(() => total(this.list(), 'expense'));
+  left = computed(() => this.income() - this.expense());
+  leftName = computed(() => balanceName(this.left(), this.year() < this.clock.today().slice(0, 4)));
   // De bedragen in de tegels zijn altijd even groot: het langste bepaalt de maat
-  protected readonly longest = computed(() => Math.max(...[this.income(), this.expense(), this.left()].map((cents) => euro(cents).length)));
-  protected readonly longestTile = computed(() => Math.max(...this.months().map((tile) => plain(tile.cents).length + (tile.cents < 0 ? 2 : 0)), 1));
+  longest = computed(() => Math.max(...[this.income(), this.expense(), this.left()].map((cents) => euro(cents).length)));
+  longestTile = computed(() => Math.max(...this.months().map((tile) => plain(tile.cents).length + (tile.cents < 0 ? 2 : 0)), 1));
 
-  protected readonly perCategory = signal(false);
+  perCategory = signal(false);
 
   // Per maand: wat er over is, met een staaf voor inkomsten en een voor uitgaven. Alle maanden hebben dezelfde schaal.
-  protected readonly months = computed<BarTile[]>(() => {
+  months = computed<BarTile[]>(() => {
     const totals = monthsOfYear(this.year()).map((key) => {
       const list = this.ledger.occurrencesOf(key);
-      return { key, income: total(list, 'income'), expense: total(list, 'expense') };
+      return { key: key, income: total(list, 'income'), expense: total(list, 'expense') };
     });
     const sizes = heights(totals.flatMap((month) => [month.income, month.expense]));
     return totals.map(({ key, income, expense }, i) => ({
-      key, name: capitalize(monthName(key)), cents: income - expense, isNow: key === this.clock.month(),
+      key: key, name: capitalize(monthName(key)), cents: income - expense, isNow: key === this.clock.month(),
       label: `${capitalize(monthAndYear(key))}: inkomsten ${euro(income)}, uitgaven ${euro(expense)}, ${income < expense ? 'tekort' : 'over'} ${euro(Math.abs(income - expense))}`,
       bars: [{ height: sizes[2 * i], isIncome: true }, { height: sizes[2 * i + 1], isIncome: false }],
     }));
   });
 
   // Per categorie: eerst wat het meeste kostte, daarna de categorieen waar dit jaar nog niets in staat
-  protected readonly categories = computed<CategoryRow[]>(() => {
-    const shares = breakdown(this.list()).map(({ category, cents, percent }) => ({ category: category!, cents, percent }));
+  categories = computed<CategoryRow[]>(() => {
+    const shares = breakdown(this.list()).map(({ category, cents, percent }) => ({ category: category!, cents: cents, percent: percent }));
     const used = new Set(shares.map((share) => share.category));
     const unused = this.ledger.categoriesOf('expense').filter((category) => !used.has(category));
-    return [...shares, ...unused.map((category) => ({ category, cents: 0, percent: '0 %' }))];
+    return [...shares, ...unused.map((category) => ({ category: category, cents: 0, percent: '0 %' }))];
   });
 
-  protected move(years: number) {
+  move(years: number) {
     this.view.move(years * 12);
     slideIn(this.panel().nativeElement, years);
   }

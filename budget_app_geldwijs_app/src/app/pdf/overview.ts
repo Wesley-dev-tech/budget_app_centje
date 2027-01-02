@@ -41,12 +41,15 @@ export function drawOverview(input: OverviewInput): Mark[][] {
   const paper = new Overview(input.name);
   paper.start(title);
   paper.totals(list, balanceName(total(list, 'income') - total(list, 'expense'), period < input.today.slice(0, period.length)));
-  if (isYear) paper.months(period, list);
+  if (isYear) {
+    paper.months(period, list);
+  }
 
   const shares = breakdown(list);
   const entries = [...list].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)).map(toEntry);
-  if (!entries.length) paper.empty();
-  else if (!paper.fitsOnOne(shares, entries)) {
+  if (!entries.length) {
+    paper.empty();
+  } else if (!paper.fitsOnOne(shares, entries)) {
     paper.categories(shares, isYear ? period : monthAndYear(period));
     const groups = isYear ? perMonth(period, entries) : perWeek(period, entries);
     paper.groups(`Verrichtingen van ${isYear ? period : monthAndYear(period)}`, groups, shares.length > 0);
@@ -57,7 +60,7 @@ export function drawOverview(input: OverviewInput): Mark[][] {
 
 const signedAmount = ({ category, amountCents }: Occurrence) => signed(category.typeCode === 'income' ? amountCents : -amountCents);
 const toEntry = (occurrence: Occurrence): Entry => ({
-  occurrence,
+  occurrence: occurrence,
   lines: wrap(clean(occurrence.description) || occurrence.category.name, 15, 'strong', HALF - ICON - 24 - widthOf(signedAmount(occurrence), 16, 'title')),
 });
 
@@ -88,8 +91,13 @@ function divide(groups: Group[], first: number, keepTogether: boolean): Group[][
       const fits = (rows: number) => heightOf(rest.slice(0, 2 * rows), LOW) + GAP <= space;
       const all = rowsOf(rest);
       let rows = all;
-      while (rows && !fits(rows)) rows--;
-      if (all - rows === 1 && rows > 1) rows--;      // nooit 1 regel alleen op het volgende blad
+      while (rows && !fits(rows)) {
+        rows--;
+      }
+      // nooit 1 regel alleen op het volgende blad
+      if (all - rows === 1 && rows > 1) {
+        rows--;
+      }
       const isCut = rows < all && ((keepTogether && heightOf(rest, LOW) <= FULL) || rows < 3);
       if (isCut && space < FULL + GAP) {
         next();
@@ -107,7 +115,7 @@ function divide(groups: Group[], first: number, keepTogether: boolean): Group[][
 class Overview extends Drawing {
   private y = TOP;
 
-  constructor(private readonly name: string) {
+  constructor(private name: string) {
     super();
   }
 
@@ -141,7 +149,7 @@ class Overview extends Drawing {
   // Een tegel van glas op de hoogte waar we zijn
   private glass(height: number, radius = 22, x = LEFT, width = INNER, isDark = false) {
     this.shadow(x, this.y, width, height, radius, 14, isDark ? 0.24 : 0.17);
-    this.box(x, this.y, width, height, { color: isDark ? 'wijn' : 'wit', radius, alpha: isDark ? 0.91 : 0.76 });
+    this.box(x, this.y, width, height, { color: isDark ? 'wijn' : 'wit', radius: radius, alpha: isDark ? 0.91 : 0.76 });
     this.box(x + 0.75, this.y + 0.75, width - 1.5, height - 1.5, { color: 'wit', radius: radius - 0.75, line: 1.5, alpha: isDark ? 0.22 : 0.88 });
   }
 
@@ -169,8 +177,8 @@ class Overview extends Drawing {
       const x = LEFT + i * (width + GAP);
       const color: Color = i === 2 ? 'wit' : 'wijn';
       this.glass(82, 22, x, width, i === 2);
-      this.text(String(label), x + PAD, this.y + 30, { color });
-      this.text(euro(Number(cents)), x + PAD, this.y + 59, { size: 24, font: 'title', color, max: width - 2 * PAD });
+      this.text(String(label), x + PAD, this.y + 30, { color: color });
+      this.text(euro(Number(cents)), x + PAD, this.y + 59, { size: 24, font: 'title', color: color, max: width - 2 * PAD });
     });
     this.y += 82 + GAP;
   }
@@ -204,7 +212,9 @@ class Overview extends Drawing {
       this.line(x + 12, base, width - 24, 'roos');
       [[income, 'framboos'], [expense, 'wijn']].forEach(([cents, color], k) => {
         const size = Math.max(2, (Number(cents) / most) * 58);
-        if (cents) this.box(x + width / 2 - 27 + k * 30, base - size, 24, size, { color: color as Color, radius: [5, 5, 0, 0] });
+        if (cents) {
+          this.box(x + width / 2 - 27 + k * 30, base - size, 24, size, { color: color as Color, radius: [5, 5, 0, 0] });
+        }
       });
     });
     this.y += HEAD + 2 * height + gap + 20 + GAP;
@@ -219,24 +229,35 @@ class Overview extends Drawing {
   fitsOnOne(shares: Share[], entries: Entry[]): boolean {
     const tiles = shares.length ? 2 : 1;
     const row = (this.space - tiles * (HEAD + FOOT) - (tiles - 1) * GAP - sum(extras(entries))) / (rowsOf(shares) + rowsOf(entries));
-    if (row < LOW) return false;
-    if (shares.length) this.shareColumns('Uitgaven per categorie', shares, shares[0].cents, Math.min(row, 70));
+    if (row < LOW) {
+      return false;
+    }
+    if (shares.length) {
+      this.shareColumns('Uitgaven per categorie', shares, shares[0].cents, Math.min(row, 70));
+    }
     this.entries('Verrichtingen', entries, Math.min(row, 70));
     return true;
   }
 
   // De uitgaven per categorie: onder elkaar als het kan, anders in 2 kolommen en zo nodig verder op het volgende blad
   categories(shares: Share[], period: string) {
-    if (!shares.length) return;
+    if (!shares.length) {
+      return;
+    }
     const row = (this.space - HEAD - 62) / shares.length;
-    if (row >= 30) return this.shareList(shares, Math.min(row, 80));
+    if (row >= 30) {
+      this.shareList(shares, Math.min(row, 80));
+      return;
+    }
     const title = 'Uitgaven per categorie';
     for (let rest = shares; rest.length;) {
       const count = 2 * Math.floor((this.space - HEAD - FOOT) / LOW);
       const part = rest.slice(0, count);
       this.shareColumns(rest === shares ? title : title + ', vervolg', part, shares[0].cents, Math.min(56, (this.space - HEAD - FOOT) / rowsOf(part)));
       rest = rest.slice(count);
-      if (rest.length) this.start('Uitgaven van ' + period);
+      if (rest.length) {
+        this.start('Uitgaven van ' + period);
+      }
     }
   }
 
@@ -312,11 +333,17 @@ class Overview extends Drawing {
     const split = divide(groups, space, false);
     const sheets = split.length < whole.length ? split : whole;
     sheets.forEach((sheet, i) => {
-      if (!sheet.length) return;
-      if (i || onNewPage) this.start(title);
+      if (!sheet.length) {
+        return;
+      }
+      if (i || onNewPage) {
+        this.start(title);
+      }
       const fixed = sum(sheet.map(({ entries }) => heightOf(entries, 0))) + (sheet.length - 1) * GAP;
       const row = Math.min(56, (this.space - fixed) / sum(sheet.map(({ entries }) => rowsOf(entries))));
-      for (const group of sheet) this.entries(group.title, group.entries, row);
+      for (const group of sheet) {
+        this.entries(group.title, group.entries, row);
+      }
     });
   }
 }

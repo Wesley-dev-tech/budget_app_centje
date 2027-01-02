@@ -18,11 +18,11 @@ export interface Bar {
   `,
 })
 export class CategoryBars {
-  readonly bars = input.required<Bar[]>();
-  readonly chosen = output<number>();
-  protected readonly plain = plain;
+  bars = input.required<Bar[]>();
+  chosen = output<number>();
+  plain = plain;
 
-  protected width(bar: Bar) {
+  width(bar: Bar) {
     const largest = Math.max(1, ...this.bars().map((b) => b.cents));
     return bar.cents ? Math.max(3, (bar.cents / largest) * 100) : 0;
   }

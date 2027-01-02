@@ -25,7 +25,9 @@ export async function saveFile(blob: Blob, name: string): Promise<'saved' | 'don
     try {
       await navigator.share({ files: [file] });
     } catch (error) {
-      if ((error as Error).name === 'AbortError') return 'cancelled';
+      if ((error as Error).name === 'AbortError') {
+        return 'cancelled';
+      }
       throw error;
     }
     return 'done';

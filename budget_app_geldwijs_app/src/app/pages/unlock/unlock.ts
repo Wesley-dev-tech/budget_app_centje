@@ -1,4 +1,6 @@
 import { Component, OnDestroy, OnInit, inject, viewChild } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faFaceSmile } from '@fortawesome/free-solid-svg-icons';
 import { LoginFrame } from '../../components/login-frame/login-frame';
 import { LoginHero } from '../../components/login-hero/login-hero';
 import { PinPad } from '../../components/pin-pad/pin-pad';
@@ -12,7 +14,7 @@ const LOGO_TIME = 2600;   // zo lang beweegt het logo bij het openen
 // De app openen met de pincode of Face ID
 @Component({
   selector: 'app-unlock',
-  imports: [LoginFrame, LoginHero, PinPad],
+  imports: [FaIconComponent, LoginFrame, LoginHero, PinPad],
   template: `
     <app-login-frame [title]="'Dag ' + account.name()" [text]="lock.hasPin() ? 'Geef je pincode in' : 'Gebruik Face ID om te openen'" [showFace]="lock.hasPin()">
       @if (lock.hasPin()) {
@@ -24,7 +26,7 @@ const LOGO_TIME = 2600;   // zo lang beweegt het logo bij het openen
         <app-login-hero icon="face-smile" title="Face ID" [lines]="['Kijk naar je toestel']" />
         <div class="slotknoppen">
           <button type="button" class="knop licht" (click)="lock.go('/login')">Met wachtwoord</button>
-          <button type="button" class="knop framboos" aria-label="Openen met Face ID" (click)="openWithFace()"><i class="fa-solid fa-face-smile"></i>Face ID</button>
+          <button type="button" class="knop framboos" aria-label="Openen met Face ID" (click)="openWithFace()"><fa-icon [icon]="faFaceSmile" />Face ID</button>
         </div>
       }
     </app-login-frame>
@@ -35,6 +37,8 @@ export class Unlock implements OnInit, OnDestroy {
   account = inject(Account);
   lock = inject(Lock);
   private pad = viewChild(PinPad);
+
+  faFaceSmile = faFaceSmile;
 
   private timer: ReturnType<typeof setTimeout> | undefined;
   private destroyed = false;   // true: de pagina is weg, een late Face ID opent de app dan niet meer

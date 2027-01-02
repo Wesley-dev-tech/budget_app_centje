@@ -6,7 +6,7 @@ import { Directive, output } from '@angular/core';
   host: { '(touchstart)': 'start($event)', '(touchend)': 'end($event)' },
 })
 export class Swipe {
-  readonly appSwipe = output<number>();
+  appSwipe = output<number>();
   private x = NaN;
   private y = 0;
 
@@ -19,7 +19,9 @@ export class Swipe {
   end(event: TouchEvent) {
     const dx = event.changedTouches[0].clientX - this.x;
     const dy = event.changedTouches[0].clientY - this.y;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) this.appSwipe.emit(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      this.appSwipe.emit(dx < 0 ? 1 : -1);
+    }
   }
 }
 

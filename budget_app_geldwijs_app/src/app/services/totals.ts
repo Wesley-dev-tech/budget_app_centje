@@ -24,20 +24,24 @@ export function breakdown(list: Occurrence[]): Share[] {
   const expenses = ofType(list, 'expense');
   const sum = expenses.reduce((t, o) => t + o.amountCents, 0);
   const perCategory = new Map<Category, number>();
-  for (const o of expenses) perCategory.set(o.category, (perCategory.get(o.category) ?? 0) + o.amountCents);
+  for (const o of expenses) {
+    perCategory.set(o.category, (perCategory.get(o.category) ?? 0) + o.amountCents);
+  }
   return [...perCategory]
     .sort((a, b) => b[1] - a[1])
-    .map(([category, cents]) => ({ category, name: category.name, cents, percent: percent((cents / sum) * 100) }));
+    .map(([category, cents]) => ({ category: category, name: category.name, cents: cents, percent: percent((cents / sum) * 100) }));
 }
 
 // Voor een kleine tegel: hoogstens 4 delen. Zijn er meer categorieen, dan de 3 grootste en de rest samen.
 export function threeAndRest(list: Occurrence[]): Share[] {
   const all = breakdown(list);
-  if (all.length <= 4) return all;
+  if (all.length <= 4) {
+    return all;
+  }
   const shares = all.slice(0, 3);
   const sum = all.reduce((t, s) => t + s.cents, 0);
   const cents = all.slice(3).reduce((t, s) => t + s.cents, 0);
   // Het restje is 100 min de andere, zo is het samen altijd 100 %
   const rest = (cents / sum) * 100 > 1 ? 100 - shares.reduce((t, s) => t + Math.round((s.cents / sum) * 100), 0) : 0.5;
-  return [...shares, { category: null, name: `Andere (${all.length - 3})`, cents, percent: percent(rest) }];
+  return [...shares, { category: null, name: `Andere (${all.length - 3})`, cents: cents, percent: percent(rest) }];
 }

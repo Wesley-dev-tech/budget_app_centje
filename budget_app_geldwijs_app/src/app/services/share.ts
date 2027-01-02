@@ -20,9 +20,11 @@ export async function copyText(text: string): Promise<boolean> {
 
 // Opent het deelvenster van het toestel. Dat bestaat niet overal, bv. niet in elke browser op een computer.
 export async function shareText(text: string): Promise<'shared' | 'cancelled' | 'unavailable'> {
-  if (!navigator.share) return 'unavailable';
+  if (!navigator.share) {
+    return 'unavailable';
+  }
   try {
-    await navigator.share({ text });
+    await navigator.share({ text: text });
     return 'shared';
   } catch (error) {
     return (error as Error).name === 'AbortError' ? 'cancelled' : 'unavailable';

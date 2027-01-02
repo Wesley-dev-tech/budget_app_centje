@@ -1,5 +1,7 @@
 import { Component, OnInit, computed, inject, input, linkedSignal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { faCheck, faChevronRight, faEyeSlash, faLifeRing, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { ListedUser, RoleCode } from '../../models/user';
 import { Notices } from '../../services/notices';
 import { UserAdmin, roleName } from '../../services/user-admin';
@@ -9,7 +11,7 @@ import { RoleChoice } from '../role-choice/role-choice';
 // Een gebruiker: zijn rol wijzigen, zijn toegang herstellen of zijn account verwijderen
 @Component({
   selector: 'app-user-role',
-  imports: [RoleChoice, RouterLink],
+  imports: [FaIconComponent, RoleChoice, RouterLink],
   host: { style: 'display: contents' },
   template: `
     @if (user(); as user) {
@@ -17,21 +19,21 @@ import { RoleChoice } from '../role-choice/role-choice';
         <app-role-choice [(value)]="role" (click)="admin.errorMessage.set('')" />
         @if (users.isMe(user)) {
           <div class="keuzerij">
-            <span class="vak"><i class="fa-solid fa-eye-slash"></i></span>
+            <span class="vak"><fa-icon [icon]="faEyeSlash" /></span>
             <span><b>Bedragen blijven privé</b><small>Je ziet die van anderen niet</small></span>
           </div>
         } @else {
           <button type="button" class="keuzerij" routerLink="herstellen">
-            <span class="vak"><i class="fa-solid fa-life-ring"></i></span>
+            <span class="vak"><fa-icon [icon]="faLifeRing" /></span>
             <span><b>Toegang herstellen</b><small>Wachtwoord en herstelcode kwijt</small></span>
-            <i class="fa-solid fa-chevron-right"></i>
+            <fa-icon [icon]="faChevronRight" />
           </button>
         }
       </div>
       <div class="row g-2 venster-voet">
-        <div class="col"><button type="button" class="knop licht" routerLink="verwijderen"><i class="fa-solid fa-trash-can"></i>Verwijderen</button></div>
+        <div class="col"><button type="button" class="knop licht" routerLink="verwijderen"><fa-icon [icon]="faTrashCan" />Verwijderen</button></div>
         <div class="col">
-          <button type="button" class="knop framboos" [disabled]="admin.sending() || role() === user.roleCode" (click)="save(user)"><i class="fa-solid fa-check"></i>Bewaren</button>
+          <button type="button" class="knop framboos" [disabled]="admin.sending() || role() === user.roleCode" (click)="save(user)"><fa-icon [icon]="faCheck" />Bewaren</button>
         </div>
       </div>
     }
@@ -44,6 +46,12 @@ export class UserRole implements OnInit {
   private notices = inject(Notices);
   users = inject(Users);
   admin = inject(UserAdmin);
+
+  faCheck = faCheck;
+  faChevronRight = faChevronRight;
+  faEyeSlash = faEyeSlash;
+  faLifeRing = faLifeRing;
+  faTrashCan = faTrashCan;
 
   user = computed(() => this.users.find(this.id()));
   // De aangeduide rol: die van de gebruiker, tot je een andere kiest

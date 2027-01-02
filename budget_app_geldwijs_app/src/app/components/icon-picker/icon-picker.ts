@@ -1,13 +1,15 @@
 import { Component, ElementRef, afterNextRender, computed, input, output, signal, viewChild } from '@angular/core';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CalendarBar } from '../calendar-bar/calendar-bar';
 import { PageDots } from '../page-dots/page-dots';
+import { iconOf } from '../../services/icons';
 
 const PER_PAGE = 20;   // 4 rijen van 5
 
 // Een icoon kiezen: telkens 20 tegels, voor de andere veeg je opzij of gebruik je de pijlen
 @Component({
   selector: 'app-icon-picker',
-  imports: [CalendarBar, PageDots],
+  imports: [CalendarBar, FaIconComponent, PageDots],
   host: { class: 'kader glas iconenkader', role: 'group', 'aria-label': 'Icoon', '(window:resize)': 'showChosen()' },
   template: `
     <app-calendar-bar title="Icoon" unit="iconen" [atStart]="page() === 0" [atEnd]="page() === pages().length - 1" (moved)="move($event)" />
@@ -15,7 +17,7 @@ const PER_PAGE = 20;   // 4 rijen van 5
       @for (icons of pages(); track $index; let sheet = $index) {
         <div class="iconenblad" [attr.inert]="sheet === page() ? null : ''">
           @for (icon of icons; track icon) {
-            <button type="button" class="tegel" [attr.aria-pressed]="icon === chosen()" [attr.aria-label]="'Icoon ' + (sheet * PER_PAGE + $index + 1)" (click)="picked.emit(icon)"><i class="fa-solid" [class]="'fa-' + icon"></i></button>
+            <button type="button" class="tegel" [attr.aria-pressed]="icon === chosen()" [attr.aria-label]="'Icoon ' + (sheet * PER_PAGE + $index + 1)" (click)="picked.emit(icon)"><fa-icon [icon]="iconOf(icon)" /></button>
           }
         </div>
       }
@@ -24,25 +26,27 @@ const PER_PAGE = 20;   // 4 rijen van 5
   `,
 })
 export class IconPicker {
-  readonly icons = input.required<string[]>();
-  readonly chosen = input.required<string>();
-  readonly picked = output<string>();
-  protected readonly PER_PAGE = PER_PAGE;
-  private readonly row = viewChild.required<ElementRef<HTMLElement>>('row');
+  icons = input.required<string[]>();
+  chosen = input.required<string>();
+  picked = output<string>();
+  PER_PAGE = PER_PAGE;
+  private row = viewChild.required<ElementRef<HTMLElement>>('row');
 
-  protected readonly pages = computed(() => Array.from({ length: Math.ceil(this.icons().length / PER_PAGE) }, (_, i) => this.icons().slice(i * PER_PAGE, (i + 1) * PER_PAGE)));
-  protected readonly page = signal(0);
+  iconOf = iconOf;
+
+  pages = computed(() => Array.from({ length: Math.ceil(this.icons().length / PER_PAGE) }, (_, i) => this.icons().slice(i * PER_PAGE, (i + 1) * PER_PAGE)));
+  page = signal(0);
 
   constructor() {
     afterNextRender(() => this.showChosen());
   }
 
-  protected update() {
+  update() {
     const row = this.row().nativeElement;
     this.page.set(Math.round(row.scrollLeft / row.clientWidth));
   }
 
-  protected move(count: number) {
+  move(count: number) {
     const row = this.row().nativeElement;
     row.scrollTo({ left: (this.page() + count) * row.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
