@@ -15,6 +15,8 @@ export const RELOADED_FOR_KEY = 'geldwijs.update.reloadedFor';
 
 // sessionStorage: wanneer dit tabblad het laatst herladen heeft na een kapotte cache van de service worker
 export const UNRECOVERABLE_AT_KEY = 'geldwijs.update.unrecoverableAt';
+// De 4 tabs: enkel tussen deze pagina's stapt de app over op een nieuwe versie
+const TABS = ['/home', '/maand', '/jaar', '/instellingen'];
 
 // Een pagina laden: de echte location in de app, een spion in de tests
 export interface PageLoader {
@@ -162,6 +164,11 @@ export class AppUpdates {
 
   private onNavigationStart(url: string): void {
     if (!this.readyVersion || this.reloading) {
+      return;
+    }
+    // Enkel van de ene tab naar de andere. Op een aanmeldscherm, in een venster of in een formulier zou een herlading
+    // wissen wat je net intypte, of een herstelcode die maar 1 keer te zien is.
+    if (!TABS.includes(url) || !TABS.includes(this.router.url)) {
       return;
     }
     // In plaats van deze navigatie in de app: dezelfde url als volledige paginalading van de nieuwe versie

@@ -17,7 +17,10 @@ const PER_PAGE = 20;   // 4 rijen van 5
       @for (icons of pages(); track $index; let sheet = $index) {
         <div class="iconenblad" [attr.inert]="sheet === page() ? null : ''">
           @for (icon of icons; track icon) {
-            <button type="button" class="tegel" [attr.aria-pressed]="icon === chosen()" [attr.aria-label]="'Icoon ' + (sheet * PER_PAGE + $index + 1)" (click)="picked.emit(icon)"><fa-icon [icon]="iconOf(icon)" /></button>
+            <button type="button" class="tegel" [attr.aria-pressed]="icon === chosen()"
+                    [attr.aria-label]="'Icoon ' + (sheet * PER_PAGE + $index + 1)" (click)="picked.emit(icon)">
+              <fa-icon [icon]="iconOf(icon)" />
+            </button>
           }
         </div>
       }

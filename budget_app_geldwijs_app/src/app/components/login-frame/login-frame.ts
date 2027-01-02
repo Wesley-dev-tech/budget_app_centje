@@ -17,7 +17,7 @@ import { Logo } from '../logo/logo';
     <form class="slotvenster glas" novalidate (input)="lock.message.set('')">
       @if (title()) {
         <div class="venster-kop">
-          @if (showFace()) { <app-face [photo]="account.avatar()" /> } @else { <app-logo /> }
+          @if (showFace()) { <app-face [photo]='account.avatar()' /> } @else { <app-logo /> }
           <div class="tekst">
             <h1>{{ title() }}</h1>
             <small class="slotfout" role="status" [class.mis]="lock.message()">{{ lock.message() || text() }}</small>

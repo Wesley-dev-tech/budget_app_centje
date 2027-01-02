@@ -22,13 +22,41 @@ import { View } from '../../services/view';
     <div class="jaarvak" (appSwipe)="move($event)">
       <app-period-bar [title]="year()" unit="jaar" (moved)="move($event)" />
       <div class="donker jaarsom" [style.--langste]="longest()">
-        <button type="button" [attr.aria-label]="'Inkomsten ' + euro(income()) + ', toon alles'" (click)="sheets.openType('income', period())"><small>Inkomsten</small><b>{{ euro(income()) }}</b></button>
-        <button type="button" [attr.aria-label]="'Uitgaven ' + euro(expense()) + ', toon alles'" (click)="sheets.openType('expense', period())"><small>Uitgaven</small><b>{{ euro(expense()) }}</b></button>
-        <div><small>{{ leftName() }}</small><b>{{ euro(left()) }}</b></div>
+        <button type="button" [attr.aria-label]="'Inkomsten ' + euro(income()) + ', toon alles'"
+                (click)="sheets.openType('income', period())">
+          <small>Inkomsten</small>
+          <b>{{ euro(income()) }}</b>
+        </button>
+        <button type="button" [attr.aria-label]="'Uitgaven ' + euro(expense()) + ', toon alles'"
+                (click)="sheets.openType('expense', period())">
+          <small>Uitgaven</small>
+          <b>{{ euro(expense()) }}</b>
+        </button>
+        <div>
+          <small>{{ leftName() }}</small>
+          <b>{{ euro(left()) }}</b>
+        </div>
       </div>
-      <div class="jaarkeuze">@if (!perCategory()) { <span class="stiplegende"><i class="in"></i>Inkomsten<i></i>Uitgaven</span> }<div class="wissel smal" role="group" aria-label="Indeling" [attr.data-stand]="perCategory() ? 1 : 0"><button type="button" [attr.aria-pressed]="!perCategory()" (click)="perCategory.set(false)">Maand</button><button type="button" [attr.aria-pressed]="perCategory()" (click)="perCategory.set(true)">Categorie</button></div></div>
+      <div class="jaarkeuze">
+        @if (!perCategory()) {
+          <span class="stiplegende">
+            <i class="in"></i>
+            Inkomsten
+            <i></i>
+            Uitgaven
+          </span>
+        }
+        <div class="wissel smal" role="group" aria-label="Indeling" [attr.data-stand]="perCategory() ? 1 : 0">
+          <button type="button" [attr.aria-pressed]="!perCategory()" (click)="perCategory.set(false)">Maand</button>
+          <button type="button" [attr.aria-pressed]="perCategory()" (click)="perCategory.set(true)">Categorie</button>
+        </div>
+      </div>
       <div class="jaartegels" #panel [style.--langste]="longestTile()">
-        @if (perCategory()) { <app-category-table [rows]="categories()" (chosen)="sheets.openCategory($event, period())" /> } @else { <app-bar-tiles [tiles]="months()" (chosen)="sheets.openMonth($event)" /> }
+        @if (perCategory()) {
+          <app-category-table [rows]="categories()" (chosen)="sheets.openCategory($event, period())" />
+        } @else {
+          <app-bar-tiles [tiles]="months()" (chosen)="sheets.openMonth($event)" />
+        }
       </div>
     </div>
     <app-example-bar />

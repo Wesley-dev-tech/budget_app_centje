@@ -11,9 +11,14 @@ const LOOK: Record<Font, { family: string; weight: number }> = { text: { family:
     <svg [attr.width]="WIDTH" [attr.height]="HEIGHT" [attr.viewBox]="'0 0 ' + WIDTH + ' ' + HEIGHT">
       @for (mark of marks(); track $index) {
         @if (mark.kind === 'text') {
-          <text [attr.x]="mark.x" [attr.y]="mark.y" [attr.font-size]="mark.size" [style.font-family]="LOOK[mark.font].family" [style.font-weight]="LOOK[mark.font].weight" [style.fill]="palette()[mark.color]">{{ mark.text }}</text>
+          <text [attr.x]="mark.x" [attr.y]="mark.y" [attr.font-size]="mark.size" [style.font-family]="LOOK[mark.font].family"
+                [style.font-weight]="LOOK[mark.font].weight" [style.fill]="palette()[mark.color]">
+            {{ mark.text }}
+          </text>
         } @else {
-          <path [attr.d]="pathOf(mark.steps)" [attr.stroke-width]="mark.line" [attr.opacity]="mark.alpha" stroke-linecap="round" fill-rule="evenodd" [style.fill]="mark.line === null ? palette()[mark.color] : 'none'" [style.stroke]="mark.line === null ? 'none' : palette()[mark.color]" />
+          <path [attr.d]="pathOf(mark.steps)" [attr.stroke-width]="mark.line" [attr.opacity]="mark.alpha" stroke-linecap="round"
+                fill-rule="evenodd" [style.fill]="mark.line === null ? palette()[mark.color] : 'none'"
+                [style.stroke]="mark.line === null ? 'none' : palette()[mark.color]" />
         }
       }
     </svg>

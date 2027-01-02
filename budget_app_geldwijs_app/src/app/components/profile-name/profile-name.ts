@@ -22,11 +22,16 @@ import { Logo } from '../logo/logo';
       <div class="stapbeeld" aria-hidden="true">
         <div class="merk">
           <app-logo />
-          <span class="merknaam"><strong>{{ APP_NAME }}</strong><small>Dag {{ nameModel().name.trim() || '...' }}, {{ today() }}</small></span>
+          <span class="merknaam">
+            <strong>{{ APP_NAME }}</strong>
+            <small>Dag {{ nameModel().name.trim() || '...' }}, {{ today() }}</small>
+          </span>
         </div>
       </div>
       <div class="row g-2 venster-voet">
-        <div class="col"><button type="button" class="knop licht" routerLink="/instellingen/gegevens" (click)="draft.errorMessage.set('')">Terug</button></div>
+        <div class="col">
+          <button type="button" class="knop licht" routerLink="/instellingen/gegevens" (click)="draft.errorMessage.set('')">Terug</button>
+        </div>
         <div class="col"><button type="submit" class="knop framboos">Oké</button></div>
       </div>
     </form>

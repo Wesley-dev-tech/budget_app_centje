@@ -15,9 +15,14 @@ import { Users } from '../../services/users';
         <small>Is de code kwijt of vervallen, maak dan een nieuwe</small>
       </div>
       <div class="row g-2 venster-voet">
-        <div class="col"><button type="button" class="knop licht" [disabled]="admin.sending()" (click)="withdraw(invitation)">Intrekken</button></div>
         <div class="col">
-          <button type="button" class="knop framboos" [disabled]="admin.sending()" (click)="admin.invite(invitation.email, invitation.roleCode)">Nieuwe code</button>
+          <button type="button" class="knop licht" [disabled]="admin.sending()" (click)="withdraw(invitation)">Intrekken</button>
+        </div>
+        <div class="col">
+          <button type="button" class="knop framboos" [disabled]="admin.sending()"
+                  (click)="admin.invite(invitation.email, invitation.roleCode)">
+            Nieuwe code
+          </button>
         </div>
       </div>
     }

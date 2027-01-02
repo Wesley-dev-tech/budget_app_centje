@@ -11,7 +11,12 @@ import { monthsOfYear, shortDate } from '../../services/dates';
   template: `
     <app-calendar-bar unit="jaar" [title]="'' + year()" (moved)="move($event)" />
     <ul class="maandtegels" #grid (appSwipe)="move($event)">
-      @for (month of months(); track month.key) { <li class="tegel" [class.aan]="month.marked">{{ month.name }}<span class="visually-hidden">{{ month.marked ? ', wel' : ', niet' }}</span></li> }
+      @for (month of months(); track month.key) {
+        <li class="tegel" [class.aan]="month.marked">
+          {{ month.name }}
+          <span class="visually-hidden">{{ month.marked ? ', wel' : ', niet' }}</span>
+        </li>
+      }
     </ul>
   `,
 })

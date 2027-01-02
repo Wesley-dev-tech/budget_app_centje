@@ -16,7 +16,10 @@ import { iconOf } from '../../services/icons';
   template: `
     <div class="vastkop">
       <div class="donker vastsom">
-        <span><b>Met een account</b><small>{{ open() }}</small></span>
+        <span>
+          <b>Met een account</b>
+          <small>{{ open() }}</small>
+        </span>
         <strong>{{ users.active().length }}</strong>
       </div>
     </div>
@@ -24,14 +27,20 @@ import { iconOf } from '../../services/icons';
       @for (user of users.list(); track user.email) {
         <button type="button" class="regel" (click)="show(user)">
           <span class="vak"><fa-icon [icon]="iconOf(userIcon(user))" /></span>
-          <span><b>{{ user.name ?? 'Uitgenodigd' }}</b><small>{{ user.email }}</small></span>
+          <span>
+            <b>{{ user.name ?? 'Uitgenodigd' }}</b>
+            <small>{{ user.email }}</small>
+          </span>
           <span class="rolpil">{{ user.id ? roleName(user.roleCode) : daysLeft(user) }}</span>
         </button>
       }
     </div>
     <div class="row g-2 venster-voet">
       <div class="col">
-        <button type="button" class="knop framboos" routerLink="/instellingen/gebruikers/nieuw"><fa-icon [icon]="faPlus" />Gebruiker toevoegen</button>
+        <button type="button" class="knop framboos" routerLink="/instellingen/gebruikers/nieuw">
+          <fa-icon [icon]="faPlus" />
+          Gebruiker toevoegen
+        </button>
       </div>
     </div>
   `

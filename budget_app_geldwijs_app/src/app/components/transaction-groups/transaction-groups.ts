@@ -14,13 +14,24 @@ import { iconOf } from '../../services/icons';
   template: `
     @for (group of groups(); track group.key) {
       <section class="daggroep">
-        <h3><span>{{ group.title }}</span>@if (group.total) { <b>{{ group.total }}</b> }</h3>
+        <h3>
+          <span>{{ group.title }}</span>
+          @if (group.total) {
+            <b>{{ group.total }}</b>
+          }
+        </h3>
         @for (line of group.lines; track line.occurrence.id + line.occurrence.date) {
           <button type="button" class="regel" (click)="chosen.emit(line.occurrence)">
             <span class="vak" [class.in]="line.occurrence.category.typeCode === 'income'"><fa-icon [icon]="iconOf(line.icon)" /></span>
-            <span><b>{{ line.title }}</b>
+            <span>
+              <b>{{ line.title }}</b>
               @if (line.detail || line.occurrence.recurrence) {
-                <small>{{ line.detail }}@if (line.occurrence.recurrence; as rule) { <fa-icon [icon]="faRepeat" role="img" [attr.aria-label]="rule.frequencyCode === 'week' ? 'elke week' : 'elke maand'" /> }</small>
+                <small>
+                  {{ line.detail }}
+                  @if (line.occurrence.recurrence; as rule) {
+                    <fa-icon [icon]="faRepeat" role="img" [attr.aria-label]="rule.frequencyCode === 'week' ? 'elke week' : 'elke maand'" />
+                  }
+                </small>
               }
             </span>
             <span class="geld" [class.in]="line.occurrence.category.typeCode === 'income'">{{ line.amount }}</span>

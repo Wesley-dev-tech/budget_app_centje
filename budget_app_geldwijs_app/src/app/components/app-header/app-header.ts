@@ -16,11 +16,21 @@ import { Logo } from '../logo/logo';
   imports: [FaIconComponent, Face, Logo, RouterLink],
   host: { class: 'kop' },
   template: `
-    <div class="merk"><app-logo />
-      <div class="merknaam"><strong>{{ APP_NAME }}</strong><small><span class="groetnaam">{{ greeting() }}</span><span class="groetdag">{{ day() }}</span><span class="groetdag kort">{{ shortDay() }}</span></small></div>
+    <div class="merk">
+      <app-logo />
+      <div class="merknaam">
+        <strong>{{ APP_NAME }}</strong>
+        <small>
+          <span class="groetnaam">{{ greeting() }}</span>
+          <span class="groetdag">{{ day() }}</span>
+          <span class="groetdag kort">{{ shortDay() }}</span>
+        </small>
+      </div>
     </div>
     <div class="kopacties glas">
-      <button type="button" aria-label="Bewaren als pdf" (click)="pdfWindow.open()"><span class="gezicht"><fa-icon [icon]="faFileArrowDown" /></span></button>
+      <button type="button" aria-label="Bewaren als pdf" (click)="pdfWindow.open()">
+        <span class="gezicht"><fa-icon [icon]="faFileArrowDown" /></span>
+      </button>
       <button type="button" aria-label="Naar je instellingen" routerLink="/instellingen"><app-face [photo]="account.avatar()" /></button>
     </div>
   `,

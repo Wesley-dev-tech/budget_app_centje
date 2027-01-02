@@ -51,7 +51,10 @@ const LOSSES = [
       @if (withPin()) {
         <div class="pinvak">
           <app-pin-pad [flat]="true" [check]="checkPin" (typed)="errorMessage.set('')">
-            <span><b>Je pincode</b><small>Om te bevestigen</small></span>
+            <span>
+              <b>Je pincode</b>
+              <small>Om te bevestigen</small>
+            </span>
           </app-pin-pad>
         </div>
       } @else {
@@ -60,12 +63,16 @@ const LOSSES = [
             @for (loss of LOSSES; track loss.icon) {
               <li>
                 <span class="vak"><fa-icon [icon]="iconOf(loss.icon)" /></span>
-                <span><b>{{ other() ? loss.other : loss.own }}</b><small>{{ loss.text }}</small></span>
+                <span>
+                  <b>{{ other() ? loss.other : loss.own }}</b>
+                  <small>{{ loss.text }}</small>
+                </span>
               </li>
             }
           </ul>
           <div class="stapvelden">
-            <label appField icon="key" label="Je wachtwoord" type="password" autocomplete="current-password" [formField]="deleteForm.password"></label>
+            <label appField icon="key" label="Je wachtwoord" type="password" autocomplete="current-password"
+                   [formField]="deleteForm.password"></label>
           </div>
           <div class="row g-2 venster-voet">
             <div class="col"><button type="button" class="knop licht" (click)="cancel()">Annuleren</button></div>

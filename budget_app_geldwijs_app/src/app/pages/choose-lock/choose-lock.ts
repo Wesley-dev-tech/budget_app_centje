@@ -17,16 +17,25 @@ import { Lock, PIN_LENGTH } from '../../services/lock';
       <app-login-hero icon="lock" title="Kies er een of allebei" [lines]="['Wijzigen kan altijd bij Instellingen']" />
       <button type="button" class="keuzerij" role="checkbox" [attr.aria-checked]="usePin()" (click)="usePin.set(!usePin())">
         <span class="vak"><fa-icon [icon]="faLock" /></span>
-        <span><b>Pincode</b><small>{{ PIN_LENGTH }} cijfers</small></span>
+        <span>
+          <b>Pincode</b>
+          <small>{{ PIN_LENGTH }} cijfers</small>
+        </span>
         <span class="vink"><fa-icon [icon]="faCheck" /></span>
       </button>
-      <button type="button" class="keuzerij" role="checkbox" [attr.aria-checked]="useFaceId()" [disabled]="!faceId.available()" (click)="useFaceId.set(!useFaceId())">
+      <button type="button" class="keuzerij" role="checkbox" [attr.aria-checked]="useFaceId()" [disabled]="!faceId.available()"
+              (click)="useFaceId.set(!useFaceId())">
         <span class="vak"><fa-icon [icon]="faFaceSmile" /></span>
-        <span><b>Face ID</b><small>{{ faceId.available() ? 'Met je gezicht' : 'Kan niet in deze weergave' }}</small></span>
+        <span>
+          <b>Face ID</b>
+          <small>{{ faceId.available() ? 'Met je gezicht' : 'Kan niet in deze weergave' }}</small>
+        </span>
         <span class="vink"><fa-icon [icon]="faCheck" /></span>
       </button>
       <div class="slotknoppen">
-        <button type="button" class="knop framboos" [disabled]="sending() || (!usePin() && !useFaceId())" (click)="confirm()">Verder</button>
+        <button type="button" class="knop framboos" [disabled]="sending() || (!usePin() && !useFaceId())" (click)="confirm()">
+          Verder
+        </button>
       </div>
     </app-login-frame>
   `

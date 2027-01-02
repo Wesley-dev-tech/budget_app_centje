@@ -96,5 +96,5 @@ export const routes: Routes = [
   { path: 'instellingen/categorieen/inkomsten', component: CategoryForm, canActivate: [authGuard], data: { type: 'income', fromSettings: true } },
   { path: 'instellingen/categorieen/uitgaven', component: CategoryForm, canActivate: [authGuard], data: { type: 'expense', fromSettings: true } },
 
-  { path: '**', redirectTo: '' }
+  { path: '**', redirectTo: 'home' }   // een adres dat niet bestaat
 ];

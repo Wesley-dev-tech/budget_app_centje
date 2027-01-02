@@ -10,9 +10,27 @@ import { Modal } from '../../directives/modal';
   imports: [FaIconComponent, FormField, Modal],
   template: `
     <dialog class="venster" aria-labelledby="description-title" [appModal]="open()" (closed)="closed.emit()">
-      <div class="venster-kop"><span class="vak"><fa-icon [icon]="faPen" /></span><div class="tekst"><h2 id="description-title" tabindex="-1">Omschrijving</h2><small>Waarvoor is dit bedrag?</small></div><button type="button" class="rond sluit" aria-label="Sluiten" (click)="closed.emit()"><fa-icon [icon]="faXmark" /></button></div>
-      <label class="tekstvak"><textarea autocomplete="off" enterkeyhint="done" placeholder="Tik hier om te typen" aria-label="Omschrijving" [formField]="descriptionForm.text" (keydown.enter)="done($event)"></textarea><small aria-hidden="true">{{ model().text.length }} / {{ MAX }}</small></label>
-      <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop framboos" (click)="done($event)"><fa-icon [icon]="faCheck" />Oké</button></div></div>
+      <div class="venster-kop">
+        <span class="vak"><fa-icon [icon]="faPen" /></span>
+        <div class="tekst">
+          <h2 id="description-title" tabindex="-1">Omschrijving</h2>
+          <small>Waarvoor is dit bedrag?</small>
+        </div>
+        <button type="button" class="rond sluit" aria-label="Sluiten" (click)="closed.emit()"><fa-icon [icon]="faXmark" /></button>
+      </div>
+      <label class="tekstvak">
+        <textarea autocomplete="off" enterkeyhint="done" placeholder="Tik hier om te typen" aria-label="Omschrijving"
+                  [formField]="descriptionForm.text" (keydown.enter)="done($event)"></textarea>
+        <small aria-hidden="true">{{ model().text.length }} / {{ MAX }}</small>
+      </label>
+      <div class="row g-2 venster-voet">
+        <div class="col">
+          <button type="button" class="knop framboos" (click)="done($event)">
+            <fa-icon [icon]="faCheck" />
+            Oké
+          </button>
+        </div>
+      </div>
     </dialog>
   `,
 })

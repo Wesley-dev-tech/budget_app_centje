@@ -17,13 +17,16 @@ import { Field } from '../field/field';
     @if (user(); as user) {
       <form class="stapvorm" novalidate (submit)="rescue($event, user)" (input)="admin.errorMessage.set('')">
         <div class="stapvelden">
-          <label appField icon="key" label="Je eigen wachtwoord" type="password" autocomplete="current-password" [formField]="rescueForm.password"></label>
+          <label appField icon="key" label="Je eigen wachtwoord" type="password" autocomplete="current-password"
+                 [formField]="rescueForm.password"></label>
         </div>
         <div class="stapbeeld">
           <p>Je krijgt een nieuwe herstelcode voor {{ user.name }}. Die werkt maar 1 uur. Alle bedragen blijven bewaard.</p>
         </div>
         <div class="row g-2 venster-voet">
-          <div class="col"><button type="button" class="knop licht" [routerLink]="['/instellingen/gebruikers', user.id]">Terug</button></div>
+          <div class="col">
+            <button type="button" class="knop licht" [routerLink]="['/instellingen/gebruikers', user.id]">Terug</button>
+          </div>
           <div class="col"><button type="submit" class="knop framboos" [disabled]="admin.sending()">Code maken</button></div>
         </div>
       </form>

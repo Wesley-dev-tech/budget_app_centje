@@ -25,24 +25,57 @@ import { PdfPage } from '../pdf-page/pdf-page';
   template: `
     <dialog class="venster" aria-labelledby="pdf-title" [appModal]="isOpen()" (closed)="pdfWindow.close()">
       <div class="venster-kop">
-        <span class="vak"><fa-icon [icon]="faFileArrowDown" /></span><div class="tekst"><h2 id="pdf-title" tabindex="-1">Bewaren als pdf</h2><small role="status" [class.mis]="error()">{{ error() || (list().length ? 'Zo ziet je document eruit' : 'Hier is nog niets ingevuld') }}</small></div>
+        <span class="vak"><fa-icon [icon]="faFileArrowDown" /></span>
+        <div class="tekst">
+          <h2 id="pdf-title" tabindex="-1">Bewaren als pdf</h2>
+          <small role="status" [class.mis]="error()">
+            {{ error() || (list().length ? 'Zo ziet je document eruit' : 'Hier is nog niets ingevuld') }}
+          </small>
+        </div>
         <button type="button" class="rond sluit" aria-label="Sluiten" (click)="pdfWindow.close()"><fa-icon [icon]="faXmark" /></button>
       </div>
       <div class="pdfkeuze">
-        <button type="button" class="pdfbeeld" aria-label="Volgende bladzijde" [disabled]="pages().length < 2" (click)="turn(1)" (appSwipe)="turn($event)">
-          @if (pages()[page()]; as marks) { <app-pdf-page #sheet [marks]="marks" [palette]="theme.paper()" /> }
+        <button type="button" class="pdfbeeld" aria-label="Volgende bladzijde" [disabled]="pages().length < 2" (click)="turn(1)"
+                (appSwipe)="turn($event)">
+          @if (pages()[page()]; as marks) {
+            <app-pdf-page #sheet [marks]="marks" [palette]="theme.paper()" />
+          }
           <small>Bladzijde {{ page() + 1 }} van {{ pages().length || 1 }}</small>
         </button>
-        <button type="button" class="detailtegel" [attr.aria-pressed]="!wholeYear()" (click)="choose(false)"><fa-icon [icon]="faCalendarDay" /><b>Maand</b></button>
-        <button type="button" class="detailtegel" [attr.aria-pressed]="wholeYear()" (click)="choose(true)"><fa-icon [icon]="faCalendar" /><b>Jaar</b></button>
+        <button type="button" class="detailtegel" [attr.aria-pressed]="!wholeYear()" (click)="choose(false)">
+          <fa-icon [icon]="faCalendarDay" />
+          <b>Maand</b>
+        </button>
+        <button type="button" class="detailtegel" [attr.aria-pressed]="wholeYear()" (click)="choose(true)">
+          <fa-icon [icon]="faCalendar" />
+          <b>Jaar</b>
+        </button>
         <div class="donker periodetegel" (appSwipe)="move($event)">
-          <button type="button" [attr.aria-label]="wholeYear() ? 'Vorig jaar' : 'Vorige maand'" (click)="move(-1)"><fa-icon [icon]="faChevronLeft" /></button>
-          <span aria-live="polite"><b>{{ wholeYear() ? year() : monthText() }}</b><small>{{ wholeYear() ? 'Heel het jaar' : year() }}</small></span>
-          <button type="button" [attr.aria-label]="wholeYear() ? 'Volgend jaar' : 'Volgende maand'" (click)="move(1)"><fa-icon [icon]="faChevronRight" /></button>
+          <button type="button" [attr.aria-label]="wholeYear() ? 'Vorig jaar' : 'Vorige maand'" (click)="move(-1)">
+            <fa-icon [icon]="faChevronLeft" />
+          </button>
+          <span aria-live="polite">
+            <b>{{ wholeYear() ? year() : monthText() }}</b>
+            <small>{{ wholeYear() ? 'Heel het jaar' : year() }}</small>
+          </span>
+          <button type="button" [attr.aria-label]="wholeYear() ? 'Volgend jaar' : 'Volgende maand'" (click)="move(1)">
+            <fa-icon [icon]="faChevronRight" />
+          </button>
         </div>
-        <div class="detailtegel"><fa-icon [icon]="faWallet" /><small>{{ balanceName() }}</small><b>{{ euro(income() - expense()) }}</b></div>
+        <div class="detailtegel">
+          <fa-icon [icon]="faWallet" />
+          <small>{{ balanceName() }}</small>
+          <b>{{ euro(income() - expense()) }}</b>
+        </div>
       </div>
-      <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop framboos" [disabled]="!list().length || !pages().length" (click)="save()"><fa-icon [icon]="faFileArrowDown" />Pdf bewaren</button></div></div>
+      <div class="row g-2 venster-voet">
+        <div class="col">
+          <button type="button" class="knop framboos" [disabled]="!list().length || !pages().length" (click)="save()">
+            <fa-icon [icon]="faFileArrowDown" />
+            Pdf bewaren
+          </button>
+        </div>
+      </div>
     </dialog>
   `,
 })

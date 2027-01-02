@@ -21,7 +21,9 @@ const GAP = 7;
         <div class="recentblad" [style.--rijen]="rows()">
           @for (line of tiles; track line.occurrence.id + line.occurrence.date) {
             <button type="button" class="tegel" (click)="chosen.emit(line.occurrence)">
-              <small><fa-icon [icon]="iconOf(line.icon)" />{{ line.detail }}</small><span>{{ line.title }}</span><b [class.in]="line.occurrence.category.typeCode === 'income'">{{ line.amount }}</b>
+              <small><fa-icon [icon]="iconOf(line.icon)" />{{ line.detail }}</small>
+              <span>{{ line.title }}</span>
+              <b [class.in]="line.occurrence.category.typeCode === 'income'">{{ line.amount }}</b>
             </button>
           }
         </div>

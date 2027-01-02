@@ -19,14 +19,31 @@ let count = 0;
   imports: [FaIconComponent, Modal],
   template: `
     <dialog class="venster" [attr.aria-labelledby]="id" [appModal]="open()" (closed)="closed.emit()">
-      <div class="venster-kop"><span class="vak"><fa-icon [icon]="iconOf(icon())" /></span><div class="tekst"><h2 [id]="id" tabindex="-1">{{ title() }}</h2><small>{{ subtitle() }}</small></div><button type="button" class="rond sluit" aria-label="Sluiten" (click)="closed.emit()"><fa-icon [icon]="faXmark" /></button></div>
+      <div class="venster-kop">
+        <span class="vak"><fa-icon [icon]="iconOf(icon())" /></span>
+        <div class="tekst">
+          <h2 [id]="id" tabindex="-1">{{ title() }}</h2>
+          <small>{{ subtitle() }}</small>
+        </div>
+        <button type="button" class="rond sluit" aria-label="Sluiten" (click)="closed.emit()"><fa-icon [icon]="faXmark" /></button>
+      </div>
       <div class="keuzetegels">
         @for (choice of choices(); track choice.value) {
-          <button type="button" class="tegel" [attr.aria-pressed]="choice.value === chosen()" (click)="chosen.set(choice.value)"><fa-icon [icon]="iconOf(choice.icon)" /><span>{{ choice.name }}</span></button>
+          <button type="button" class="tegel" [attr.aria-pressed]="choice.value === chosen()" (click)="chosen.set(choice.value)">
+            <fa-icon [icon]="iconOf(choice.icon)" />
+            <span>{{ choice.name }}</span>
+          </button>
         }
       </div>
       <div class="keuzebeeld"><ng-content /></div>
-      <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop framboos" (click)="confirmed.emit()"><fa-icon [icon]="iconOf(buttonIcon())" />{{ button() }}</button></div></div>
+      <div class="row g-2 venster-voet">
+        <div class="col">
+          <button type="button" class="knop framboos" (click)="confirmed.emit()">
+            <fa-icon [icon]="iconOf(buttonIcon())" />
+            {{ button() }}
+          </button>
+        </div>
+      </div>
     </dialog>
   `,
 })

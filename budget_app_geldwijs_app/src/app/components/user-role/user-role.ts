@@ -20,20 +20,34 @@ import { RoleChoice } from '../role-choice/role-choice';
         @if (users.isMe(user)) {
           <div class="keuzerij">
             <span class="vak"><fa-icon [icon]="faEyeSlash" /></span>
-            <span><b>Bedragen blijven privé</b><small>Je ziet die van anderen niet</small></span>
+            <span>
+              <b>Bedragen blijven privé</b>
+              <small>Je ziet die van anderen niet</small>
+            </span>
           </div>
         } @else {
           <button type="button" class="keuzerij" routerLink="herstellen">
             <span class="vak"><fa-icon [icon]="faLifeRing" /></span>
-            <span><b>Toegang herstellen</b><small>Wachtwoord en herstelcode kwijt</small></span>
+            <span>
+              <b>Toegang herstellen</b>
+              <small>Wachtwoord en herstelcode kwijt</small>
+            </span>
             <fa-icon [icon]="faChevronRight" />
           </button>
         }
       </div>
       <div class="row g-2 venster-voet">
-        <div class="col"><button type="button" class="knop licht" routerLink="verwijderen"><fa-icon [icon]="faTrashCan" />Verwijderen</button></div>
         <div class="col">
-          <button type="button" class="knop framboos" [disabled]="admin.sending() || role() === user.roleCode" (click)="save(user)"><fa-icon [icon]="faCheck" />Bewaren</button>
+          <button type="button" class="knop licht" routerLink="verwijderen">
+            <fa-icon [icon]="faTrashCan" />
+            Verwijderen
+          </button>
+        </div>
+        <div class="col">
+          <button type="button" class="knop framboos" [disabled]="admin.sending() || role() === user.roleCode" (click)="save(user)">
+            <fa-icon [icon]="faCheck" />
+            Bewaren
+          </button>
         </div>
       </div>
     }

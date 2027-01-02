@@ -21,9 +21,11 @@ export class Theme {
   isDark = computed(() => this.chosen().isDark);
   paper = computed(() => THEMES[this.code()].paper);
 
-  // Volgt het account. Na het afmelden blijven de laatst gekozen kleuren staan.
-  private follow = effect(() => {
-    this.root.dataset['theme'] = this.code();
-    this.root.dataset['bsTheme'] = this.isDark() ? 'dark' : 'light';
-  });
+  constructor() {
+    // Volgt het account. Na het afmelden blijven de laatst gekozen kleuren staan.
+    effect(() => {
+      this.root.dataset['theme'] = this.code();
+      this.root.dataset['bsTheme'] = this.isDark() ? 'dark' : 'light';
+    });
+  }
 }

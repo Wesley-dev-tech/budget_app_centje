@@ -14,16 +14,35 @@ const DAYS = ['M', 'D', 'W', 'D', 'V', 'Z', 'Z'];
   host: { class: 'kalender agenda' },
   template: `
     <div class="rooster metweek" [style.--rijen]="rows().length">
-      <span class="wd">Wk</span>@for (day of dayNames; track $index) {<span class="wd">{{ day }}</span>}
+      <span class="wd">Wk</span>
+      @for (day of dayNames; track $index) {
+        <span class="wd">{{ day }}</span>
+      }
       @for (row of rows(); track $index) {
         @if (row.week; as week) {
-          <button type="button" class="weeknr" [attr.aria-label]="'Week ' + week + ', toon de uitgaven'" (click)="weekChosen.emit($index)">{{ week }}</button>
-        } @else { <span></span> }
+          <button type="button" class="weeknr" [attr.aria-label]="'Week ' + week + ', toon de uitgaven'" (click)="weekChosen.emit($index)">
+            {{ week }}
+          </button>
+        } @else {
+          <span></span>
+        }
         @for (cell of row.cells; track $index) {
           @if (cell.date; as date) {
-            <button type="button" class="dag-cel" [class.nu]="cell.isToday" [class.aan]="cell.isToday"
-              [attr.aria-label]="cell.label" (click)="dayChosen.emit(date)"><b>{{ cell.day }}</b><span class="stippen">@if (cell.income) {<i class="in"></i>}@if (cell.expense) {<i></i>}</span></button>
-          } @else { <span class="dag-cel" [class.weg]="cell.isHidden"></span> }
+            <button type="button" class="dag-cel" [class.nu]="cell.isToday" [class.aan]="cell.isToday" [attr.aria-label]="cell.label"
+                    (click)="dayChosen.emit(date)">
+              <b>{{ cell.day }}</b>
+              <span class="stippen">
+                @if (cell.income) {
+                  <i class="in"></i>
+                }
+                @if (cell.expense) {
+                  <i></i>
+                }
+              </span>
+            </button>
+          } @else {
+            <span class="dag-cel" [class.weg]="cell.isHidden"></span>
+          }
         }
       }
     </div>

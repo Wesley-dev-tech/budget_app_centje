@@ -8,6 +8,11 @@ import { DestroyRef, Directive, ElementRef, afterNextRender, inject } from '@ang
 export class ScrollHint {
   private box: HTMLElement = inject(ElementRef).nativeElement;
 
+  // Het venster of het kader rond de lijst: daar staat de schuifbalk in, ook als er nog een component tussen zit
+  private get parent(): HTMLElement | null {
+    return this.box.closest('.venster, .kader');
+  }
+
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
@@ -21,7 +26,7 @@ export class ScrollHint {
       const content = new MutationObserver(later);
       content.observe(this.box, { childList: true, subtree: true, characterData: true });
       this.update();
-      const parent = this.box.parentElement;
+      const parent = this.parent;
       destroyRef.onDestroy(() => {
         parent?.classList.remove('rolvak');
         cancelAnimationFrame(frame);
@@ -33,7 +38,7 @@ export class ScrollHint {
 
   update() {
     const box = this.box;
-    const parent = box.parentElement;
+    const parent = this.parent;
     if (!parent) {
       return;
     }

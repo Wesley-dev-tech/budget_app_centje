@@ -29,44 +29,99 @@ const SHADES = ['wijn', 'staaf', 'roos', 'rest'];
     <div class="thuis" [style.--langste]="longest()">
       <div class="tegels">
         <section class="kaart donker" aria-label="Saldo van deze maand">
-          <div class="meter"><svg viewBox="12 12 176 176" aria-hidden="true">
-            <path class="ring-spoor" [attr.d]="RING.path"/>
-            <path class="ring-deel" pathLength="100" [attr.d]="RING.path" [style.stroke-dasharray]="ring()" [style.opacity]="spent() ? 1 : 0"/>
-            <g class="ring-wijzer" [style.transform]="hand()"><path stroke-width="7" d="M100 89L143 100L100 111Z"/><circle cx="100" cy="100" r="16" stroke="none"/></g>
-          </svg><small>{{ ringText() }}</small></div>
-          <div class="saldo"><span>{{ left() < 0 ? 'Tekort deze maand' : 'Nog over deze maand' }}</span><strong [style.--lang]="euro(left()).length">{{ euro(left()) }}</strong></div>
+          <div class="meter">
+            <svg viewBox="12 12 176 176" aria-hidden="true">
+              <path class="ring-spoor" [attr.d]="RING.path" />
+              <path class="ring-deel" pathLength="100" [attr.d]="RING.path" [style.stroke-dasharray]="ring()"
+                    [style.opacity]="spent() ? 1 : 0" />
+              <g class="ring-wijzer" [style.transform]="hand()">
+                <path stroke-width="7" d="M100 89L143 100L100 111Z" />
+                <circle cx="100" cy="100" r="16" stroke="none" />
+              </g>
+            </svg>
+            <small>{{ ringText() }}</small>
+          </div>
+          <div class="saldo">
+            <span>{{ left() < 0 ? 'Tekort deze maand' : 'Nog over deze maand' }}</span>
+            <strong [style.--lang]="euro(left()).length">{{ euro(left()) }}</strong>
+          </div>
         </section>
-        <button type="button" class="actie glas" aria-label="Inkomsten toevoegen" [disabled]="!ledger.isReady()" (click)="draft.open('income')"><span><small>Inkomsten</small><b>{{ euro(income()) }}</b></span><fa-icon [icon]="faPlus" /></button>
-        <button type="button" class="actie glas" aria-label="Uitgaven toevoegen" [disabled]="!ledger.isReady()" (click)="draft.open('expense')"><span><small>Uitgaven</small><b>{{ euro(expense()) }}</b></span><fa-icon class="uit" [icon]="faPlus" /></button>
+        <button type="button" class="actie glas" aria-label="Inkomsten toevoegen" [disabled]="!ledger.isReady()"
+                (click)="draft.open('income')">
+          <span>
+            <small>Inkomsten</small>
+            <b>{{ euro(income()) }}</b>
+          </span>
+          <fa-icon [icon]="faPlus" />
+        </button>
+        <button type="button" class="actie glas" aria-label="Uitgaven toevoegen" [disabled]="!ledger.isReady()"
+                (click)="draft.open('expense')">
+          <span>
+            <small>Uitgaven</small>
+            <b>{{ euro(expense()) }}</b>
+          </span>
+          <fa-icon class="uit" [icon]="faPlus" />
+        </button>
       </div>
       <div class="duo">
-        <section class="tegeltje glas" aria-label="Uitgaven van deze week"><small>Uitgaven deze week</small><strong>{{ euro(weekTotal()) }}</strong>
+        <section class="tegeltje glas" aria-label="Uitgaven van deze week">
+          <small>Uitgaven deze week</small>
+          <strong>{{ euro(weekTotal()) }}</strong>
           <div class="week">
             @for (day of week(); track day.date) {
-              <button type="button" [class.nu]="day.date === clock.today()" [attr.aria-label]="day.name + ', uitgaven ' + euro(day.cents)" (click)="sheets.openDay(day.date)"><span><i [style.height.%]="day.height"></i></span><b>{{ 'MDWDVZZ'[$index] }}</b></button>
+              <button type="button" [class.nu]="day.date === clock.today()" [attr.aria-label]="day.name + ', uitgaven ' + euro(day.cents)"
+                      (click)="sheets.openDay(day.date)">
+                <span><i [style.height.%]="day.height"></i></span>
+                <b>{{ 'MDWDVZZ'[$index] }}</b>
+              </button>
             }
           </div>
         </section>
-        <button type="button" class="tegeltje glas" [attr.aria-label]="'Gespaard in ' + year() + ': ' + euro(saved()) + ', toon alles'" (click)="sheets.openSavings()"><small>Gespaard in {{ year() }}</small><strong>{{ euro(saved()) }}</strong><app-column-chart [columns]="savedPerMonth()" /></button>
+        <button type="button" class="tegeltje glas" [attr.aria-label]="'Gespaard in ' + year() + ': ' + euro(saved()) + ', toon alles'"
+                (click)="sheets.openSavings()">
+          <small>Gespaard in {{ year() }}</small>
+          <strong>{{ euro(saved()) }}</strong>
+          <app-column-chart [columns]="savedPerMonth()" />
+        </button>
       </div>
       <section class="kader glas balkvak" aria-label="Verdeling van de uitgaven van deze maand">
-        <div class="kopje"><h2>Waar gaat het geld naar?</h2>
-          @if (categoryCount() > 4) { <button type="button" class="alles" [attr.aria-label]="'Toon alle ' + categoryCount() + ' categorieën'" (click)="openAll()">Alle {{ categoryCount() }}<fa-icon [icon]="faChevronRight" /></button> }
+        <div class="kopje">
+          <h2>Waar gaat het geld naar?</h2>
+          @if (categoryCount() > 4) {
+            <button type="button" class="alles" [attr.aria-label]="'Toon alle ' + categoryCount() + ' categorieën'" (click)="openAll()">Alle {{ categoryCount() }}<fa-icon [icon]="faChevronRight" /></button>
+          }
         </div>
-        <div class="balk" aria-hidden="true" (click)="openAll()">@for (share of shares(); track $index) {<i [style.flex]="flex(share)" [style.background]="shade($index)"></i>}</div>
+        <div class="balk" aria-hidden="true" (click)="openAll()">
+          @for (share of shares(); track $index) {
+            <i [style.flex]="flex(share)" [style.background]="shade($index)"></i>
+          }
+        </div>
         <div class="balklijst">
           @for (share of shares(); track $index) {
-            <button type="button" (click)="openShare(share)"><i [style.background]="shade($index)"></i><span>{{ share.name }}</span><b>{{ share.percent }}</b></button>
-          } @empty { <p class="noot">Nog geen uitgaven deze maand.</p> }
+            <button type="button" (click)="openShare(share)">
+              <i [style.background]="shade($index)"></i>
+              <span>{{ share.name }}</span>
+              <b>{{ share.percent }}</b>
+            </button>
+          } @empty {
+            <p class="noot">Nog geen uitgaven deze maand.</p>
+          }
         </div>
       </section>
       <section class="kader glas" aria-label="Laatste verrichtingen">
-        <div class="kopje"><h2>Laatste verrichtingen</h2>
-          @if (list().length) { <button type="button" class="alles" (click)="sheets.openMonth(clock.month())">Alles<fa-icon [icon]="faChevronRight" /></button> }
+        <div class="kopje">
+          <h2>Laatste verrichtingen</h2>
+          @if (list().length) {
+            <button type="button" class="alles" (click)="sheets.openMonth(clock.month())">Alles<fa-icon [icon]="faChevronRight" /></button>
+          }
         </div>
-        @if (latest().length) { <app-recent-tiles [lines]="latest()" (chosen)="draft.open($event.category.typeCode, $event)" /> } @else {
+        @if (latest().length) {
+          <app-recent-tiles [lines]="latest()" (chosen)="draft.open($event.category.typeCode, $event)" />
+        } @else {
           <p class="noot">Nog niets ingevuld. Voeg hierboven je eerste inkomsten of uitgaven toe.</p>
-          @if (!ledger.isExample() && !ledger.hasOwnTransactions()) { <button type="button" class="knop licht" (click)="example.start()">Bekijk het voorbeeld</button> }
+          @if (!ledger.isExample() && !ledger.hasOwnTransactions()) {
+            <button type="button" class="knop licht" (click)="example.start()">Bekijk het voorbeeld</button>
+          }
         }
       </section>
     </div>

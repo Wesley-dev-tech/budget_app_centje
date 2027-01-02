@@ -33,31 +33,48 @@ interface Tile {
     <div class="scherm instellingen">
       <button type="button" class="donker profieltegel" aria-label="Mijn gegevens" routerLink="/instellingen/gegevens">
         <app-face [photo]="account.avatar()" />
-        <span><b>{{ account.name() }}</b><small>{{ account.current()?.email }}</small></span>
+        <span>
+          <b>{{ account.name() }}</b>
+          <small>{{ account.current()?.email }}</small>
+        </span>
         <fa-icon [icon]="faChevronRight" />
       </button>
       <div class="insteltegels">
-        <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met een pincode" [attr.aria-checked]="lock.hasPin()" (click)="togglePin()">
+        <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met een pincode" [attr.aria-checked]="lock.hasPin()"
+                (click)="togglePin()">
           <span class="vak"><fa-icon [icon]="faLock" /></span>
           <span class="schakel"></span>
-          <span class="tekst"><b>Pincode</b><small>{{ PIN_LENGTH }} cijfers</small></span>
+          <span class="tekst">
+            <b>Pincode</b>
+            <small>{{ PIN_LENGTH }} cijfers</small>
+          </span>
         </button>
-        <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met Face ID" [attr.aria-checked]="lock.hasFaceId()" [disabled]="!faceId.available()" (click)="toggleFaceId()">
+        <button type="button" class="insteltegel glas" role="switch" aria-label="Openen met Face ID" [attr.aria-checked]="lock.hasFaceId()"
+                [disabled]="!faceId.available()" (click)="toggleFaceId()">
           <span class="vak"><fa-icon [icon]="faFaceSmile" /></span>
           <span class="schakel"></span>
-          <span class="tekst"><b>Face ID</b><small>{{ faceId.available() ? 'Met je gezicht' : 'Niet in deze weergave' }}</small></span>
+          <span class="tekst">
+            <b>Face ID</b>
+            <small>{{ faceId.available() ? 'Met je gezicht' : 'Niet in deze weergave' }}</small>
+          </span>
         </button>
         @for (tile of tiles(); track tile.name) {
           <button type="button" class="insteltegel glas" [attr.aria-label]="tile.label" [routerLink]="tile.link">
             <span class="vak"><fa-icon [icon]="iconOf(tile.icon)" /></span>
             <fa-icon class="pijltje" [icon]="faChevronRight" />
-            <span class="tekst"><b>{{ tile.name }}</b><small>{{ tile.detail }}</small></span>
+            <span class="tekst">
+              <b>{{ tile.name }}</b>
+              <small>{{ tile.detail }}</small>
+            </span>
           </button>
         }
         <button type="button" class="insteltegel glas" aria-label="Afmelden" (click)="askSignOut()">
           <span class="vak"><fa-icon [icon]="faRightFromBracket" /></span>
           <fa-icon class="pijltje" [icon]="faChevronRight" />
-          <span class="tekst"><b>Afmelden</b><small>Op dit toestel</small></span>
+          <span class="tekst">
+            <b>Afmelden</b>
+            <small>Op dit toestel</small>
+          </span>
         </button>
       </div>
       @if (account.isSuperadmin()) {

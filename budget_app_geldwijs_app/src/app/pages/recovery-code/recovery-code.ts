@@ -13,11 +13,15 @@ import { iconOf } from '../../services/icons';
   imports: [FaIconComponent, LoginFrame, LoginHero],
   template: `
     <app-login-frame title="Je herstelcode" text="Bewaar ze goed">
-      <app-login-hero icon="life-ring" [title]="lock.recoveryCode()" [isCode]="true" [lines]="['Hiermee kies je een nieuw wachtwoord,', 'als je het ooit vergeet']" />
+      <app-login-hero icon="life-ring" [title]="lock.recoveryCode()" [isCode]="true"
+                      [lines]="['Hiermee kies je een nieuw wachtwoord,', 'als je het ooit vergeet']" />
       @for (tile of tiles; track tile.title) {
         <div class="keuzerij laag">
           <span class="vak"><fa-icon [icon]="iconOf(tile.icon)" /></span>
-          <span><b>{{ tile.title }}</b><small>{{ tile.text }}</small></span>
+          <span>
+            <b>{{ tile.title }}</b>
+            <small>{{ tile.text }}</small>
+          </span>
         </div>
       }
       <div class="slotknoppen">

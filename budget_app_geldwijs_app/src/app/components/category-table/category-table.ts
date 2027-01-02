@@ -19,15 +19,26 @@ const MIN_ROW = 38;   // zo hoog is een regel minstens, in pixels
   imports: [FaIconComponent, ScrollHint],
   host: { class: 'kader glas cattabel', '(window:resize)': 'fit()' },
   template: `
-    <div class="kopje"><h2>Uitgaven per categorie</h2><small>{{ rows().length }} {{ rows().length === 1 ? 'categorie' : 'categorieën' }}</small></div>
+    <div class="kopje">
+      <h2>Uitgaven per categorie</h2>
+      <small>{{ rows().length }} {{ rows().length === 1 ? 'categorie' : 'categorieën' }}</small>
+    </div>
     <div class="catlijst" appScrollHint #list>
       @for (row of rows(); track row.category.id) {
-        <button type="button" class="catrij" [attr.aria-label]="row.category.name + ': ' + euro(row.cents) + ', ' + row.percent" (click)="chosen.emit(row.category)">
-          <span class="vak"><fa-icon [icon]="iconOf(row.category.icon)" /></span><span>{{ row.category.name }}</span><span class="staaf"><i [style.width.%]="width(row)"></i></span><b>{{ plain(row.cents) }}</b><small>{{ row.percent }}</small>
+        <button type="button" class="catrij" [attr.aria-label]="row.category.name + ': ' + euro(row.cents) + ', ' + row.percent"
+                (click)="chosen.emit(row.category)">
+          <span class="vak"><fa-icon [icon]="iconOf(row.category.icon)" /></span>
+          <span>{{ row.category.name }}</span>
+          <span class="staaf"><i [style.width.%]="width(row)"></i></span>
+          <b>{{ plain(row.cents) }}</b>
+          <small>{{ row.percent }}</small>
         </button>
       }
     </div>
-    <div class="catsom"><span>Totaal</span><strong>{{ euro(sum()) }}</strong></div>
+    <div class="catsom">
+      <span>Totaal</span>
+      <strong>{{ euro(sum()) }}</strong>
+    </div>
   `,
 })
 export class CategoryTable {

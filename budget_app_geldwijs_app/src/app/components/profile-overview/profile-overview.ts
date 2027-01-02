@@ -18,16 +18,29 @@ import { Face } from '../face/face';
     <div class="profieltegels">
       <div class="donker profielkaart">
         <app-face [photo]="draft.photo()" />
-        <span><b>{{ draft.name() }}</b><small [style.--lengte]="draft.email().length || 1">{{ draft.email() }}</small></span>
+        <span>
+          <b>{{ draft.name() }}</b>
+          <small [style.--lengte]="draft.email().length || 1">{{ draft.email() }}</small>
+        </span>
         <button type="button" class="rond" aria-label="Foto wijzigen" (click)="editPhoto(file)"><fa-icon [icon]="faCamera" /></button>
       </div>
-      <button type="button" class="detailtegel" routerLink="/instellingen/gegevens/naam"><fa-icon [icon]="faPen" /><small>Naam</small><b>Wijzigen</b></button>
-      <button type="button" class="detailtegel" routerLink="/instellingen/gegevens/email"><fa-icon [icon]="faEnvelope" /><small>E-mailadres</small><b>Wijzigen</b></button>
+      <button type="button" class="detailtegel" routerLink="/instellingen/gegevens/naam">
+        <fa-icon [icon]="faPen" />
+        <small>Naam</small>
+        <b>Wijzigen</b>
+      </button>
+      <button type="button" class="detailtegel" routerLink="/instellingen/gegevens/email">
+        <fa-icon [icon]="faEnvelope" />
+        <small>E-mailadres</small>
+        <b>Wijzigen</b>
+      </button>
       <div class="detailtegel wisseltegel">
         <small>Thema</small>
         <div class="wissel" role="group" aria-label="Thema" [attr.data-stand]="theme.code() === 'olive' ? 1 : 0">
           @for (code of CODES; track code) {
-            <button type="button" [attr.aria-pressed]="theme.code() === code" (click)="draft.chooseTheme(code, theme.isDark())">{{ THEMES[code].name }}</button>
+            <button type="button" [attr.aria-pressed]="theme.code() === code" (click)="draft.chooseTheme(code, theme.isDark())">
+              {{ THEMES[code].name }}
+            </button>
           }
         </div>
       </div>
@@ -40,7 +53,12 @@ import { Face } from '../face/face';
       </div>
     </div>
     <div class="row g-2 venster-voet">
-      <div class="col"><button type="button" class="knop framboos" [disabled]="sending()" (click)="save()"><fa-icon [icon]="faCheck" />Bewaren</button></div>
+      <div class="col">
+        <button type="button" class="knop framboos" [disabled]="sending()" (click)="save()">
+          <fa-icon [icon]="faCheck" />
+          Bewaren
+        </button>
+      </div>
     </div>
     <input type="file" accept="image/*" hidden #file (change)="draft.choosePhoto(file)" />
   `

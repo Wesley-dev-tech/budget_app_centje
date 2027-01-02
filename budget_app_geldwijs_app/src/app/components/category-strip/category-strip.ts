@@ -14,14 +14,26 @@ const PER_PAGE = 3;
   imports: [FaIconComponent, PageDots],
   host: { class: 'kader glas strook', role: 'group', 'aria-labelledby': 'category-title', '(window:resize)': 'showChosen()' },
   template: `
-    <div class="kopje"><h2 id="category-title" aria-live="polite" [class.mis]="error()">{{ error() || title() }}</h2>
-      @if (own()) { <small>{{ categories().length || 'Nog geen' }} toegevoegd</small> } @else { <button type="button" class="alles" (click)="created.emit()">Nieuwe<fa-icon [icon]="faPlus" /></button> }
+    <div class="kopje">
+      <h2 id="category-title" aria-live="polite" [class.mis]="error()">{{ error() || title() }}</h2>
+      @if (own()) {
+        <small>{{ categories().length || 'Nog geen' }} toegevoegd</small>
+      } @else {
+        <button type="button" class="alles" (click)="created.emit()">Nieuwe<fa-icon [icon]="faPlus" /></button>
+      }
     </div>
     <div class="strooktegels rolt" #row (scroll)="update()">
       @for (category of categories(); track category.id) {
-        <button type="button" class="tegel" [attr.aria-pressed]="category.id === chosen()" (click)="picked.emit(category.id)"><fa-icon [icon]="iconOf(category.icon)" /><span>{{ category.name }}</span></button>
-      } @empty { <p class="tegel leeg">Hier komen ze te staan</p> }
-      @for (empty of fillers(); track $index) { <span class="tegel leeg"></span> }
+        <button type="button" class="tegel" [attr.aria-pressed]="category.id === chosen()" (click)="picked.emit(category.id)">
+          <fa-icon [icon]="iconOf(category.icon)" />
+          <span>{{ category.name }}</span>
+        </button>
+      } @empty {
+        <p class="tegel leeg">Hier komen ze te staan</p>
+      }
+      @for (empty of fillers(); track $index) {
+        <span class="tegel leeg"></span>
+      }
     </div>
     <app-page-dots [count]="pages()" [page]="page()" />
   `,

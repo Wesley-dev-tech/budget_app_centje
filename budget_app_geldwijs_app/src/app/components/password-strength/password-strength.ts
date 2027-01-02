@@ -9,9 +9,24 @@ import { MIN_PASSWORD, PASSWORD_PARTS, passwordStrength } from '../../services/r
   imports: [FaIconComponent],
   host: { class: 'donker sterktetegel' },
   template: `
-    <div class="sterkte" role="status"><b>{{ strength().level }}</b><small>{{ strength().hint }}</small></div>
-    <div class="streepjes" aria-hidden="true">@for (number of STEPS; track number) { <i [class.aan]="password().length >= number"></i> }</div>
-    <ul class="nodig">@for (part of parts(); track part.name) { <li [class.aan]="part.isIn"><fa-icon [icon]="faCheck" />{{ part.name }}<span class="visually-hidden">{{ part.isIn ? 'in orde' : 'nog nodig' }}</span></li> }</ul>
+    <div class="sterkte" role="status">
+      <b>{{ strength().level }}</b>
+      <small>{{ strength().hint }}</small>
+    </div>
+    <div class="streepjes" aria-hidden="true">
+      @for (number of STEPS; track number) {
+        <i [class.aan]="password().length >= number"></i>
+      }
+    </div>
+    <ul class="nodig">
+      @for (part of parts(); track part.name) {
+        <li [class.aan]="part.isIn">
+          <fa-icon [icon]="faCheck" />
+          {{ part.name }}
+          <span class="visually-hidden">{{ part.isIn ? 'in orde' : 'nog nodig' }}</span>
+        </li>
+      }
+    </ul>
   `,
 })
 export class PasswordStrength {

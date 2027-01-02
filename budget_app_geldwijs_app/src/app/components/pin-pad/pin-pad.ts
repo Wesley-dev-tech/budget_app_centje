@@ -10,12 +10,29 @@ import { PIN_LENGTH } from '../../services/lock';
   imports: [FaIconComponent],
   host: { '[class.plat]': 'flat()', '(document:keydown)': 'key($event)' },
   template: `
-    <div class="puntenkop" [class.donker]="flat()"><ng-content /><div class="punten" role="status" [attr.aria-label]="pin().length + ' van ' + length + ' cijfers'" #dots>@for (dot of places; track $index) {<i [class.vol]="$index < pin().length"></i>}</div></div>
+    <div class="puntenkop" [class.donker]="flat()">
+      <ng-content />
+      <div class="punten" role="status" [attr.aria-label]="pin().length + ' van ' + length + ' cijfers'" #dots>
+        @for (dot of places; track $index) {
+          <i [class.vol]="$index < pin().length"></i>
+        }
+      </div>
+    </div>
     <div class="toetsenblok">
-      @for (digit of digits; track digit) { <button type="button" class="toets" (click)="add(digit)">{{ digit }}</button> }
-      @if (hasFace()) { <button type="button" class="toets kaal" aria-label="Openen met Face ID" (click)="face.emit()"><fa-icon [icon]="faFaceSmile" /></button> } @else { <span></span> }
+      @for (digit of digits; track digit) {
+        <button type="button" class="toets" (click)="add(digit)">{{ digit }}</button>
+      }
+      @if (hasFace()) {
+        <button type="button" class="toets kaal" aria-label="Openen met Face ID" (click)="face.emit()">
+          <fa-icon [icon]="faFaceSmile" />
+        </button>
+      } @else {
+        <span></span>
+      }
       <button type="button" class="toets" (click)="add('0')">0</button>
-      <button type="button" class="toets kaal" aria-label="Laatste cijfer wissen" (click)="erase()"><fa-icon [icon]="faDeleteLeft" /></button>
+      <button type="button" class="toets kaal" aria-label="Laatste cijfer wissen" (click)="erase()">
+        <fa-icon [icon]="faDeleteLeft" />
+      </button>
     </div>
   `,
 })

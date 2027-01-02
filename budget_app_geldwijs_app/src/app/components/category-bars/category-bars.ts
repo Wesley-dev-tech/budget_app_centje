@@ -13,7 +13,11 @@ export interface Bar {
   host: { style: 'display:contents' },
   template: `
     @for (bar of bars(); track $index) {
-      <button type="button" class="balkrij" [class.deze]="bar.isNow" (click)="chosen.emit($index)"><span>{{ bar.name }}</span><span class="staaf"><i [style.width.%]="width(bar)"></i></span><b>{{ plain(bar.cents) }}</b></button>
+      <button type="button" class="balkrij" [class.deze]="bar.isNow" (click)="chosen.emit($index)">
+        <span>{{ bar.name }}</span>
+        <span class="staaf"><i [style.width.%]="width(bar)"></i></span>
+        <b>{{ plain(bar.cents) }}</b>
+      </button>
     }
   `,
 })

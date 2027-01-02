@@ -17,10 +17,12 @@ import { LoginDraft } from '../../services/login-draft';
   imports: [Field, FormField, LoginFrame, LoginHero],
   template: `
     <app-login-frame title="Aanmelden" text="Met je e-mailadres en wachtwoord" [canGoBack]="true" (back)="back()" (submit)="login($event)">
-      <app-login-hero [title]="account.current() ? 'Dag ' + account.name() : APP_NAME" [lines]="lines()" [photo]="account.current() ? account.avatar() : null" />
+      <app-login-hero [title]="account.current() ? 'Dag ' + account.name() : APP_NAME" [lines]="lines()"
+                      [photo]="account.current() ? account.avatar() : null" />
       <div class="stapvelden">
         <label appField icon="envelope" label="E-mailadres" type="email" autocomplete="username" [formField]="loginForm.email"></label>
-        <label appField icon="key" label="Wachtwoord" type="password" autocomplete="current-password" [formField]="loginForm.password"></label>
+        <label appField icon="key" label="Wachtwoord" type="password" autocomplete="current-password"
+               [formField]="loginForm.password"></label>
       </div>
       <div class="slotknoppen">
         <button type="button" class="knop licht" (click)="forgot()">Vergeten?</button>

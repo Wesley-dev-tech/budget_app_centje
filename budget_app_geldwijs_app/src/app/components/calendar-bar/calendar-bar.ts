@@ -12,9 +12,15 @@ const LABELS = { maand: ['Vorige maand', 'Volgende maand'], jaar: ['Vorig jaar',
   host: { class: 'kalenderbalk' },
   template: `
     <strong aria-live="polite">{{ title() }}</strong>
-    @if (away()) { <button type="button" class="vandaag" (click)="today.emit()">Vandaag</button> }
-    <button type="button" class="blader" [attr.aria-label]="labels()[0]" [disabled]="atStart()" (click)="moved.emit(-1)"><fa-icon [icon]="faChevronLeft" /></button>
-    <button type="button" class="blader" [attr.aria-label]="labels()[1]" [disabled]="atEnd()" (click)="moved.emit(1)"><fa-icon [icon]="faChevronRight" /></button>
+    @if (away()) {
+      <button type="button" class="vandaag" (click)="today.emit()">Vandaag</button>
+    }
+    <button type="button" class="blader" [attr.aria-label]="labels()[0]" [disabled]="atStart()" (click)="moved.emit(-1)">
+      <fa-icon [icon]="faChevronLeft" />
+    </button>
+    <button type="button" class="blader" [attr.aria-label]="labels()[1]" [disabled]="atEnd()" (click)="moved.emit(1)">
+      <fa-icon [icon]="faChevronRight" />
+    </button>
   `,
 })
 export class CalendarBar {

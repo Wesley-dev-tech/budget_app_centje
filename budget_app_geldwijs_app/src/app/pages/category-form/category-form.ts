@@ -21,15 +21,18 @@ import { NoticeText } from '../../services/notices';
   template: `
     <form class="scherm invoer" novalidate (submit)="save($event)">
       <div class="maandbalk glas">
-        <button type="button" aria-label="Terug" (click)="back()"><span class="gezicht"><fa-icon [icon]="faChevronLeft" /></span></button>
+        <button type="button" aria-label="Terug" (click)="back()">
+          <span class="gezicht"><fa-icon [icon]="faChevronLeft" /></span>
+        </button>
         <h1>Categorie {{ editing() ? 'wijzigen' : 'toevoegen' }}</h1>
       </div>
       <label class="donker bedragtegel naamtegel">
         <fa-icon [icon]="iconOf(icon())" />
         <small id="name-error" aria-live="polite" [class.mis]="errorMessage()">{{ errorMessage() || 'Naam' }}</small>
         <span class="bedragveld">
-          <input autocomplete="off" enterkeyhint="done" placeholder="Tik om te typen" aria-label="Naam van de categorie" aria-describedby="name-error"
-                 [formField]="categoryForm.name" (input)="errorMessage.set('')" (keydown.enter)="finish($event)" />
+          <input autocomplete="off" enterkeyhint="done" placeholder="Tik om te typen" aria-label="Naam van de categorie"
+                 aria-describedby="name-error" [formField]="categoryForm.name" (input)="errorMessage.set('')"
+                 (keydown.enter)="finish($event)" />
           <button type="button" class="klaar" aria-label="Naam bevestigen"><fa-icon [icon]="faCheck" /></button>
         </span>
       </label>
@@ -37,9 +40,15 @@ import { NoticeText } from '../../services/notices';
       <app-icon-picker [icons]="icons()" [chosen]="icon()" (picked)="icon.set($event)" />
       <div class="knoppen">
         @if (editing()) {
-          <button type="button" class="knop licht" [disabled]="!ledger.isReady()" (click)="remove()"><fa-icon [icon]="faTrashCan" />Verwijderen</button>
+          <button type="button" class="knop licht" [disabled]="!ledger.isReady()" (click)="remove()">
+            <fa-icon [icon]="faTrashCan" />
+            Verwijderen
+          </button>
         }
-        <button type="submit" class="knop framboos" [disabled]="!ledger.isReady()"><fa-icon [icon]="faCheck" />Bewaren</button>
+        <button type="submit" class="knop framboos" [disabled]="!ledger.isReady()">
+          <fa-icon [icon]="faCheck" />
+          Bewaren
+        </button>
       </div>
     </form>
   `,

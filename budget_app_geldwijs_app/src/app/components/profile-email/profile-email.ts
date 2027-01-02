@@ -15,11 +15,14 @@ import { Field } from '../field/field';
     <form class="stapvorm" novalidate (submit)="confirm($event)" (input)="draft.errorMessage.set('')">
       <div class="stapvelden">
         <label appField icon="envelope" label="E-mailadres" type="email" autocomplete="email" [formField]="emailForm.email"></label>
-        <label appField icon="key" label="Je wachtwoord" type="password" autocomplete="current-password" [formField]="emailForm.password"></label>
+        <label appField icon="key" label="Je wachtwoord" type="password" autocomplete="current-password"
+               [formField]="emailForm.password"></label>
       </div>
       <div class="stapbeeld"><p>Na het bewaren meld je je aan met je nieuwe adres. Kijk dus goed na of het juist is.</p></div>
       <div class="row g-2 venster-voet">
-        <div class="col"><button type="button" class="knop licht" routerLink="/instellingen/gegevens" (click)="draft.errorMessage.set('')">Terug</button></div>
+        <div class="col">
+          <button type="button" class="knop licht" routerLink="/instellingen/gegevens" (click)="draft.errorMessage.set('')">Terug</button>
+        </div>
         <div class="col"><button type="submit" class="knop framboos">Oké</button></div>
       </div>
     </form>

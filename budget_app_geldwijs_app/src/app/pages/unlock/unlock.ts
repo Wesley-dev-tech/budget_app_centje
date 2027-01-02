@@ -16,7 +16,8 @@ const LOGO_TIME = 2600;   // zo lang beweegt het logo bij het openen
   selector: 'app-unlock',
   imports: [FaIconComponent, LoginFrame, LoginHero, PinPad],
   template: `
-    <app-login-frame [title]="'Dag ' + account.name()" [text]="lock.hasPin() ? 'Geef je pincode in' : 'Gebruik Face ID om te openen'" [showFace]="lock.hasPin()">
+    <app-login-frame [title]="'Dag ' + account.name()" [text]="lock.hasPin() ? 'Geef je pincode in' : 'Gebruik Face ID om te openen'"
+                     [showFace]="lock.hasPin()">
       @if (lock.hasPin()) {
         <app-pin-pad [check]="check" [hasFace]="lock.hasFaceId()" (face)="openWithFace()" (typed)="lock.message.set('')" />
         <div class="slotknoppen">
@@ -26,7 +27,10 @@ const LOGO_TIME = 2600;   // zo lang beweegt het logo bij het openen
         <app-login-hero icon="face-smile" title="Face ID" [lines]="['Kijk naar je toestel']" />
         <div class="slotknoppen">
           <button type="button" class="knop licht" (click)="lock.go('/login')">Met wachtwoord</button>
-          <button type="button" class="knop framboos" aria-label="Openen met Face ID" (click)="openWithFace()"><fa-icon [icon]="faFaceSmile" />Face ID</button>
+          <button type="button" class="knop framboos" aria-label="Openen met Face ID" (click)="openWithFace()">
+            <fa-icon [icon]="faFaceSmile" />
+            Face ID
+          </button>
         </div>
       }
     </app-login-frame>

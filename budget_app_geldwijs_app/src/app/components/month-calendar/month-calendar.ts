@@ -12,17 +12,34 @@ import { addMonths, capitalize, dayName, dayOf, daysInMonth, monthAndYear, month
   host: { class: 'maandkalender' },
   template: `
     <app-calendar-bar unit="maand" [title]="name()" [away]="away()" (moved)="move($event)" (today)="goToToday()" />
-    <div class="kalender" (appSwipe)="move($event)"><div class="rooster metweek" #grid [style.--rijen]="rows().length">
-      <span class="wd">Wk</span>@for (day of days; track $index) { <span class="wd">{{ day }}</span> }
-      @for (row of rows(); track $index) {
-        <span class="weeknr">@if (row.week) { <span class="visually-hidden">Week </span>{{ row.week }} }</span>
-        @for (cell of row.cells; track $index) {
-          @if (cell) {
-            <button type="button" class="dag-cel" [class.nu]="cell === clock.today()" [class.aan]="cell === date()" [class.ook]="cell !== date() && marks().includes(cell)" [disabled]="readOnly()" [attr.aria-pressed]="cell === date() || marks().includes(cell)" [attr.aria-label]="dayName(cell)" (click)="picked.emit(cell)"><b>{{ dayOf(cell) }}</b></button>
-          } @else { <span></span> }
+    <div class="kalender" (appSwipe)="move($event)">
+      <div class="rooster metweek" #grid [style.--rijen]="rows().length">
+        <span class="wd">Wk</span>
+        @for (day of days; track $index) {
+          <span class="wd">{{ day }}</span>
         }
-      }
-    </div></div>
+        @for (row of rows(); track $index) {
+          <span class="weeknr">
+            @if (row.week) {
+              <span class="visually-hidden">Week</span>
+              {{ row.week }}
+            }
+          </span>
+          @for (cell of row.cells; track $index) {
+            @if (cell) {
+              <button type="button" class="dag-cel" [class.nu]="cell === clock.today()" [class.aan]="cell === date()"
+                      [class.ook]="cell !== date() && marks().includes(cell)" [disabled]="readOnly()"
+                      [attr.aria-pressed]="cell === date() || marks().includes(cell)" [attr.aria-label]="dayName(cell)"
+                      (click)="picked.emit(cell)">
+                <b>{{ dayOf(cell) }}</b>
+              </button>
+            } @else {
+              <span></span>
+            }
+          }
+        }
+      </div>
+    </div>
   `,
 })
 export class MonthCalendar {

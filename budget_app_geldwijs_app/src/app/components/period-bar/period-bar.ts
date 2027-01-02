@@ -7,7 +7,15 @@ import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons
   selector: 'app-period-bar',
   imports: [FaIconComponent],
   host: { class: 'maandbalk glas' },
-  template: `<button type="button" [attr.aria-label]="labels()[0]" (click)="moved.emit(-1)"><span class="gezicht"><fa-icon [icon]="faChevronLeft" /></span></button><h1 aria-live="polite">{{ title() }}</h1><button type="button" [attr.aria-label]="labels()[1]" (click)="moved.emit(1)"><span class="gezicht"><fa-icon [icon]="faChevronRight" /></span></button>`,
+  template: `
+    <button type="button" [attr.aria-label]="labels()[0]" (click)="moved.emit(-1)">
+      <span class="gezicht"><fa-icon [icon]="faChevronLeft" /></span>
+    </button>
+    <h1 aria-live="polite">{{ title() }}</h1>
+    <button type="button" [attr.aria-label]="labels()[1]" (click)="moved.emit(1)">
+      <span class="gezicht"><fa-icon [icon]="faChevronRight" /></span>
+    </button>
+  `,
 })
 export class PeriodBar {
   title = input.required<string>();

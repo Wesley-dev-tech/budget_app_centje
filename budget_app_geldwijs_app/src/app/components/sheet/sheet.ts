@@ -18,17 +18,30 @@ import { iconOf } from '../../services/icons';
   selector: 'app-sheet',
   imports: [FaIconComponent, Modal, ScrollHint, ShareList, Swipe, TransactionGroups],
   template: `
-    <dialog class="venster blad" aria-labelledby="sheet-title" [appModal]="sheets.isOpen()" (closed)="sheets.close()" (appSwipe)="step($event)">
+    <dialog class="venster blad" aria-labelledby="sheet-title" [appModal]="sheets.isOpen()" (closed)="sheets.close()"
+            (appSwipe)="step($event)">
       @if (sheets.content(); as sheet) {
         <div class="venster-kop">
           @if (sheets.hasPrevious()) {
-            <button type="button" class="rond" aria-label="Terug naar het vorige venster" (click)="sheets.back()"><fa-icon [icon]="faChevronLeft" /></button>
+            <button type="button" class="rond" aria-label="Terug naar het vorige venster" (click)="sheets.back()">
+              <fa-icon [icon]="faChevronLeft" />
+            </button>
           } @else {
             <span class="vak" [class.in]="sheet.type === 'income'"><fa-icon [icon]="iconOf(sheet.icon)" /></span>
           }
-          <div class="tekst"><h2 id="sheet-title" tabindex="-1">{{ sheet.title }}</h2><small>{{ sheet.subtitle }}</small></div>
+          <div class="tekst">
+            <h2 id="sheet-title" tabindex="-1">{{ sheet.title }}</h2>
+            <small>{{ sheet.subtitle }}</small>
+          </div>
           @if (sheet.step; as step) {
-            <span class="bladstap"><button type="button" class="rond" [attr.aria-label]="'Vorige ' + step.name" (click)="this.step(-1)"><fa-icon [icon]="faChevronLeft" /></button><button type="button" class="rond" [attr.aria-label]="'Volgende ' + step.name" (click)="this.step(1)"><fa-icon [icon]="faChevronRight" /></button></span>
+            <span class="bladstap">
+              <button type="button" class="rond" [attr.aria-label]="'Vorige ' + step.name" (click)="this.step(-1)">
+                <fa-icon [icon]="faChevronLeft" />
+              </button>
+              <button type="button" class="rond" [attr.aria-label]="'Volgende ' + step.name" (click)="this.step(1)">
+                <fa-icon [icon]="faChevronRight" />
+              </button>
+            </span>
           }
           <button type="button" class="rond sluit" aria-label="Sluiten" (click)="sheets.close()"><fa-icon [icon]="faXmark" /></button>
         </div>
@@ -37,12 +50,23 @@ import { iconOf } from '../../services/icons';
             <app-share-list [shares]="sheet.shares!" (chosen)="openCategory($event)" />
           } @else if (sheet.groups?.length) {
             <app-transaction-groups [groups]="sheet.groups!" (chosen)="edit($event)" />
-          } @else { <p>{{ sheet.empty }}</p> }
+          } @else {
+            <p>{{ sheet.empty }}</p>
+          }
         </div>
-        <div class="venster-som"><span>Totaal</span><strong>{{ sheet.total }}</strong></div>
+        <div class="venster-som">
+          <span>Totaal</span>
+          <strong>{{ sheet.total }}</strong>
+        </div>
         <div class="row g-2 venster-voet">
           @for (button of sheet.buttons; track button.type) {
-            <div class="col"><button type="button" class="knop" [class]="button.type === 'income' ? 'framboos' : 'wijn'" [disabled]="!ledger.isReady()" (click)="add(button)"><fa-icon [icon]="button.type === 'income' || button.label === 'Toevoegen' ? faPlus : faMinus" />{{ button.label }}</button></div>
+            <div class="col">
+              <button type="button" class="knop" [class]="button.type === 'income' ? 'framboos' : 'wijn'" [disabled]="!ledger.isReady()"
+                      (click)="add(button)">
+                <fa-icon [icon]="button.type === 'income' || button.label === 'Toevoegen' ? faPlus : faMinus" />
+                {{ button.label }}
+              </button>
+            </div>
           }
         </div>
       }

@@ -30,13 +30,20 @@ import { PasswordStrength } from '../password-strength/password-strength';
       </div>
       <form class="stapvorm" novalidate (submit)="save($event)" (input)="errorMessage.set('')">
         <div class="stapvelden">
-          <label appField icon="lock" label="Huidig wachtwoord" type="password" autocomplete="current-password" [formField]="passwordForm.currentPassword"></label>
-          <label appField icon="key" label="Nieuw wachtwoord" type="password" autocomplete="new-password" [formField]="passwordForm.newPassword"></label>
+          <label appField icon="lock" label="Huidig wachtwoord" type="password" autocomplete="current-password"
+                 [formField]="passwordForm.currentPassword"></label>
+          <label appField icon="key" label="Nieuw wachtwoord" type="password" autocomplete="new-password"
+                 [formField]="passwordForm.newPassword"></label>
         </div>
         <app-password-strength [password]="passwordModel().newPassword" [known]="[account.name(), account.current()?.email ?? '']" />
         <div class="row g-2 venster-voet">
           <div class="col"><button type="button" class="knop licht" (click)="forgot()">Vergeten?</button></div>
-          <div class="col"><button type="submit" class="knop framboos" [disabled]="sending()"><fa-icon [icon]="faCheck" />Bewaren</button></div>
+          <div class="col">
+            <button type="submit" class="knop framboos" [disabled]="sending()">
+              <fa-icon [icon]="faCheck" />
+              Bewaren
+            </button>
+          </div>
         </div>
       </form>
     </dialog>
