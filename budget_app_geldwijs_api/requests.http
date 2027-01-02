@@ -85,7 +85,7 @@ GET {{base}}/users
 POST {{base}}/users/invitations
 Content-Type: application/json
 
-{ "email": "emma@example.com" }
+{ "email": "emma@example.com", "roleCode": "user" }
 
 ### De uitnodiging intrekken (verwacht: 204)
 DELETE {{base}}/users/invitations

@@ -16,7 +16,7 @@ const router = express.Router();
 const INVITATION_DAYS = 7;
 
 const listUsers = (userId) => withUser(userId, (query) => query(
-  'SELECT id, email, name, role_code AS "roleCode", expires_at AS "expiresAt" FROM private.list_users() ORDER BY role_code NULLS LAST, lower(name), email'
+  'SELECT id, email, name, role_code AS "roleCode", expires_at AS "expiresAt" FROM private.list_users() ORDER BY id IS NULL, role_code, lower(name), email'
 ));
 
 // Wie heeft een account, en wie is er uitgenodigd?
@@ -25,11 +25,12 @@ router.get('/users', auth, superadmin, async (req, res) => {
   res.json(await listUsers(req.user.id));
 });
 
-// Iemand uitnodigen. De code staat enkel in dit antwoord, in de database staat enkel de hash.
+// Iemand uitnodigen, met de rol die hij krijgt. De code staat enkel in dit antwoord, in de database staat enkel de hash.
 // Nog eens uitnodigen geeft een nieuwe code: de vorige werkt dan niet meer.
 router.post('/users/invitations', auth, superadmin, async (req, res) => {
   const email = cleanEmail(req.body?.email);
-  assertValid(checkEmail(email));
+  const { roleCode } = req.body ?? {};
+  assertValid(checkEmail(email) ?? checkRole(roleCode));
   await countAttempt('invite', req.user.id, 20, 60);
   if ((await listUsers(req.user.id)).some((user) => user.id && user.email === email)) {
     throw new HttpError(409, 'Dit e-mailadres heeft al een account');
@@ -38,9 +39,9 @@ router.post('/users/invitations', auth, superadmin, async (req, res) => {
   const [invitation] = await withUser(req.user.id, async (query) => {
     await query('DELETE FROM private.invitations WHERE email = $1', [email]);
     return query(
-      `INSERT INTO private.invitations (email, code_hash, expires_at)
-       VALUES ($1, $2, now() + make_interval(days => $3)) RETURNING expires_at AS "expiresAt"`,
-      [email, secretHash(`${email}|${code}`), INVITATION_DAYS]
+      `INSERT INTO private.invitations (email, role_code, code_hash, expires_at)
+       VALUES ($1, $2, $3, now() + make_interval(days => $4)) RETURNING expires_at AS "expiresAt"`,
+      [email, roleCode, secretHash(`${email}|${code}`), INVITATION_DAYS]
     );
   });
   res.status(201).json({ email: email, code: code, expiresAt: invitation.expiresAt });
