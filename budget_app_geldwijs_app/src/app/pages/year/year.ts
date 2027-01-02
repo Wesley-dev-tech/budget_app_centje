@@ -9,11 +9,12 @@ import { Clock } from '../../services/clock';
 import { capitalize, monthAndYear, monthName, monthsOfYear } from '../../services/dates';
 import { Ledger } from '../../services/ledger';
 import { euro, plain } from '../../services/money';
+import { Screen } from '../../services/screen';
 import { Sheets } from '../../services/sheets';
 import { balanceName, breakdown, total } from '../../services/totals';
 import { View } from '../../services/view';
 
-// Jaar: het totaal van het jaar, met daaronder een tegel per maand, of een lijst per categorie
+// Jaar: het totaal van het jaar, met daaronder een tegel per maand, of een lijst per categorie. Op een computer staan ze naast elkaar.
 @Component({
   selector: 'app-year',
   imports: [BarTiles, CategoryTable, ExampleBar, PeriodBar, Swipe],
@@ -21,38 +22,54 @@ import { View } from '../../services/view';
   template: `
     <div class="jaarvak" (appSwipe)="move($event)">
       <app-period-bar [title]="year()" unit="jaar" (moved)="move($event)" />
-      <div class="donker jaarsom" [style.--langste]="longest()">
-        <button type="button" [attr.aria-label]="'Inkomsten ' + euro(income()) + ', toon alles'"
+      <div class="jaarsom" [class.donker]="!screen.isDesktop()" [style.--langste]="longest()">
+        <button type="button" [class]="screen.isDesktop() ? 'cijfer glas' : ''" [attr.aria-label]="'Inkomsten ' + euro(income()) + ', toon alles'"
                 (click)="sheets.openType('income', period())">
           <small>Inkomsten</small>
           <b>{{ euro(income()) }}</b>
         </button>
-        <button type="button" [attr.aria-label]="'Uitgaven ' + euro(expense()) + ', toon alles'"
+        <button type="button" [class]="screen.isDesktop() ? 'cijfer glas' : ''" [attr.aria-label]="'Uitgaven ' + euro(expense()) + ', toon alles'"
                 (click)="sheets.openType('expense', period())">
           <small>Uitgaven</small>
           <b>{{ euro(expense()) }}</b>
         </button>
-        <div>
+        <div [class]="screen.isDesktop() ? 'cijfer donker' : ''">
           <small>{{ leftName() }}</small>
           <b>{{ euro(left()) }}</b>
         </div>
       </div>
-      <div class="jaarkeuze">
-        @if (!perCategory()) {
-          <span class="stiplegende">
-            <i class="in"></i>
-            Inkomsten
-            <i></i>
-            Uitgaven
-          </span>
-        }
-        <div class="wissel smal" role="group" aria-label="Indeling" [attr.data-stand]="perCategory() ? 1 : 0">
-          <button type="button" [attr.aria-pressed]="!perCategory()" (click)="perCategory.set(false)">Maand</button>
-          <button type="button" [attr.aria-pressed]="perCategory()" (click)="perCategory.set(true)">Categorie</button>
+      @if (!screen.isDesktop()) {
+        <div class="jaarkeuze">
+          @if (!perCategory()) {
+            <span class="stiplegende">
+              <i class="in"></i>
+              Inkomsten
+              <i></i>
+              Uitgaven
+            </span>
+          }
+          <div class="wissel smal" role="group" aria-label="Indeling" [attr.data-stand]="perCategory() ? 1 : 0">
+            <button type="button" [attr.aria-pressed]="!perCategory()" (click)="perCategory.set(false)">Maand</button>
+            <button type="button" [attr.aria-pressed]="perCategory()" (click)="perCategory.set(true)">Categorie</button>
+          </div>
         </div>
-      </div>
+      }
       <div class="jaartegels" #panel [style.--langste]="longestTile()">
-        @if (perCategory()) {
+        @if (screen.isDesktop()) {
+          <section class="kader glas" aria-label="Per maand">
+            <div class="kopje">
+              <h2>Per maand</h2>
+              <span class="stiplegende">
+                <i class="in"></i>
+                Inkomsten
+                <i></i>
+                Uitgaven
+              </span>
+            </div>
+            <app-bar-tiles [tiles]="months()" (chosen)="sheets.openMonth($event)" />
+          </section>
+          <app-category-table [rows]="categories()" (chosen)="sheets.openCategory($event, period())" />
+        } @else if (perCategory()) {
           <app-category-table [rows]="categories()" (chosen)="sheets.openCategory($event, period())" />
         } @else {
           <app-bar-tiles [tiles]="months()" (chosen)="sheets.openMonth($event)" />
@@ -64,6 +81,7 @@ import { View } from '../../services/view';
 })
 export class Year {
   sheets = inject(Sheets);
+  screen = inject(Screen);
   private view = inject(View);
   private ledger = inject(Ledger);
   private clock = inject(Clock);
