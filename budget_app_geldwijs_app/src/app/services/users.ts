@@ -11,12 +11,14 @@ export class Users {
   readonly list = signal<ListedUser[]>([]);
   readonly active = computed(() => this.list().filter((user) => user.id));
   readonly invited = computed(() => this.list().filter((user) => !user.id));
-  // De gebruiker uit de lijst waarmee een andere pop-up bezig is, bv. om hem te verwijderen
-  readonly selected = signal<ListedUser | null>(null);
-
   readonly isOnlySuperadmin = computed(() => this.account.isSuperadmin() && this.active().filter((user) => user.roleCode === 'superadmin').length === 1);
   // Verdwijnt deze superadmin, dan blijft er niemand over om de andere gebruikers te beheren
   readonly isLastSuperadmin = computed(() => this.isOnlySuperadmin() && this.active().length > 1);
+
+  // De gebruiker met dit id, zoals het in het adres staat
+  find(id: string) {
+    return this.active().find((user) => user.id === id) ?? null;
+  }
 
   isMe(user: ListedUser) {
     return !!user.id && user.email === this.account.current()?.email;
