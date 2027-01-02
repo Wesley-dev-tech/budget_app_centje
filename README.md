@@ -53,12 +53,27 @@ Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old ac
 | Database | PostgreSQL on Supabase, in 3NF with foreign keys |
 | Accounts | Supabase Auth, a JWT in an HttpOnly cookie |
 | API documentation | [Swagger UI](#api-documentation) (`public/docs.html` with `openapi.yaml`) and `requests.http` with examples |
-| App | Angular 22 with signals, one folder per component |
-| Look | Bootstrap 5.3, Font Awesome Free 6.7, Quicksand and Figtree, palettes from Coolors: [pink](https://coolors.co/4a1230-b5305f-e38fae-f7d9e3-fdf3f6-ffffff) and [olive](https://coolors.co/606c38-283618-fefae0-dda15e-bc6c25) |
+| App | Angular 22: standalone components, signals, Signal Forms and routes with guards |
+| Look | Bootstrap 5.3, Font Awesome Free (`fa-icon`), Quicksand and Figtree, palettes from Coolors: [pink](https://coolors.co/4a1230-b5305f-e38fae-f7d9e3-fdf3f6-ffffff) and [olive](https://coolors.co/606c38-283618-fefae0-dda15e-bc6c25) |
 | PDF | drawn by the app itself, without a library and also offline |
 | PWA | the Angular service worker and a web app manifest |
 
 Fonts and icons are part of the app, so it doesn't load anything from a CDN.
+
+## How the app works
+
+All state is in signals. Every page and every window of the settings has its own route, and guards decide who can open it:
+
+| Route | What it shows | Guard |
+| --- | --- | --- |
+| `/welkom`, `/registreren`, `/login`, `/openen` | the login screens | `guestGuard`: only while the app is locked |
+| `/registreren/code`, `/beveiligen`, `/herstelcode` | the next step of a login screen | `stepGuard`: only after the step before it |
+| `/home`, `/maand`, `/jaar`, `/instellingen` | the four tabs | `authGuard`: only when the app is open |
+| `/maand/inkomsten`, `/maand/uitgaven` | adding an entry, or changing one with `/:id/:date` | `authGuard` |
+| `/instellingen/gegevens`, `/wachtwoord`, `/pincode` and more | a window on top of the settings | `authGuard` |
+| `/instellingen/gebruikers` | the users | `roleGuard`: only for a superadmin |
+
+After unlocking, the app continues on the address that was asked for. The guards only decide what the app shows: the API checks the JWT and the role again on every request.
 
 ## API documentation
 
