@@ -41,7 +41,7 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 
 ![Two pages of the PDF: a month on one page, and the first page of a year](docs/pdf.webp)
 
-The app is made for the iPhone first, but it also runs on a computer. There, Home, Month and Year use the full width of a laptop or a large screen. Month then shows the calendar, the weeks, the categories and all entries side by side, and Year shows the months next to the categories. Coming next: the same for the other pages.
+The app is made for the iPhone first, but it also runs on a computer. There, Home, Month, Year and Settings use the full width of a laptop or a large screen, and everything you swipe on the iPhone has arrows or a scrollbar for the mouse. Month then shows the calendar, the weeks, the categories and all entries side by side, and Year shows the months next to the categories. Settings groups everything in three panels. Coming next: the same for the forms, the pop-ups and the login screens.
 
 Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old accounting habits die hard.
 
