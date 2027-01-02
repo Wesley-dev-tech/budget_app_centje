@@ -306,7 +306,7 @@ paths:
         A superadmin gives the code (see POST /users/invitations). It works for 7 days and 1 time, with at most 5 attempts.
         The very first account uses SETUP_EMAIL and SETUP_CODE of .env, and becomes superadmin.
         The answer contains the recovery code. This is the only time it can be read.
-        400: "Vul een naam in (maximaal 30 tekens)", "Vul een geldig e-mailadres in", "Vul je code in", "Deze code klopt niet of is vervallen", "Het wachtwoord moet minstens 12 tekens lang zijn", "Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Kies een sterker wachtwoord".
+        400: "Vul een naam in (maximaal 30 tekens)", "Vul een geldig e-mailadres in", "Vul je code in", "Deze code klopt niet of is vervallen", "Het wachtwoord moet minstens 12 tekens lang zijn", "Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Kies een sterker wachtwoord", "Dit wachtwoord is ooit gelekt. Kies een ander wachtwoord".
       operationId: register
       security: []
       requestBody:
@@ -430,7 +430,7 @@ paths:
       description: |
         The answer contains a new recovery code. The previous one no longer works.
         The new password cannot be the current one. That answer only comes after a correct code.
-        400: "Vul een geldig e-mailadres in", "Vul je herstelcode in", "Deze code klopt niet of is vervallen", "Kies een ander wachtwoord dan je huidige", "Het wachtwoord moet minstens 12 tekens lang zijn", "Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Kies een sterker wachtwoord".
+        400: "Vul een geldig e-mailadres in", "Vul je herstelcode in", "Deze code klopt niet of is vervallen", "Kies een ander wachtwoord dan je huidige", "Het wachtwoord moet minstens 12 tekens lang zijn", "Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Kies een sterker wachtwoord", "Dit wachtwoord is ooit gelekt. Kies een ander wachtwoord".
       operationId: resetPassword
       security: []
       requestBody:
@@ -678,7 +678,7 @@ paths:
         - Profile
       summary: Change the password, logs out all other devices
       description: |
-        400: "Je huidige wachtwoord klopt niet", "Kies een ander wachtwoord dan het huidige", "Het wachtwoord moet minstens 12 tekens lang zijn", "Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Kies een sterker wachtwoord".
+        400: "Je huidige wachtwoord klopt niet", "Kies een ander wachtwoord dan het huidige", "Het wachtwoord moet minstens 12 tekens lang zijn", "Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Kies een sterker wachtwoord", "Dit wachtwoord is ooit gelekt. Kies een ander wachtwoord".
       operationId: updatePassword
       requestBody:
         required: true
@@ -1045,7 +1045,7 @@ paths:
       summary: Everyone with an account or an invitation
       description: |
         Never contains amounts, categories or photos.
-        An invitation has no id, name or role. expiresAt tells until when its code works.
+        An invitation has no id or name. expiresAt tells until when its code works.
       operationId: getUsers
       responses:
         '200':
@@ -1072,7 +1072,7 @@ paths:
       summary: Invite someone, or make a new code for an invitation
       description: |
         The code is only in this answer. The database only has its hash. A new code replaces the previous one.
-        400: "Vul een geldig e-mailadres in".
+        400: "Vul een geldig e-mailadres in", "Kies een rol".
         409: "Dit e-mailadres heeft al een account".
       operationId: inviteUser
       requestBody:
@@ -1083,11 +1083,15 @@ paths:
               type: object
               required:
                 - email
+                - roleCode
               properties:
                 email:
                   type: string
                   format: email
                   maxLength: 80
+                roleCode:
+                  type: string
+                  enum: [user, superadmin]
       responses:
         '201':
           description: The invitation
