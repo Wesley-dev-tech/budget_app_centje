@@ -13,7 +13,6 @@ import { HttpError } from '../errors.js';
 const online = Boolean(process.env.VERCEL);
 const TOKEN = online ? '__Host-token' : 'token';
 const REFRESH = online ? '__Host-refresh' : 'refresh';
-const RESET = online ? '__Host-reset' : 'reset';
 
 const COOKIE = {
   httpOnly: true,       // JavaScript in de browser kan de cookie niet lezen
@@ -23,7 +22,6 @@ const COOKIE = {
 };
 // Wie de app 30 dagen niet opent, moet zich opnieuw aanmelden met het wachtwoord
 const REFRESH_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
-const RESET_MAX_AGE = 60 * 60 * 1000;
 
 export function setCookies(res, session) {
   res.cookie(TOKEN, session.access_token, { ...COOKIE, maxAge: session.expires_in * 1000 });
@@ -33,21 +31,6 @@ export function setCookies(res, session) {
 export function clearCookies(res) {
   res.clearCookie(TOKEN, COOKIE);
   res.clearCookie(REFRESH, COOKIE);
-}
-
-// Tijdens wachtwoord vergeten, na een geweigerd wachtwoord: de hash van de code die de gebruiker kreeg, met de code die nu werkt
-export function setResetCookie(res, codeHash, newCode) {
-  res.cookie(RESET, `${codeHash}.${newCode}`, { ...COOKIE, maxAge: RESET_MAX_AGE });
-}
-
-// De code die nu werkt, maar enkel voor wie opnieuw dezelfde code ingeeft. Anders null.
-export function readResetCookie(req, codeHash) {
-  const [savedHash, newCode] = String(req.cookies[RESET] ?? '').split('.');
-  return newCode && savedHash === codeHash ? newCode : null;
-}
-
-export function clearResetCookie(res) {
-  res.clearCookie(RESET, COOKIE);
 }
 
 // Is Supabase Auth niet bereikbaar, dan is dat geen fout van de gebruiker: hij mag niet afgemeld worden

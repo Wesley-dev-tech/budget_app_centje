@@ -69,9 +69,24 @@ export function checkTheme({ themeCode, isDark }) {
   return ['pink', 'olive'].includes(themeCode) && typeof isDark === 'boolean' ? null : 'Kies een thema';
 }
 
-// De code uit de mail bestaat uit 6 tot 8 cijfers
+// Welke rollen er zijn, staat in de tabel roles
+export function checkRole(roleCode) {
+  return ['user', 'superadmin'].includes(roleCode) ? null : 'Kies een rol';
+}
+
+// De code van een uitnodiging bestaat uit 8 cijfers
 export function checkCode(code) {
-  return typeof code === 'string' && /^\d{6,8}$/.test(code) ? null : 'Vul de code uit de mail in';
+  return typeof code === 'string' && /^\d{8}$/.test(code) ? null : 'Vul je code in';
+}
+
+// De herstelcode: 12 tekens, bv. K7PM-4XQT-9RWD. Zonder I, L, O, 0 en 1, want die lijken te veel op elkaar.
+export const RECOVERY_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const RECOVERY_LENGTH = 12;
+
+// Kleine letters, spaties en streepjes mogen. Geeft '' als dit geen herstelcode is.
+export function cleanRecoveryCode(code) {
+  const clean = typeof code === 'string' && code.length <= 30 ? code.toUpperCase().replace(/[\s-]/g, '') : '';
+  return clean.length === RECOVERY_LENGTH && [...clean].every((char) => RECOVERY_ALPHABET.includes(char)) ? clean : '';
 }
 
 // Een JPEG van hoogstens 100 kB. We kijken naar de eerste bytes: de naam of het type van een bestand kan liegen.

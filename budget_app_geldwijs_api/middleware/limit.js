@@ -1,4 +1,4 @@
-// De rem op pogingen: tegen het raden van wachtwoorden en codes, en tegen het versturen van veel mails.
+// De rem op pogingen: tegen het raden van wachtwoorden en codes.
 // De pogingen staan in de database (private.auth_attempts), want online (Vercel) draaien er meerdere servers
 // die elkaars geheugen niet kennen.
 import { createHmac } from 'node:crypto';
@@ -29,10 +29,4 @@ export async function countAttempt(action, key, max, minutes) {
 // Na een juiste aanmelding begint de telling opnieuw
 export async function clearAttempts(action, key) {
   await query('DELETE FROM private.auth_attempts WHERE action = $1 AND key_hash = $2', [action, secretHash(key)]);
-}
-
-// Hoogstens 5 mails per uur naar hetzelfde adres en 50 per dag in totaal
-export async function countMail(email) {
-  await countAttempt('mail', email, 5, 60);
-  await countAttempt('mail-total', 'all', 50, 24 * 60);
 }

@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 
 const options = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
 
-// Voor beheer: codes maken, een wachtwoord of e-mailadres wijzigen en een account wissen.
+// Voor beheer: een account maken, een wachtwoord of e-mailadres wijzigen en een account wissen.
 // Deze client gebruikt de secret key en mag nooit een gebruiker aanmelden.
 export const admin = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, options).auth.admin;
 

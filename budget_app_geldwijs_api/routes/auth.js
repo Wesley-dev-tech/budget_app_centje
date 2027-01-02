@@ -1,16 +1,18 @@
-// Routes zonder aanmelding: een account maken, aanmelden, afmelden en een nieuw wachtwoord kiezen.
-// POST /register, POST /register/confirm, POST /login, POST /logout, POST /password/forgot en POST /password/reset.
+// Routes zonder aanmelding: een account maken, aanmelden, afmelden en een vergeten wachtwoord vervangen.
+// POST /register, POST /login, POST /logout en POST /password/reset.
 //
-// Deze routes verklappen nooit of een e-mailadres bestaat of toegang heeft:
+// De app verstuurt geen mails. Een nieuwe gebruiker krijgt zijn code van de superadmin (zie routes/users.js).
+// Daarna heeft hij een eigen herstelcode, voor als hij zijn wachtwoord vergeet.
+//
+// Deze routes verklappen nooit of een e-mailadres bestaat of uitgenodigd is:
 // het antwoord en de tijd die het duurt, zijn in alle gevallen hetzelfde.
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 import { query, withUser } from '../db.js';
 import { assertValid, HttpError } from '../errors.js';
-import { APP_NAME, sendMail } from '../mail.js';
-import { auth, clearCookies, clearResetCookie, readResetCookie, setCookies, setResetCookie } from '../middleware/auth.js';
-import { clearAttempts, countAttempt, countMail, secretHash } from '../middleware/limit.js';
-import { checkCode, checkEmail, checkName, checkPassword, cleanEmail } from '../rules.js';
+import { auth, clearCookies, setCookies } from '../middleware/auth.js';
+import { clearAttempts, countAttempt, secretHash } from '../middleware/limit.js';
+import { RECOVERY_ALPHABET, RECOVERY_LENGTH, checkCode, checkEmail, checkName, checkPassword, cleanEmail, cleanRecoveryCode } from '../rules.js';
 import { admin, userAuth } from '../supabase.js';
 
 const router = express.Router();
@@ -28,78 +30,78 @@ function ipOf(req) {
   return (process.env.VERCEL && req.get('x-real-ip')) || req.socket.remoteAddress || 'onbekend';
 }
 
-// Een code aanvragen bij Supabase en ze mailen, maar enkel als het adres toegang heeft.
-// Wat er misloopt, staat in de logs: de client krijgt altijd hetzelfde antwoord.
-async function mailCode(email, type) {
-  const [allowed] = await query('SELECT email FROM private.allowed_emails WHERE email = $1', [email]);
-  if (type === 'signup' && !allowed) {
-    return;
+export const sameHash = (hash, value) => timingSafeEqual(Buffer.from(hash), Buffer.from(secretHash(value)));
+
+// De sleutel waarmee de app een account mag verwijderen. Je krijgt ze enkel na een juist wachtwoord.
+// De app bewaart ze versleuteld met de pincode: wie zijn pincode kent, kan ze later dus ook gebruiken.
+// Zonder geldige aanmelding is ze waardeloos, want ze geldt enkel voor deze gebruiker.
+export const confirmKey = (userId) => secretHash(`${userId}|confirm`);
+
+// Een herstelcode om te tonen, met de hash om te bewaren
+export function makeRecoveryCode(userId) {
+  const code = Array.from({ length: RECOVERY_LENGTH }, () => RECOVERY_ALPHABET[randomInt(RECOVERY_ALPHABET.length)]).join('');
+  return { text: code.match(/.{4}/g).join('-'), hash: secretHash(`${userId}|${code}`) };
+}
+
+// Maakt een nieuwe herstelcode voor de gebruiker. De vorige werkt dan niet meer.
+// Dit is het enige moment waarop de code leesbaar is: in de database komt enkel de hash.
+export async function newRecoveryCode(userId) {
+  const { text, hash } = makeRecoveryCode(userId);
+  await withUser(userId, (sql) => sql(
+    'INSERT INTO private.recovery_codes (user_id, code_hash) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET code_hash = excluded.code_hash, expires_at = NULL',
+    [userId, hash]
+  ));
+  return text;
+}
+
+// Een foute code en een onbekend adres geven hetzelfde antwoord, na dezelfde tijd
+async function refuseCode(start) {
+  await atLeast(start, 700);
+  throw new HttpError(400, 'Deze code klopt niet of is vervallen');
+}
+
+// Het allereerste account: dan is er nog geen superadmin om een code te geven.
+// Daarvoor staan SETUP_EMAIL en SETUP_CODE in .env. Zodra er 1 account bestaat, doet dit niets meer.
+async function inviteFirst(email, code) {
+  const { SETUP_EMAIL, SETUP_CODE } = process.env;
+  if (SETUP_EMAIL && SETUP_CODE && email === cleanEmail(SETUP_EMAIL) && sameHash(secretHash(SETUP_CODE), code)) {
+    await query('SELECT private.invite_first($1, $2)', [email, secretHash(`${email}|${code}`)]);
   }
-  // Het echte wachtwoord kiest de gebruiker pas bij het bevestigen. Tot dan staat er een willekeurig wachtwoord dat niemand kent:
-  // zo kan niemand alvast een account maken op het adres van iemand anders en er later mee binnen geraken.
-  const { data, error } = await admin.generateLink(
-    type === 'signup'
-      ? { type: 'signup', email: email, password: randomBytes(36).toString('base64') }
-      : { type: 'recovery', email: email }
+}
+
+// Klopt de code van de uitnodiging? De poging telt eerst mee en wordt dan pas vergeleken: na 5 fouten is de uitnodiging waardeloos.
+async function isInvited(email, code) {
+  const [invitation] = await query(
+    `UPDATE private.invitations SET attempts = attempts + 1
+     WHERE email = $1 AND attempts < 5 AND expires_at > now() RETURNING code_hash AS hash`,
+    [email]
   );
-  if (error && type === 'signup' && /exists|registered/i.test(`${error.code} ${error.message}`)) {
-    return sendMail(email, `Je hebt al een account bij ${APP_NAME}`,
-      'Iemand wou met dit e-mailadres een account maken, maar dat bestaat al. Was jij het? Kies in de app dan voor aanmelden.');
-  }
-  if (error) {
-    if (error.code !== 'user_not_found') {
-      console.error('Code niet gemaakt:', error.message);
-    }
-    return;
-  }
-  if (type === 'signup') {
-    return sendMail(email, `Je code voor ${APP_NAME}`, `Welkom bij ${APP_NAME}. Geef deze code in de app in om je e-mailadres te bevestigen.`, data.properties.email_otp);
-  }
-  return sendMail(email, `Nieuw wachtwoord voor ${APP_NAME}`, 'Geef deze code in de app in om een nieuw wachtwoord te kiezen.', data.properties.email_otp);
+  return Boolean(invitation) && sameHash(invitation.hash, `${email}|${code}`);
 }
 
-async function requestCode(req, res, type) {
-  const start = Date.now();
-  const email = cleanEmail(req.body?.email);
-  assertValid(checkEmail(email));
-  await countAttempt('code-ip', ipOf(req), 30, 60);
-  await countMail(email);
-  await mailCode(email, type).catch((error) => console.error('Code niet verstuurd:', error.message));
-  await atLeast(start, 2000);
-  res.status(202).json({ message: 'Heeft dit adres toegang, dan is er een code onderweg' });
-}
-
-// Een code uit de mail omruilen voor een aanmelding. Wie de code heeft, is de eigenaar van de mailbox.
-async function confirmCode(req, type) {
-  const email = cleanEmail(req.body?.email);
-  const { code, password } = req.body ?? {};
-  assertValid(checkEmail(email) || checkCode(code) || checkPassword(password));
-  await countAttempt('code', email, 5, 15);
-
-  const client = userAuth();
-  const { data, error } = await client.verifyOtp({ email: email, token: readResetCookie(req, secretHash(`${email}|${code}`)) ?? code, type: type });
-  if (error?.status >= 500 || error?.name === 'AuthRetryableFetchError') {
-    throw new HttpError(503, 'De server is even niet bereikbaar');
+// Maakt het account bij Supabase. Ging het een vorige keer halverwege mis, dan bestaat het al zonder profiel en gebruiken we dat.
+async function makeAccount(email) {
+  const password = randomBytes(36).toString('base64');   // startWithPassword zet meteen daarna het gekozen wachtwoord
+  const { data, error } = await admin.generateLink({ type: 'signup', email: email, password: password });
+  const known = error ? await admin.generateLink({ type: 'recovery', email: email }) : null;
+  const user = known ? known.data?.user : data.user;
+  if (!user) {
+    throw known.error;
   }
-  if (error || !data.session) {
-    throw new HttpError(400, 'Deze code klopt niet of is vervallen');
+  // Een adres met een profiel heeft een eigenaar: dat account geven we nooit aan iemand anders
+  const [profile] = await withUser(user.id, (sql) => sql('SELECT user_id FROM profiles WHERE user_id = $1', [user.id]));
+  if (profile) {
+    return null;
   }
-  await clearAttempts('code', email);
-  return { client: client, user: data.user, email: email, code: code, password: password };
-}
-
-// Een code werkt maar 1 keer. Is het nieuwe wachtwoord geweigerd, dan maken we een nieuwe code en bewaren we die in een cookie
-// op dit toestel. Zo mag de gebruiker de code uit zijn mail nog eens gebruiken, maar enkel hier.
-async function keepCode(res, email, code) {
-  const { data, error } = await admin.generateLink({ type: 'recovery', email: email });
-  if (error) {
-    return console.error('Code niet bewaard:', error.message);
+  const { error: confirmError } = await admin.updateUserById(user.id, { email_confirm: true });
+  if (confirmError) {
+    throw confirmError;
   }
-  setResetCookie(res, secretHash(`${email}|${code}`), data.properties.email_otp);
+  return user;
 }
 
 // Zet het nieuwe wachtwoord, meldt alle toestellen af en maakt daarna 1 nieuwe aanmelding
-async function startWithPassword(user, password) {
+export async function startWithPassword(user, password) {
   const { error: updateError } = await admin.updateUserById(user.id, { password: password });
   if (updateError) {
     throw updateError.code === 'weak_password' ? new HttpError(400, 'Kies een sterker wachtwoord') : updateError;
@@ -115,21 +117,26 @@ async function startWithPassword(user, password) {
   return data;
 }
 
-// Stap 1 van een account: het e-mailadres bevestigen met een code
-router.post('/register', (req, res) => requestCode(req, res, 'signup'));
-
-// Stap 2: de code, met de naam en het wachtwoord. Nu pas bestaat het profiel.
-router.post('/register/confirm', async (req, res) => {
-  const { name } = req.body ?? {};
-  assertValid(checkName(name));
-  const confirmed = await confirmCode(req, 'signup');
-  const { user, session } = await startWithPassword(confirmed.user, confirmed.password);
-  await withUser(user.id, (sql) => sql(
-    'INSERT INTO profiles (user_id, name) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET name = excluded.name',
-    [user.id, name]
-  ));
+// Een account maken, met de code van de superadmin. In het antwoord staat de herstelcode: dit is de enige keer dat ze leesbaar is.
+router.post('/register', async (req, res) => {
+  const start = Date.now();
+  const email = cleanEmail(req.body?.email);
+  const { code, name, password } = req.body ?? {};
+  assertValid(checkName(name) ?? checkEmail(email) ?? checkCode(code) ?? checkPassword(password));
+  await countAttempt('code-ip', ipOf(req), 30, 60);
+  await countAttempt('code', email, 5, 15);
+  await inviteFirst(email, code);
+  const account = await isInvited(email, code) ? await makeAccount(email) : null;
+  if (!account) {
+    return refuseCode(start);
+  }
+  const { user, session } = await startWithPassword(account, password);
+  await withUser(user.id, (sql) => sql('INSERT INTO profiles (user_id, name) VALUES ($1, $2)', [user.id, name]));
+  const recoveryCode = await newRecoveryCode(user.id);
+  await query('DELETE FROM private.invitations WHERE email = $1', [email]);   // pas nu: liep er iets mis, dan werkt de code nog
+  await clearAttempts('code', email);
   setCookies(res, session);
-  res.status(201).json({ message: 'Account gemaakt' });
+  res.status(201).json({ recoveryCode: recoveryCode, confirmKey: confirmKey(user.id) });
 });
 
 // Aanmelden: de JWT komt in een HttpOnly cookie en nooit in het antwoord, zodat geen enkel script ze kan lezen.
@@ -145,7 +152,7 @@ router.post('/login', async (req, res) => {
     if (data?.session) {
       await clearAttempts('login', email);
       setCookies(res, data.session);
-      return res.json({ message: 'Aangemeld' });
+      return res.json({ confirmKey: confirmKey(data.user.id) });
     }
     if (error?.status >= 500 || error?.name === 'AuthRetryableFetchError') {
       throw new HttpError(503, 'De server is even niet bereikbaar');
@@ -166,27 +173,31 @@ router.post('/logout', auth, async (req, res) => {
   res.status(204).end();
 });
 
-// Wachtwoord vergeten: een code naar het e-mailadres, en daarmee een nieuw wachtwoord kiezen
-router.post('/password/forgot', (req, res) => requestCode(req, res, 'recovery'));
-
-// Het nieuwe wachtwoord mag niet het huidige zijn. Dat kijkt Supabase na: enkel die heeft de hash van het huidige wachtwoord.
-// Het antwoord komt pas na een juiste code. Zo kan niemand hier wachtwoorden van iemand anders uitproberen.
+// Wachtwoord vergeten: met de herstelcode kies je een nieuw. Daarna geldt er een nieuwe herstelcode, die in het antwoord staat.
+// Het nieuwe wachtwoord mag niet het huidige zijn, maar dat zeggen we pas na een juiste code.
+// Zo kan niemand hier wachtwoorden van iemand anders uitproberen.
 router.post('/password/reset', async (req, res) => {
-  const { client, user, email, code, password } = await confirmCode(req, 'recovery');
-  const { error } = await client.updateUser({ password: password });
-  if (error) {
-    await keepCode(res, email, code);
-    await client.signOut({ scope: 'local' });
-    if (error.code === 'same_password') {
-      throw new HttpError(400, 'Kies een ander wachtwoord dan je huidige');
-    }
-    throw error.code === 'weak_password' ? new HttpError(400, 'Kies een sterker wachtwoord') : error;
+  const start = Date.now();
+  const email = cleanEmail(req.body?.email);
+  const { password } = req.body ?? {};
+  const code = cleanRecoveryCode(req.body?.code);
+  assertValid(checkEmail(email) ?? (code ? null : 'Vul je herstelcode in') ?? checkPassword(password));
+  await countAttempt('code-ip', ipOf(req), 30, 60);
+  await countAttempt('code', email, 5, 15);
+  const [found] = await query('SELECT user_id AS id, code_hash AS hash FROM private.find_recovery($1)', [email]);
+  if (!found || !sameHash(found.hash, `${found.id}|${code}`)) {
+    return refuseCode(start);
   }
-  const { session } = await startWithPassword(user, password);
-  clearResetCookie(res);
+  const { data: current } = await userAuth().signInWithPassword({ email: email, password: password });
+  if (current?.session) {
+    await admin.signOut(current.session.access_token, 'local');   // deze aanmelding diende enkel om het wachtwoord na te kijken
+    throw new HttpError(400, 'Kies een ander wachtwoord dan je huidige');
+  }
+  const { session } = await startWithPassword({ id: found.id, email: email }, password);
+  const recoveryCode = await newRecoveryCode(found.id);
+  await clearAttempts('code', email);
   setCookies(res, session);
-  res.json({ message: 'Je wachtwoord is gewijzigd' });
+  res.json({ recoveryCode: recoveryCode, confirmKey: confirmKey(found.id) });
 });
 
-export { startWithPassword };
 export default router;
