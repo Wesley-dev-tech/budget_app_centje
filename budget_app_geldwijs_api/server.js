@@ -12,6 +12,7 @@ import authRoutes from './routes/auth.js';
 import meRoutes from './routes/me.js';
 import categoryRoutes from './routes/categories.js';
 import transactionRoutes from './routes/transactions.js';
+import userRoutes from './routes/users.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -26,11 +27,12 @@ app.use(cookieParser());                  // cookies inlezen in req.cookies
 
 // De routes, per onderwerp in een eigen bestand.
 // Elke route schrijft haar volledige pad (bv. /transactions/:id), daarom staat hier geen prefix.
-// Of je aangemeld moet zijn, staat bij de route zelf: auth.
+// Of je aangemeld moet zijn, staat bij de route zelf: auth. Mag enkel een superadmin erin, dan staat er ook superadmin.
 app.use(authRoutes);
 app.use(meRoutes);
 app.use(categoryRoutes);
 app.use(transactionRoutes);
+app.use(userRoutes);
 
 // Onbekende route: ook dan antwoorden we met JSON (404)
 app.use((req, res) => {
