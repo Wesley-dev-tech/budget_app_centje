@@ -42,6 +42,18 @@
   .midden-vak { grid-area: 2/1; min-width: 0; padding: var(--tussen) 0 0; }
   .app > .voet { grid-area: 3/1; padding: 12px 0; font-size: 12px; }
 
+  /* ---------- bladeren en scrollen met de muis: vegen kan hier niet ---------- */
+  .muisknoppen { display: flex; gap: 8px; }
+  /* een schuifbalk die je kan vastnemen, op de plaats van de dunne streep */
+  .schuift { scrollbar-width: auto; }
+  .schuift::-webkit-scrollbar { display: block; width: 12px; }
+  .schuift::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 6px; background: var(--roos) padding-box; }
+  .schuift::-webkit-scrollbar-thumb:hover { background-color: var(--accent); }
+  .rolvak::after { display: none; }
+  @supports not selector(::-webkit-scrollbar) {
+    .schuift { scrollbar-width: thin; scrollbar-color: var(--roos) transparent; }
+  }
+
   /* ---------- Home: 3 kolommen, met de laatste verrichtingen over de volle breedte ---------- */
   .thuis {
     display: grid; grid-template: 150px minmax(0, 1fr) minmax(0, 1.12fr) / repeat(3, minmax(0, 1fr));
@@ -83,7 +95,7 @@
   .thuis .noot { font-size: 15px; }
   .laatste .knop { width: 260px; align-self: center; }
   /* bladeren met de muis, naast Alles */
-  .recent .muisknoppen { position: absolute; top: 15px; right: 102px; display: flex; gap: 8px; }
+  .recent .muisknoppen { position: absolute; top: 15px; right: 102px; }
 
   /* ---------- Maand: bovenaan 4 tegels, daaronder de kalender met de weken, de categorieen en de verrichtingen ---------- */
   .maandvak { display: grid; grid-template: 104px minmax(0, 1.35fr) minmax(0, 1fr) / repeat(4, minmax(0, 1fr)); }
@@ -110,6 +122,7 @@
   .maandvak .rol:has(.noot) { display: grid; grid-auto-rows: auto; align-content: center; }
   .maandvak .noot { font-size: 15px; }
   .maandvak .rol { margin: 0 -24px -18px; padding: 4px 24px 12px; }
+  .maandvak .rolvak .rol { padding-right: 12px; }
   .maandvak .balken { margin-top: 6px !important; }
   .balkrij { font-size: 15px; }
   .categorievak .balken { grid-auto-rows: minmax(34px, 60px); }
@@ -127,6 +140,8 @@
   .staven { gap: 10px; padding: 0 22%; }
   .overzicht .cattabel { padding-bottom: 0; }
   .catlijst { margin-top: 12px; column-gap: 14px; }
+  .rolvak .catlijst { margin-right: -12px; }
+  .venster.rolvak .blad-lijst { padding-right: 2px; }
   .catrij { font-size: 15px; }
   .catrij .staaf { height: 10px; }
   .catsom { height: 52px; }
@@ -202,6 +217,7 @@
   .catsom { height: 42px; }
   .catrij { font-size: 14px; }
   .catrij b { font-size: 15px; }
+
   .overzicht > div > * { --tegelbedrag: min(22px, calc((25cqw - 46px) / (var(--langste, 10) * 0.6))); }
   .overzicht .kader { padding: 12px 18px 10px; }
   .overzicht .kopje { height: 22px; }
@@ -213,6 +229,7 @@
   .kalvak .kopje { margin-bottom: 4px; }
   .agenda { --dagkop: 18px; }
   .maandvak .rol { margin: 0 -18px -10px; padding: 2px 18px 8px; }
+  .maandvak .rolvak .rol { padding-right: 6px; }
   .maandvak .balken { margin-top: 2px !important; grid-auto-rows: minmax(20px, 60px); gap: 0 12px; }
   .categorievak .balken { grid-auto-rows: minmax(28px, 60px); }
   .balkrij { font-size: 14px; }
@@ -222,6 +239,7 @@
 @media (min-width: 1024px) and (max-width: 1239px) and (min-height: 560px) {
   .overzicht .kader { padding-inline: 14px; }
   .maandvak .rol { margin-inline: -14px; padding-inline: 14px; }
+  .maandvak .rolvak .rol { padding-right: 2px; }
   .overzicht .cijfer { padding-inline: 14px; }
   .overzicht .maandbalk { padding: 0 3px; }
   .overzicht .maandbalk h1 { font-size: 16px; }
@@ -231,7 +249,7 @@
   .lijstvak h3 { gap: 6px; }
 }
 
-/* ---------- Jaar in een heel laag venster: de staven staan naast het bedrag ---------- */
+/* ---------- een heel laag venster: in Jaar staan de staven naast het bedrag ---------- */
 @media (min-width: 1024px) and (min-height: 560px) and (max-height: 640px) {
   .staaftegel { display: grid; grid-template: 1fr 1fr / minmax(0, 1fr) 44px; gap: 0 8px; }
   .staaftegel small { align-self: end; }

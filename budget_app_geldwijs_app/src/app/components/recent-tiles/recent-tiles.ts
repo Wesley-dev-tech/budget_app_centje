@@ -1,8 +1,8 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { Occurrence } from '../../models/transaction';
 import { Line } from '../../services/groups';
+import { PageArrows } from '../page-arrows/page-arrows';
 import { PageDots } from '../page-dots/page-dots';
 import { iconOf } from '../../services/icons';
 
@@ -14,7 +14,7 @@ const GAP = 7;
 // De tegels zijn altijd even groot, ook als er nog maar een paar verrichtingen zijn.
 @Component({
   selector: 'app-recent-tiles',
-  imports: [FaIconComponent, PageDots],
+  imports: [FaIconComponent, PageArrows, PageDots],
   host: { class: 'recent' },
   template: `
     <div class="recentbladen rolt" #row (scroll)="update()">
@@ -31,16 +31,7 @@ const GAP = 7;
       }
     </div>
     <app-page-dots [count]="pages().length" [page]="page()" />
-    @if (pages().length > 1) {
-      <div class="muisknoppen">
-        <button type="button" class="blader" aria-label="Nieuwere verrichtingen" [disabled]="page() === 0" (click)="turn(-1)">
-          <fa-icon [icon]="faChevronLeft" />
-        </button>
-        <button type="button" class="blader" aria-label="Oudere verrichtingen" [disabled]="page() === pages().length - 1" (click)="turn(1)">
-          <fa-icon [icon]="faChevronRight" />
-        </button>
-      </div>
-    }
+    <app-page-arrows [page]="page()" [count]="pages().length" name="verrichtingen" (moved)="turn($event)" />
   `,
 })
 export class RecentTiles {
@@ -48,8 +39,6 @@ export class RecentTiles {
   chosen = output<Occurrence>();
   private row = viewChild.required<ElementRef<HTMLElement>>('row');
 
-  faChevronLeft = faChevronLeft;
-  faChevronRight = faChevronRight;
   iconOf = iconOf;
 
   page = signal(0);

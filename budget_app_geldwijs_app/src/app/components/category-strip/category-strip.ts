@@ -2,20 +2,22 @@ import { Component, ElementRef, afterNextRender, computed, input, output, signal
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { Category } from '../../models/category';
+import { PageArrows } from '../page-arrows/page-arrows';
 import { PageDots } from '../page-dots/page-dots';
 import { iconOf } from '../../services/icons';
 
 const PER_PAGE = 3;
 
-// Een strook met categorieen: altijd 3 tegels naast elkaar, voor de andere veeg je opzij.
+// Een strook met categorieen: altijd 3 tegels naast elkaar, voor de andere veeg je opzij of gebruik je de pijlen.
 // De stippen tonen waar je bent. Zo blijven de tegels en het kader even groot, hoeveel categorieen er ook zijn.
 @Component({
   selector: 'app-category-strip',
-  imports: [FaIconComponent, PageDots],
+  imports: [FaIconComponent, PageArrows, PageDots],
   host: { class: 'kader glas strook', role: 'group', 'aria-labelledby': 'category-title', '(window:resize)': 'showChosen()' },
   template: `
     <div class="kopje">
       <h2 id="category-title" aria-live="polite" [class.mis]="error()">{{ error() || title() }}</h2>
+      <app-page-arrows [page]="page()" [count]="pages()" name="categorieën" (moved)="turn($event)" />
       @if (own()) {
         <small>{{ categories().length || 'Nog geen' }} toegevoegd</small>
       } @else {
@@ -65,6 +67,13 @@ export class CategoryStrip {
     const last = this.pages() - 1;
     const atEnd = row.scrollLeft >= row.scrollWidth - row.clientWidth - 2;
     this.page.set(atEnd ? last : Math.min(last, Math.round(row.scrollLeft / row.clientWidth)));
+  }
+
+  // Een bladzijde verder of terug, met de pijlen op een computer
+  turn(count: number) {
+    const row = this.row().nativeElement;
+    const first = row.children[(this.page() + count) * PER_PAGE] as HTMLElement | undefined;
+    row.scrollTo({ left: first?.offsetLeft ?? 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   // Zorgt dat de gekozen categorie in beeld staat

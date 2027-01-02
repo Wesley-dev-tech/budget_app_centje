@@ -3,7 +3,7 @@ import { DestroyRef, Directive, ElementRef, afterNextRender, inject } from '@ang
 // Een vast kader waarin je scrolt. Is er meer dan erin past, dan staat ernaast een dunne schuifbalk.
 @Directive({
   selector: '[appScrollHint]',
-  host: { class: 'rolt', '(scroll)': 'update()' },
+  host: { class: 'rolt schuift', '(scroll)': 'update()' },
 })
 export class ScrollHint {
   private box: HTMLElement = inject(ElementRef).nativeElement;
