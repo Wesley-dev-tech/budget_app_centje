@@ -147,6 +147,25 @@
   .catsom { height: 52px; }
   .catrij b { font-size: 16px; }
 
+  /* ---------- Instellingen: 3 kaders naast elkaar, elk met een kop en 5 even hoge regels ---------- */
+  .instelbord { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tussen); }
+  .instelbord .kader { padding: 16px; }
+  .instelkop, .instelregel { display: flex; align-items: center; gap: 14px; text-align: left; }
+  .instelkop { flex: none; gap: 16px; height: 104px; margin-bottom: 6px; padding: 0 20px; }
+  .instelkop .gezicht { flex: none; width: 58px; height: 58px; font-size: 22px; background: var(--wit); color: var(--framboos); }
+  .instelregel { flex: 1; min-height: 0; padding: 0 12px 0 8px; }
+  .instelregel + .instelregel { border-top: 1px solid var(--blos); }
+  .instelregel .vak { flex: none; width: 42px; height: 42px; border-radius: 12px; font-size: 16px; }
+  .instelregel:disabled > * { opacity: 0.5; }
+  .instelbord .tekst { flex: 1; min-width: 0; }
+  .instelbord :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .instelbord b { font: 700 17px/1.3 var(--kop); }
+  .instelkop b { font-size: 20px; }
+  .instelbord small { font-size: 14px; line-height: 1.35; }
+  .instelbord .schakel { flex: none; }
+  .instelbord .wissel { width: 168px; }
+  .instelbord .wissel button { font-size: 14px; }
+
   /* ---------- de muis ---------- */
   /* bij het openen staat de focus op de titel, voor wie laat voorlezen: daar hoort geen rand bij */
   .venster h2:focus-visible { outline: 0; }
@@ -155,7 +174,7 @@
     .tab:not(.active):hover, .kopacties button:hover { background: var(--glas-binnen); }
     .actie:not(:disabled):hover fa-icon { transform: scale(1.06); }
     .actie fa-icon { transition: transform 0.12s; }
-    .alles:hover, .balklijst button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+    .instelregel:hover b, button.instelkop:hover b, .alles:hover, .balklijst button:hover span { text-decoration: underline; text-underline-offset: 3px; }
     .agenda button.dag-cel:hover, .staaftegel:hover { background: var(--glas-binnen); }
     .balkrij:hover span:first-child, .catrij:hover span:nth-child(2), .weeknr:hover, .daggroep .regel:hover b { text-decoration: underline; text-underline-offset: 3px; }
     .recent .tegel:hover, .blader:not(:disabled):hover { background: var(--wit); }
@@ -163,7 +182,7 @@
   }
 
   /* ---------- nog in de maat van de iPhone, tot hun eigen desktopversie er is ---------- */
-  .midden-vak:not(:has(app-home, app-month, app-year)) { width: 480px; justify-self: center; }
+  .midden-vak:not(:has(app-home, app-month, app-year, app-settings)) { width: 480px; justify-self: center; }
   .venster { inset: 0; margin: auto; width: 448px; height: min(560px, calc(100dvh - 48px)); }
 }
 
@@ -217,6 +236,15 @@
   .catsom { height: 42px; }
   .catrij { font-size: 14px; }
   .catrij b { font-size: 15px; }
+  .instelbord .kader { padding: 12px; }
+  .instelkop { height: 74px; margin-bottom: 2px; padding: 0 14px; }
+  .instelkop .gezicht { width: 46px; height: 46px; font-size: 18px; }
+  .instelregel { gap: 12px; }
+  .instelregel .vak { width: 36px; height: 36px; border-radius: 10px; font-size: 14px; }
+  .instelbord b { font-size: 15px; }
+  .instelkop b { font-size: 17px; }
+  .instelbord small { font-size: 13px; }
+  .instelbord .wissel { width: 150px; }
 
   .overzicht > div > * { --tegelbedrag: min(22px, calc((25cqw - 46px) / (var(--langste, 10) * 0.6))); }
   .overzicht .kader { padding: 12px 18px 10px; }
@@ -246,6 +274,10 @@
   .maandvak .balken { grid-template-columns: fit-content(60%) minmax(0, 1fr) max-content; gap: 0 10px; }
   .lijstvak .regel { grid-template-columns: minmax(0, 1fr) auto; }
   .lijstvak .vak { display: none; }
+  .instelkop { gap: 12px; }
+  .instelregel { gap: 10px; }
+  .instelbord .wissel { width: 122px; }
+  .instelbord .wissel button { font-size: 13px; }
   .lijstvak h3 { gap: 6px; }
 }
 
@@ -292,5 +324,13 @@
   .agenda .dag-cel b { font-size: 17px; }
   .maandvak .balken { grid-auto-rows: minmax(34px, 76px); }
   .daggroep .regel { height: 52px; }
+  .instelkop { height: 128px; padding: 0 26px; }
+  .instelkop .gezicht { width: 72px; height: 72px; font-size: 27px; }
+  .instelregel { gap: 18px; padding: 0 16px 0 10px; }
+  .instelregel .vak { width: 50px; height: 50px; border-radius: 14px; font-size: 19px; }
+  .instelbord b { font-size: 19px; }
+  .instelkop b { font-size: 24px; }
+  .instelbord small { font-size: 16px; }
+  .instelbord .wissel { width: 196px; }
   .daggroep small, .daggroep h3 { font-size: 15px; }
 }
