@@ -6,9 +6,9 @@ import { Account } from '../../services/account';
 import { APP_NAME } from '../../services/brand';
 import { Clock } from '../../services/clock';
 import { addMonths, capitalize, monthName } from '../../services/dates';
-import { Dialogs } from '../../services/dialogs';
 import { euro } from '../../services/money';
 import { Notices } from '../../services/notices';
+import { PdfWindow } from '../../services/pdf-window';
 import { Theme } from '../../services/theme';
 import { balanceName, total } from '../../services/totals';
 import { View } from '../../services/view';
@@ -21,10 +21,10 @@ import { PdfPage } from '../pdf-page/pdf-page';
   selector: 'app-pdf-dialog',
   imports: [Modal, PdfPage, Swipe],
   template: `
-    <dialog class="venster" aria-labelledby="pdf-title" [appModal]="isOpen()" (closed)="dialogs.close()">
+    <dialog class="venster" aria-labelledby="pdf-title" [appModal]="isOpen()" (closed)="pdfWindow.close()">
       <div class="venster-kop">
         <span class="vak"><i class="fa-solid fa-file-arrow-down"></i></span><div class="tekst"><h2 id="pdf-title" tabindex="-1">Bewaren als pdf</h2><small role="status" [class.mis]="error()">{{ error() || (list().length ? 'Zo ziet je document eruit' : 'Hier is nog niets ingevuld') }}</small></div>
-        <button type="button" class="rond sluit" aria-label="Sluiten" (click)="dialogs.close()"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" class="rond sluit" aria-label="Sluiten" (click)="pdfWindow.close()"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="pdfkeuze">
         <button type="button" class="pdfbeeld" aria-label="Volgende bladzijde" [disabled]="pages().length < 2" (click)="turn(1)" (appSwipe)="turn($event)">
@@ -45,7 +45,7 @@ import { PdfPage } from '../pdf-page/pdf-page';
   `,
 })
 export class PdfDialog {
-  protected readonly dialogs = inject(Dialogs);
+  protected readonly pdfWindow = inject(PdfWindow);
   private readonly view = inject(View);
   private readonly account = inject(Account);
   private readonly clock = inject(Clock);
@@ -54,7 +54,7 @@ export class PdfDialog {
   private readonly sheet = viewChild('sheet', { read: ElementRef });
   protected readonly euro = euro;
 
-  protected readonly isOpen = computed(() => this.dialogs.open() === 'pdf');
+  protected readonly isOpen = this.pdfWindow.isOpen;
   protected readonly wholeYear = signal(false);
   private readonly month = signal(this.view.month());
   protected readonly year = computed(() => this.month().slice(0, 4));
@@ -123,7 +123,7 @@ export class PdfDialog {
     try {
       const result = await saveFile(pdf.toPdf(pages, `${APP_NAME} ${name}`, this.theme.paper()), `${APP_NAME} ${name}.pdf`);
       if (result === 'cancelled') return;
-      this.dialogs.close();
+      this.pdfWindow.close();
       if (result === 'saved') this.notices.success('De pdf is klaar', { lines: [`Het overzicht van ${name.toLowerCase()} is bewaard.`] });
     } catch {
       this.error.set('De pdf kon niet bewaard worden');

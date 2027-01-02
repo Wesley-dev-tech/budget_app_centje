@@ -1,5 +1,5 @@
 import { Service, computed, inject, signal } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { Occurrence } from '../models/transaction';
 import { Clock } from './clock';
 import { addMonths, capitalize, monthAndYear } from './dates';
@@ -11,32 +11,32 @@ export interface Period {
   wholeYear: boolean;
 }
 
+// De pagina's met de kop en de navigatie. Alle andere vullen zelf het hele scherm, zoals aanmelden.
+const APP_PAGES = ['home', 'maand', 'jaar', 'instellingen'];
+
 // Waar de gebruiker is en welke maand hij bekijkt. Maand en Jaar delen die maand.
 @Service()
 export class View {
-  private readonly router = inject(Router);
-  private readonly clock = inject(Clock);
-  private readonly ledger = inject(Ledger);
+  private router = inject(Router);
+  private clock = inject(Clock);
+  private ledger = inject(Ledger);
 
-  // home, maand, jaar, instellingen, inkomsten, uitgaven of categorie
-  readonly page = signal('home');
-  readonly chosenMonth = signal(this.clock.month());
+  // Het adres van de huidige pagina, bv. /maand/uitgaven. De router houdt dat zelf bij in een signal.
+  url = computed(() => {
+    const navigation = this.router.lastSuccessfulNavigation();
+    return navigation?.finalUrl ? this.router.serializeUrl(navigation.finalUrl) : '';
+  });
+  // Het eerste stuk van dat adres, bv. maand
+  page = computed(() => this.url().split(/[/?#]/)[1] ?? '');
+  isAppPage = computed(() => APP_PAGES.includes(this.page()));
+
+  chosenMonth = signal(this.clock.month());
   // Home toont altijd de maand van vandaag
-  readonly month = computed(() => (this.page() === 'home' ? this.clock.month() : this.chosenMonth()));
+  month = computed(() => (this.url() === '/home' ? this.clock.month() : this.chosenMonth()));
 
-  constructor() {
-    this.router.events.subscribe((event) => {
-      if (event instanceof NavigationEnd) {
-        const page = event.urlAfterRedirects.split(/[?#]/)[0].slice(1) || 'home';
-        if (page === 'home') this.chosenMonth.set(this.clock.month());
-        this.page.set(page);
-      }
-    });
-  }
-
-  go(page: string) {
-    (document.activeElement as HTMLElement | null)?.blur();
-    return this.router.navigateByUrl('/' + page);
+  // Het adres van de pagina zelf, zonder het venster dat erboven ligt
+  withoutWindow(): string {
+    return this.page() === 'instellingen' && !this.url().includes('/categorieen/') ? '/instellingen' : this.url();
   }
 
   move(count: number) {

@@ -41,7 +41,7 @@ fieldset{min-width:0}
 .tabbalk{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:54px;margin:0 var(--rand);padding:4px;border-radius:27px}
 .tab{border-radius:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .tab i{font-size:17px;line-height:1}.tab span{font-size:11px;font-weight:500;line-height:1}
-.tab[aria-pressed=true]{background:var(--blos);color:var(--accent)}.tab[aria-pressed=true] span{font-weight:700}
+.tab{color:inherit;text-decoration:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.tab.active{background:var(--blos);color:var(--accent)}.tab.active span{font-weight:700}
 .toetsen .tabbalk{display:none}
 .voet{margin:0;text-align:center;font-size:11px;line-height:16px}
 /* de footer staat als laatste op elk scherm, met evenveel ruimte tot de navigatie als tot de rand of het streepje van de iPhone */
@@ -310,7 +310,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
   padding:0;border:0;border-radius:20px;color:var(--wijn);background:var(--glas-venster);box-shadow:var(--licht);container:venster/size;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);overflow:hidden}
 .venster[open]{display:flex;flex-direction:column;animation:op .2s ease-out}
 /* achter een pop-up wordt de app onscherp, zo blijft de tekst op het glas goed leesbaar */
-.app,.slot{transition:filter .2s}body:has(.venster[open]) :is(.app,.slot){filter:blur(7px)}
+.app{transition:filter .2s}body:has(.venster[open]) .app{filter:blur(7px)}
 .venster::backdrop{background:rgb(var(--schaduw));opacity:.15;animation:vaag .2s}
 @keyframes op{from{opacity:0;transform:scale(.95)}}
 @keyframes vaag{from{opacity:0}to{opacity:.15}}
@@ -387,7 +387,7 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .voorbeeld button{font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 
 /* ---------- aanmelden ---------- */
-.dicht .app,.weg .app{visibility:hidden}
+.weg .app{visibility:hidden}
 .slot{position:fixed;inset:0;z-index:20;max-width:480px;margin:auto;padding:calc(var(--boven) + 12px) var(--rand) max(12px,calc(var(--onder) - 8px));display:flex;flex-direction:column;align-items:center;overflow-y:auto;scrollbar-width:none}
 /* hier staat enkel de achtergrond achter het glas, geen tekst: daarom mag het helderder zijn dan in een pop-up */
 .slot{--glas:#ffffff4d;--glas-binnen:#ffffff5c;--glas-druk:#ffffffb3;--tegelkleur:rgb(var(--donker)/.8)}
@@ -401,7 +401,6 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .held b{font:700 20px/26px var(--kop)}.held:first-child b{font-size:24px;line-height:30px}.held small{font-size:clamp(9px,calc((100cqw - 64px)*1.85/var(--lengte)),14px);line-height:19px;white-space:nowrap}.slotvenster .held :is(.logo,.gezicht,.berichtlogo){flex:none;width:72px;height:72px;margin:0 0 12px;font-size:26px}.slotvenster .held b.code{font-size:min(30px,8.200cqw);line-height:38px;letter-spacing:1px;white-space:nowrap}.held .logo .boog{stroke:currentColor}
 .slotvenster>.keuzerij{width:auto;margin:0 14px 8px}.slotvenster>.keuzerij:not(button,.laag){flex:.75;min-height:0}.slotvenster>.sterktetegel{margin-bottom:8px}.slotvenster>app-pin-pad{margin:0 14px 2px}
 .slotknoppen{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin:6px 14px 14px}
-.slotlaad{margin:auto 0;text-align:center}.slotlaad .logo{width:64px;height:64px;overflow:visible}.slotlaad h1{margin-top:10px;font-size:20px}.slotlaad p{margin:2px 0 0;font-size:14px}
 .oog{width:44px;height:44px;margin-right:-12px;display:grid;place-items:center;font-size:14px}
 .vink{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#0000;border:1.500px solid var(--roos)}
 [aria-checked=true]>.vink{color:var(--wit);background:var(--framboos);border-color:var(--framboos)}.keuzerij:disabled{opacity:.5}

@@ -1,52 +1,51 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { AppHeader } from './components/app-header/app-header';
-import { DeleteDialog } from './components/delete-dialog/delete-dialog';
-import { FixedDialog } from './components/fixed-dialog/fixed-dialog';
-import { LockScreenView } from './components/lock-screen/lock-screen';
 import { NoticeDialog } from './components/notice/notice';
-import { PasswordDialog } from './components/password-dialog/password-dialog';
 import { PdfDialog } from './components/pdf-dialog/pdf-dialog';
-import { PinDialog } from './components/pin-dialog/pin-dialog';
-import { ProfileDialog } from './components/profile-dialog/profile-dialog';
 import { Sheet } from './components/sheet/sheet';
 import { Splash } from './components/splash/splash';
 import { TabBar } from './components/tab-bar/tab-bar';
-import { UsersDialog } from './components/users-dialog/users-dialog';
 import { APP_NAME } from './services/brand';
-import { FaceId } from './services/face-id';
 import { Keyboard } from './services/keyboard';
 import { Lock } from './services/lock';
 import { Theme } from './services/theme';
+import { View } from './services/view';
 
-// Het skelet van de app: header, het scherm van de route, de navigatie en helemaal onderaan de footer, met daarover de pop-ups en het slot.
-// Zolang de app op slot is, is alles eronder verborgen en niet te bedienen.
+// De schil van de app: de kop, de pagina die de router kiest, de navigatie en onderaan de voet, met daarboven de pop-ups.
 @Component({
   selector: 'app-root',
-  imports: [AppHeader, DeleteDialog, FixedDialog, UsersDialog, LockScreenView, NoticeDialog, PasswordDialog, PdfDialog, PinDialog, ProfileDialog, RouterOutlet, Sheet, Splash, TabBar],
-  host: { '[class.dicht]': 'lock.visible()' },
+  imports: [AppHeader, NoticeDialog, PdfDialog, RouterOutlet, Sheet, Splash, TabBar],
   template: `
-    <div class="app" [attr.inert]="lock.visible() ? '' : null">
-      <header appHeader></header>
+    <div class="app">
+      <!-- De kop, de navigatie en de voet staan er enkel als de app open is: een aanmeldscherm vult zelf het hele scherm -->
+      @if (lock.unlocked() && view.isAppPage()) {
+        <header appHeader></header>
+      }
       <main class="midden-vak"><router-outlet /></main>
-      <nav appTabBar></nav>
-      <footer class="voet">&copy; {{ year }} {{ APP_NAME }} &middot; Designed by Wesley Bogaerts</footer>
+      @if (lock.unlocked() && view.isAppPage()) {
+        <nav appTabBar></nav>
+        <footer class="voet">&copy; {{ year }} {{ APP_NAME }} &middot; Designed by Wesley Bogaerts</footer>
+      }
     </div>
-    <app-sheet /><app-pdf-dialog /><app-profile-dialog /><app-password-dialog /><app-pin-dialog /><app-delete-dialog /><app-fixed-dialog /><app-users-dialog /><app-notice />
-    <app-lock-screen />
+    @if (lock.unlocked()) {
+      <app-sheet />
+      <app-pdf-dialog />
+    }
+    <app-notice />
     <app-splash />
-  `,
+  `
 })
 export class App {
-  protected readonly lock = inject(Lock);
-  protected readonly APP_NAME = APP_NAME;
-  protected readonly year = new Date().getFullYear();
+  lock = inject(Lock);
+  view = inject(View);
+  APP_NAME = APP_NAME;
+  year = new Date().getFullYear();
 
   constructor() {
     inject(Theme);
     inject(Keyboard).start();
     // Vraagt de iPhone om de gegevens op het toestel niet zomaar op te ruimen
     navigator.storage?.persist?.().catch(() => {});
-    inject(FaceId).check().then(() => this.lock.showFirst());
   }
 }

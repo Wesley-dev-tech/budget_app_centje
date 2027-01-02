@@ -1,64 +1,49 @@
 import { Service, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Router } from '@angular/router';
 import { User } from '../models/user';
 import { DEMO } from '../platform/platform';
 import { Account } from './account';
 import { ApiError, api } from './api';
-import { Dialogs } from './dialogs';
 import { readDevice, removeDevice, writeDevice } from './device';
 import { FaceId } from './face-id';
 import { Ledger } from './ledger';
+import { LoginDraft } from './login-draft';
 import { Notices } from './notices';
+import { PdfWindow } from './pdf-window';
 import { Sheets } from './sheets';
 import { Sync } from './sync';
 import { View } from './view';
 
 export const PIN_LENGTH = 6;
 export const MAX_FAILURES = 3;          // daarna is het wachtwoord nodig
-const AFTER_PASSWORD = 'Hierna kies je een nieuwe pincode';
+export const AFTER_PASSWORD = 'Hierna kies je een nieuwe pincode';
 const LOCK_AFTER = 60 * 1000;           // met automatisch vergrendelen: zo lang buiten de app, dan gaat ze op slot
-const PENDING_TIME = 60 * 60 * 1000;    // zo lang onthouden we een half ingevuld account
 
-// Het scherm dat over de app ligt
-export type LockScreen =
-  | { kind: 'loading' }
-  | { kind: 'welcome' }
-  | { kind: 'register'; email: string; name: string }
-  | { kind: 'code'; email: string; name: string; password: string }
-  | { kind: 'recovery'; code: string }
-  | { kind: 'login'; message: string }
-  | { kind: 'forgot'; email: string }
-  | { kind: 'choose' }
-  | { kind: 'open' }
-  | { kind: 'newPin'; first: string };
-
-// Halverwege een nieuw account: de app kan afgesloten zijn terwijl je de code opzocht, bv. in WhatsApp.
-// Het wachtwoord staat hier nooit bij.
-interface Pending {
-  email: string;
-  name: string;
-  time: number;
-}
-
-// Het slot op de app: wie is er, en mag hij binnen?
+// Het slot op de app: wie is er, en mag hij binnen? De guards vragen het hier na, de aanmeldschermen zijn gewone pagina's.
 @Service()
 export class Lock {
-  private readonly account = inject(Account);
-  private readonly ledger = inject(Ledger);
-  private readonly sync = inject(Sync);
-  private readonly faceId = inject(FaceId);
-  private readonly sheets = inject(Sheets);
-  private readonly notices = inject(Notices);
-  private readonly dialogs = inject(Dialogs);
-  private readonly view = inject(View);
+  private account = inject(Account);
+  private ledger = inject(Ledger);
+  private sync = inject(Sync);
+  private faceId = inject(FaceId);
+  private draft = inject(LoginDraft);
+  private sheets = inject(Sheets);
+  private notices = inject(Notices);
+  private pdfWindow = inject(PdfWindow);
+  private view = inject(View);
+  private router = inject(Router);
 
-  readonly unlocked = signal(false);
-  readonly screen = signal<LockScreen | null>({ kind: 'loading' });
-  readonly message = signal('');
-  readonly visible = computed(() => this.screen() !== null);
-  readonly hasPin = computed(() => this.account.current()?.pin !== null && this.account.current()?.pin !== undefined);
-  readonly hasFaceId = computed(() => !!this.account.current()?.faceId && this.faceId.available());
+  unlocked = signal(false);
+  message = signal('');             // de foutmelding bovenaan een aanmeldscherm
+  reason = signal('');              // waarom het wachtwoord nodig is, in de donkere tegel van Aanmelden
+  passwordChecked = signal(false);  // het wachtwoord klopte net: enkel dan kies je hoe je de app opent
+  recoveryCode = signal('');        // de herstelcode die nu 1 keer te zien is
+  returnTo = '/home';               // waar de app verder gaat als ze open is
+
+  hasPin = computed(() => !!this.account.current()?.pin);
+  hasFaceId = computed(() => !!this.account.current()?.faceId && this.faceId.available());
   // Mag de app nog open met de pincode of Face ID, of is eerst het wachtwoord nodig?
-  readonly canOpen = computed(() => {
+  canOpen = computed(() => {
     const account = this.account.current();
     return !!account?.signedIn && account.failures < MAX_FAILURES && (this.hasPin() || this.hasFaceId());
   });
@@ -67,82 +52,110 @@ export class Lock {
   constructor() {
     // De aanmelding is verlopen: opnieuw aanmelden met het wachtwoord
     effect(() => {
-      if (this.sync.sessionLost()) untracked(() => this.lock());
+      if (this.sync.sessionLost()) {
+        untracked(() => this.lock());
+      }
     });
     document.addEventListener('visibilitychange', () => {
       document.body.classList.toggle('weg', document.hidden && this.unlocked());
-      if (document.hidden) this.awaySince = Date.now();
-      else if (this.account.current()?.autoLock && this.unlocked() && this.awaySince && Date.now() - this.awaySince >= LOCK_AFTER) this.lock();
+      if (document.hidden) {
+        this.awaySince = Date.now();
+      } else if (this.account.current()?.autoLock && this.unlocked() && this.awaySince && Date.now() - this.awaySince >= LOCK_AFTER) {
+        this.lock();
+      }
     });
   }
 
-  show(screen: LockScreen, message = '') {
-    this.message.set(message);
-    this.screen.set(screen);
-  }
-
-  // Welk scherm hoort er nu te staan?
-  showFirst() {
-    if (this.unlocked()) return;
-    const pending = readDevice<Pending | null>('pending', null);
-    if (pending && Date.now() - pending.time < PENDING_TIME) return this.show({ kind: 'code', email: pending.email, name: pending.name, password: '' });
-    const account = this.account.current();
-    if (!account) return this.show({ kind: 'welcome' });
-    if (account.failures >= MAX_FAILURES) return this.show({ kind: 'login', message: `${MAX_FAILURES} foute pogingen\n${AFTER_PASSWORD}` });
-    this.show(this.canOpen() ? { kind: 'open' } : { kind: 'login', message: '' });
-  }
-
-  // Terug uit een scherm dat vanuit Instellingen geopend is. Ging de app intussen op slot, dan eerst openen.
-  leave() {
-    if (!this.unlocked()) return this.showFirst();
-    this.screen.set(null);
+  // Op welke pagina begint wie nog niet binnen is?
+  firstPage(): string {
     this.message.set('');
+    this.reason.set('');
+    if (this.draft.resume()) {
+      return '/registreren/code';
+    }
+    const account = this.account.current();
+    if (account === null) {
+      return '/welkom';
+    }
+    if (account.failures >= MAX_FAILURES) {
+      this.reason.set(`${MAX_FAILURES} foute pogingen\n${AFTER_PASSWORD}`);
+    }
+    return this.canOpen() ? '/openen' : '/login';
+  }
+
+  // Naar een ander aanmeldscherm, zonder de melding van het vorige
+  go(page: string) {
+    this.message.set('');
+    this.reason.set('');
+    return this.router.navigate([page]);
   }
 
   lock() {
-    if (!this.unlocked()) return this.showFirst();
-    // Bezig met de herstelcode: dat scherm blijft staan, want om ze op te zoeken of te bewaren moet je de app even verlaten
-    const kind = this.screen()?.kind;
-    if (kind === 'forgot' || kind === 'recovery') return this.unlocked.set(false);
+    if (!this.unlocked()) {
+      this.goToFirst();
+      return;
+    }
     this.unlocked.set(false);
+    // Bezig met de herstelcode: dat scherm blijft staan, want om ze op te zoeken of te bewaren moet je de app even verlaten
+    if (['wachtwoord-vergeten', 'herstelcode'].includes(this.view.page())) {
+      this.returnTo = '/instellingen';
+      return;
+    }
     (document.activeElement as HTMLElement | null)?.blur();
     this.sheets.close();
     this.notices.close();
-    this.dialogs.close();
-    this.showFirst();
+    this.pdfWindow.close();
+    this.returnTo = this.view.withoutWindow();
+    this.goToFirst();
+  }
+
+  private goToFirst() {
+    this.router.navigate([this.firstPage()], { replaceUrl: true });
   }
 
   // Pincode vergeten: eerst het wachtwoord, daarna een nieuwe pincode kiezen
   forgotPin() {
     this.account.update({ pinForgotten: true });
-    this.show({ kind: 'login', message: AFTER_PASSWORD });
+    this.go('/login');
+    this.reason.set(AFTER_PASSWORD);
   }
 
   // Het wachtwoord klopt. Is er nog geen pincode of Face ID, of is de pincode vergeten, dan kies je die eerst.
-  enter() {
-    if (!this.hasPin() && !this.hasFaceId()) return this.show({ kind: 'choose' });
-    if (this.hasPin() && this.account.current()?.pinForgotten) return this.show({ kind: 'newPin', first: '' });
-    this.unlock();
+  async enter() {
+    this.passwordChecked.set(true);
+    if (!this.hasPin() && !this.hasFaceId()) {
+      await this.go('/beveiligen');
+    } else if (this.hasPin() && this.account.current()?.pinForgotten) {
+      await this.go('/beveiligen/pincode');
+    } else {
+      this.unlock();
+    }
   }
 
   unlock() {
-    if (this.account.current()?.pinForgotten) this.account.update({ pinForgotten: false });
+    if (this.account.current()?.pinForgotten) {
+      this.account.update({ pinForgotten: false });
+    }
     this.unlocked.set(true);
-    this.screen.set(null);
+    this.passwordChecked.set(false);
+    this.recoveryCode.set('');
     this.message.set('');
-    if (this.account.signedIn()) this.sync.soon();
+    this.router.navigateByUrl(this.returnTo, { replaceUrl: true });
+    this.returnTo = '/home';
+    if (this.account.signedIn()) {
+      this.sync.soon();
+    }
   }
 
-  remember(email: string, name: string) {
-    writeDevice('pending', { email, name, time: Date.now() } satisfies Pending);
-  }
-  forgetPending() {
-    removeDevice('pending');
+  // Een nieuwe herstelcode tonen
+  async showRecoveryCode(code: string) {
+    this.recoveryCode.set(code);
+    await this.go('/herstelcode');
   }
 
   // Net aangemeld: de gegevens van deze gebruiker ophalen en daarna de app openen
   async afterLogin() {
-    this.forgetPending();
+    this.draft.forgetPending();
     const user = await api<User>('/me');
     // Iemand anders, of een nieuw toestel: niets van een vorige gebruiker laten staan, en zeker niets doorsturen
     if (readDevice('user', '') !== user.id) {
@@ -151,24 +164,35 @@ export class Lock {
       writeDevice('user', user.id);
     }
     const wasOpen = this.unlocked();   // vanuit Instellingen was de app al open
+    if (wasOpen) {
+      this.returnTo = '/instellingen';
+    }
     this.account.update({ email: user.email, name: user.name ?? user.email.split('@')[0], signedIn: true, failures: 0 });
     await this.sync.run().catch((error) => {
-      if (!(error instanceof ApiError) || error.status !== 0) throw error;
+      if (!(error instanceof ApiError) || error.status !== 0) {
+        throw error;
+      }
     });
-    this.enter();
-    if (wasOpen) this.notices.success('Wachtwoord bewaard', { lines: ['Je nieuwe wachtwoord geldt vanaf nu.'] });
+    await this.enter();
+    if (wasOpen) {
+      this.notices.success('Wachtwoord bewaard', { lines: ['Je nieuwe wachtwoord geldt vanaf nu.'] });
+    }
   }
 
   // Een foute pincode. Na te veel fouten vervalt de aanmelding ook op de server.
   countFailure(): number {
     const failures = (this.account.current()?.failures ?? 0) + 1;
-    this.account.update({ failures });
+    this.account.update({ failures: failures });
     if (failures >= MAX_FAILURES) {
       this.account.update({ signedIn: false, pinForgotten: true });
-      if (!DEMO) this.account.logout().catch(() => {});
-      this.unlocked.set(false);
-      this.dialogs.close();
-      this.showFirst();
+      if (!DEMO) {
+        this.account.logout().catch(() => {});
+      }
+      if (this.unlocked()) {
+        this.returnTo = this.view.withoutWindow();
+        this.unlocked.set(false);
+      }
+      this.goToFirst();
     }
     return MAX_FAILURES - failures;
   }
@@ -177,10 +201,13 @@ export class Lock {
   async signOut() {
     await this.sync.run().catch(() => {});   // hieronder kijken we of alles online staat
     if (this.ledger.queue().length) {
-      return this.notices.error('Afmelden kan nu niet', { lines: ['Niet alles staat al online.', 'Maak verbinding en probeer opnieuw.'] });
+      this.notices.error('Afmelden kan nu niet', { lines: ['Niet alles staat al online.', 'Maak verbinding en probeer opnieuw.'] });
+      return;
     }
     await this.account.logout().catch((error) => {
-      if (!(error instanceof ApiError) || error.status !== 401) throw error;   // 401: de aanmelding was al vervallen
+      if (!(error instanceof ApiError) || error.status !== 401) {
+        throw error;   // 401: de aanmelding was al vervallen
+      }
     });
     this.wipe();
   }
@@ -193,9 +220,10 @@ export class Lock {
   private wipe() {
     this.ledger.clear();
     this.account.forget();
+    this.draft.clear();
     removeDevice('user', 'synced');
     this.unlocked.set(false);
-    this.view.go('home');
-    this.showFirst();
+    this.returnTo = '/home';
+    this.goToFirst();
   }
 }

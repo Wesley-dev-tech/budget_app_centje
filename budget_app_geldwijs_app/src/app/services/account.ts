@@ -42,7 +42,13 @@ export class Account {
   readonly avatar = computed(() => this.state()?.avatar ?? '');
   readonly signedIn = computed(() => this.state()?.signedIn ?? false);
   // Enkel om het beheer te tonen. Of iemand echt mag, kijkt de API telkens zelf na.
-  readonly isSuperadmin = computed(() => this.state()?.role === 'superadmin');
+  readonly isSuperadmin = computed(() => this.hasRole('superadmin'));
+
+  // Heeft de gebruiker een van deze rollen?
+  hasRole(...roles: RoleCode[]) {
+    const account = this.state();
+    return account !== null && roles.includes(account.role);
+  }
 
   update(change: Partial<DeviceAccount>) {
     const account = { ...NEW_ACCOUNT, ...this.look(), ...this.state(), ...change };
