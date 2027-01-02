@@ -108,7 +108,7 @@ const SHADES = ['wijn', 'staaf', 'roos', 'rest'];
           }
         </div>
       </section>
-      <section class="kader glas" aria-label="Laatste verrichtingen">
+      <section class="kader glas laatste" aria-label="Laatste verrichtingen">
         <div class="kopje">
           <h2>Laatste verrichtingen</h2>
           @if (list().length) {

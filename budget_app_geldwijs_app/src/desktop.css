@@ -2,7 +2,8 @@
    DESKTOP
    Alles in dit bestand geldt enkel vanaf 1024 pixels breed, zo blijft de versie voor de iPhone zoals ze is (styles.css).
    Bovenaan staat 1 balk van glas met het logo, de tabs en de knoppen. Daaronder vult de pagina de volle breedte.
-   Maten:  16 ertussen en 24 tot de rand, in een laag venster (tot 820 hoog) 12 ertussen.
+   Maten:  3 kolommen, 16 ertussen en 24 tot de rand. Laag venster (tot 820 hoog): 12 ertussen en kleinere letters.
+           Groot scherm (vanaf 1700 breed): 20 ertussen en grotere letters.
    ===================================================== */
 
 @media (min-width: 1024px) and (min-height: 560px) {
@@ -38,6 +39,47 @@
   .midden-vak { grid-area: 2/1; min-width: 0; padding: var(--tussen) 0 0; }
   .app > .voet { grid-area: 3/1; padding: 12px 0; font-size: 12px; }
 
+  /* ---------- Home: 3 kolommen, met de laatste verrichtingen over de volle breedte ---------- */
+  .thuis {
+    display: grid; grid-template: 150px minmax(0, 1fr) minmax(0, 1.12fr) / repeat(3, minmax(0, 1fr));
+    --grootst: 26px;
+  }
+  /* de bedragen zijn altijd even groot: bij een heel lang bedrag worden ze samen kleiner */
+  .thuis > *, .tegels > *, .duo > * { --tegelbedrag: min(var(--grootst), calc((33cqw - 130px) / (var(--langste, 10) * 0.6))); }
+  .tegels, .duo { display: contents; }
+  .thuis .kader, .tegeltje { padding: 18px 24px; }
+  .thuis .kopje { height: 26px; }
+  .thuis .kopje h2 { font-size: 17px; }
+  .thuis .alles { font-size: 14px; }
+  .kaart { grid-row: auto; flex-direction: row; align-items: center; gap: 18px; padding: 16px 26px 16px 24px; }
+  .meter { order: 2; flex-direction: column; gap: 6px; }
+  .meter svg { width: 86px; height: 86px; }
+  .meter small { white-space: nowrap; }
+  .saldo { flex: 1; }
+  .saldo strong { font-size: min(42px, calc(162cqw / var(--lang, 9))); }
+  .meter small, .saldo span, .actie small, .tegeltje small { font-size: 15px; }
+  .actie { padding: 0 24px; }
+  .actie fa-icon { width: 44px; height: 44px; font-size: 18px; }
+  .week { margin-top: 12px; }
+  .week i { width: 16px; border-radius: 6px 6px 0 0; }
+  .week.maanden i { width: 12px; }
+  .week b { height: 22px; font-size: 13px; }
+  .balkvak { display: flex; }
+  .balk { height: 22px; margin: 14px 0 6px; border-radius: 7px; }
+  .balklijst { flex: 1; grid-template-columns: minmax(0, 1fr); align-content: space-evenly; }
+  .balklijst button { grid-template-columns: 12px minmax(0, 1fr) auto; gap: 0 10px; height: 34px; font-size: 15px; }
+  .balklijst i { width: 12px; height: 12px; }
+  .laatste { grid-column: 1/-1; position: relative; }
+  .recent { margin: 10px -24px -6px; }
+  .recentblad { gap: 10px; padding: 1px 24px 4px; }
+  .recent .tegel { padding: 0 14px; }
+  .recent .tegel small { font-size: 13px; }
+  .recent .tegel span { font-size: 15px; }
+  .recent .tegel b { font-size: 17px; }
+  /* nog niets ingevuld */
+  .thuis .noot { font-size: 15px; }
+  .laatste .knop { width: 260px; align-self: center; }
+
   /* ---------- de muis ---------- */
   /* bij het openen staat de focus op de titel, voor wie laat voorlezen: daar hoort geen rand bij */
   .venster h2:focus-visible { outline: 0; }
@@ -52,7 +94,7 @@
   }
 
   /* ---------- nog in de maat van de iPhone, tot hun eigen desktopversie er is ---------- */
-  .midden-vak { width: 480px; justify-self: center; }
+  .midden-vak:not(:has(app-home)) { width: 480px; justify-self: center; }
   .venster { inset: 0; margin: auto; width: 448px; height: min(560px, calc(100dvh - 48px)); }
 }
 
@@ -72,4 +114,42 @@
   .kop { height: 62px; }
   .tabbalk { height: 46px; }
   .app > .voet { padding: 8px 0; }
+  .thuis { grid-template-rows: 106px minmax(0, 1fr) minmax(0, 1fr); --grootst: 22px; }
+  .thuis .kader, .tegeltje { padding: 12px 20px 10px; }
+  .thuis .kopje { height: 22px; }
+  .thuis .kopje h2 { font-size: 16px; }
+  .kaart { padding: 10px 20px; }
+  .meter { gap: 3px; }
+  .meter svg { width: 62px; height: 62px; }
+  .saldo strong { font-size: min(34px, calc(162cqw / var(--lang, 9))); }
+  .meter small, .saldo span, .actie small, .tegeltje small { font-size: 14px; }
+  .actie { padding: 0 20px; }
+  .actie fa-icon { width: 38px; height: 38px; font-size: 16px; }
+  .week { margin-top: 6px; }
+  .week b { height: 18px; font-size: 12px; }
+  .balk { height: 16px; margin: 8px 0 4px; }
+  .balklijst { min-height: 0; }
+  .balklijst button { height: auto; font-size: 14px; line-height: 20px; }
+  .recent { margin: 6px -20px -4px; }
+  .recentblad { gap: 8px; padding: 1px 20px 2px; }
+  .recent .tegel { line-height: 1.2; }
+  .recent .tegel small { font-size: 12px; }
+  .recent .tegel span { font-size: 14px; }
+  .recent .tegel b { font-size: 15px; }
+}
+
+/* ---------- groot scherm ---------- */
+@media (min-width: 1700px) and (min-height: 980px) {
+  :root { --tussen: 20px; }
+  .thuis { grid-template-rows: 180px minmax(0, 1fr) minmax(0, 1.05fr); --grootst: 32px; }
+  .thuis .kopje h2 { font-size: 19px; }
+  .meter svg { width: 108px; height: 108px; }
+  .saldo strong { font-size: min(50px, calc(162cqw / var(--lang, 9))); }
+  .meter small, .saldo span, .actie small, .tegeltje small { font-size: 17px; }
+  .week i { width: 22px; }
+  .week.maanden i { width: 18px; }
+  .balklijst button { height: 42px; font-size: 17px; }
+  .recent .tegel small { font-size: 14px; }
+  .recent .tegel span { font-size: 17px; }
+  .recent .tegel b { font-size: 19px; }
 }
