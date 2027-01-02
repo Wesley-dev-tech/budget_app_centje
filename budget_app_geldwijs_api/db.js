@@ -48,7 +48,7 @@ export async function withUser(userId, work) {
   }
 }
 
-// Voor de 2 tabellen die nodig zijn voor er iemand aangemeld is: allowed_emails en auth_attempts.
+// Voor wat nodig is voor er iemand aangemeld is: de uitnodigingen, de herstelcodes en de rem op pogingen.
 // Zonder app.user_id geeft elke andere tabel nul rijen terug.
 export async function query(sql, params) {
   return (await pool.query(sql, params)).rows;
