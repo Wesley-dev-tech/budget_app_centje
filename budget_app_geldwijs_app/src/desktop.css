@@ -85,6 +85,35 @@
   /* bladeren met de muis, naast Alles */
   .recent .muisknoppen { position: absolute; top: 15px; right: 102px; display: flex; gap: 8px; }
 
+  /* ---------- Maand: bovenaan 4 tegels, daaronder de kalender met de weken, de categorieen en de verrichtingen ---------- */
+  .maandvak { display: grid; grid-template: 104px minmax(0, 1.35fr) minmax(0, 1fr) / repeat(4, minmax(0, 1fr)); }
+  .maandvak > * { --tegelbedrag: min(26px, calc((25cqw - 60px) / (var(--langste, 10) * 0.6))); }
+  .maandvak .kader { padding: 18px 24px; }
+  .maandvak .kopje { height: 26px; }
+  .maandvak .kopje h2 { font-size: 17px; }
+  .maandvak .maandbalk { height: auto; padding: 0 14px; border-radius: 20px; }
+  .maandvak .maandbalk h1 { font-size: 21px; white-space: nowrap; }
+  .cijfers { display: contents; }
+  .maandvak .cijfer { padding: 0 24px; gap: 2px; }
+  .cijfer small { font-size: 15px; }
+  .kalvak, .weekvak { grid-column: 1/3; }
+  .kalvak .kopje { margin-bottom: 8px; }
+  .kalvak .bladeren { display: none; }
+  .kalvak .stiplegende { margin-right: 0; font-size: 14px; }
+  .agenda { --dagkop: 22px; }
+  .agenda .wd, .agenda .weeknr { font-size: 13px; }
+  .categorievak { grid-area: 2/3/4/4; }
+  .lijstvak { grid-area: 2/4/4/5; }
+  .lijstvak h3 { white-space: nowrap; }
+  .lijstvak h3 span { overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+  /* nog niets ingevuld: de tekst staat in het midden van het kader */
+  .maandvak .rol:has(.noot) { display: grid; grid-auto-rows: auto; align-content: center; }
+  .maandvak .noot { font-size: 15px; }
+  .maandvak .rol { margin: 0 -24px -18px; padding: 4px 24px 12px; }
+  .maandvak .balken { margin-top: 6px !important; }
+  .balkrij { font-size: 15px; }
+  .categorievak .balken { grid-auto-rows: minmax(34px, 60px); }
+
   /* ---------- de muis ---------- */
   /* bij het openen staat de focus op de titel, voor wie laat voorlezen: daar hoort geen rand bij */
   .venster h2:focus-visible { outline: 0; }
@@ -94,12 +123,14 @@
     .actie:not(:disabled):hover fa-icon { transform: scale(1.06); }
     .actie fa-icon { transition: transform 0.12s; }
     .alles:hover, .balklijst button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+    .agenda button.dag-cel:hover { background: var(--glas-binnen); }
+    .balkrij:hover span:first-child, .weeknr:hover, .daggroep .regel:hover b { text-decoration: underline; text-underline-offset: 3px; }
     .recent .tegel:hover, .blader:not(:disabled):hover { background: var(--wit); }
     [data-bs-theme='dark'] :is(.recent .tegel, .blader:not(:disabled)):hover { background: var(--glas-tint); }
   }
 
   /* ---------- nog in de maat van de iPhone, tot hun eigen desktopversie er is ---------- */
-  .midden-vak:not(:has(app-home)) { width: 480px; justify-self: center; }
+  .midden-vak:not(:has(app-home, app-month)) { width: 480px; justify-self: center; }
   .venster { inset: 0; margin: auto; width: 448px; height: min(560px, calc(100dvh - 48px)); }
 }
 
@@ -143,6 +174,45 @@
   .recent .tegel b { font-size: 15px; }
   .recent .muisknoppen { top: 7px; right: 98px; }
   .recent .blader { width: 28px; height: 28px; }
+  .maandvak { grid-template-rows: 78px minmax(0, 1.35fr) minmax(0, 1fr); }
+  .maandvak > * { --tegelbedrag: min(22px, calc((25cqw - 46px) / (var(--langste, 10) * 0.6))); }
+  .maandvak .kader { padding: 12px 18px 10px; }
+  .maandvak .kopje { height: 22px; }
+  .maandvak .kopje h2 { font-size: 16px; }
+  .maandvak .maandbalk { padding: 0 6px; }
+  .maandvak .maandbalk h1 { font-size: 18px; }
+  .maandvak .cijfer { padding: 0 18px; gap: 0; }
+  .cijfer small { font-size: 14px; }
+  .kalvak .kopje { margin-bottom: 4px; }
+  .agenda { --dagkop: 18px; }
+  .maandvak .rol { margin: 0 -18px -10px; padding: 2px 18px 8px; }
+  .maandvak .balken { margin-top: 2px !important; grid-auto-rows: minmax(20px, 60px); gap: 0 12px; }
+  .categorievak .balken { grid-auto-rows: minmax(28px, 60px); }
+  .balkrij { font-size: 14px; }
+}
+
+/* ---------- Maand in een smal venster: minder rand, en de verrichtingen zonder icoon ---------- */
+@media (min-width: 1024px) and (max-width: 1239px) and (min-height: 560px) {
+  .maandvak .kader { padding-inline: 14px; }
+  .maandvak .rol { margin-inline: -14px; padding-inline: 14px; }
+  .maandvak .cijfer { padding-inline: 14px; }
+  .maandvak .maandbalk { padding: 0 3px; }
+  .maandvak .maandbalk h1 { font-size: 16px; }
+  .maandvak .balken { grid-template-columns: fit-content(60%) minmax(0, 1fr) max-content; gap: 0 10px; }
+  .lijstvak .regel { grid-template-columns: minmax(0, 1fr) auto; }
+  .lijstvak .vak { display: none; }
+  .lijstvak h3 { gap: 6px; }
+}
+
+/* ---------- een heel lage kalender: de stippen staan naast de dag ---------- */
+@media (min-width: 1024px) and (min-height: 560px) {
+  @container (max-height: 200px) {
+    .agenda .dag-cel { --rond: min(27px, calc(var(--week) - 3px)); flex-direction: row; justify-content: center; gap: 3px; padding: 0; }
+    .agenda .dag-cel b { flex: none; font-size: 14px; }
+    .agenda .stippen { width: 13px; margin: 0; }
+    .agenda .dag-cel::before { content: ''; width: 13px; }
+    .agenda .weeknr { align-items: center; padding: 0; line-height: 1; }
+  }
 }
 
 /* ---------- groot scherm ---------- */
@@ -159,4 +229,13 @@
   .recent .tegel small { font-size: 14px; }
   .recent .tegel span { font-size: 17px; }
   .recent .tegel b { font-size: 19px; }
+  .maandvak { grid-template-rows: 128px minmax(0, 1.35fr) minmax(0, 1fr); }
+  .maandvak > * { --tegelbedrag: min(32px, calc((25cqw - 60px) / (var(--langste, 10) * 0.6))); }
+  .maandvak .kopje h2 { font-size: 19px; }
+  .maandvak .maandbalk h1 { font-size: 25px; }
+  .cijfer small, .balkrij, .balkrij b, .daggroep .regel b, .daggroep .geld { font-size: 17px; }
+  .agenda .dag-cel b { font-size: 17px; }
+  .maandvak .balken { grid-auto-rows: minmax(34px, 76px); }
+  .daggroep .regel { height: 52px; }
+  .daggroep small, .daggroep h3 { font-size: 15px; }
 }
