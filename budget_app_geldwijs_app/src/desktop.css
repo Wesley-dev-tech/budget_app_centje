@@ -6,6 +6,9 @@
            Groot scherm (vanaf 1700 breed): 20 ertussen en grotere letters.
    ===================================================== */
 
+/* deze knoppen zijn enkel voor wie met een muis werkt: op de iPhone veeg je */
+.muisknoppen { display: none; }
+
 @media (min-width: 1024px) and (min-height: 560px) {
   :root { --rand: 24px; --tussen: 16px; --tabs: 560px; }
   body::before {
@@ -79,6 +82,8 @@
   /* nog niets ingevuld */
   .thuis .noot { font-size: 15px; }
   .laatste .knop { width: 260px; align-self: center; }
+  /* bladeren met de muis, naast Alles */
+  .recent .muisknoppen { position: absolute; top: 15px; right: 102px; display: flex; gap: 8px; }
 
   /* ---------- de muis ---------- */
   /* bij het openen staat de focus op de titel, voor wie laat voorlezen: daar hoort geen rand bij */
@@ -89,8 +94,8 @@
     .actie:not(:disabled):hover fa-icon { transform: scale(1.06); }
     .actie fa-icon { transition: transform 0.12s; }
     .alles:hover, .balklijst button:hover span { text-decoration: underline; text-underline-offset: 3px; }
-    .recent .tegel:hover { background: var(--wit); }
-    [data-bs-theme='dark'] .recent .tegel:hover { background: var(--glas-tint); }
+    .recent .tegel:hover, .blader:not(:disabled):hover { background: var(--wit); }
+    [data-bs-theme='dark'] :is(.recent .tegel, .blader:not(:disabled)):hover { background: var(--glas-tint); }
   }
 
   /* ---------- nog in de maat van de iPhone, tot hun eigen desktopversie er is ---------- */
@@ -136,6 +141,8 @@
   .recent .tegel small { font-size: 12px; }
   .recent .tegel span { font-size: 14px; }
   .recent .tegel b { font-size: 15px; }
+  .recent .muisknoppen { top: 7px; right: 98px; }
+  .recent .blader { width: 28px; height: 28px; }
 }
 
 /* ---------- groot scherm ---------- */
