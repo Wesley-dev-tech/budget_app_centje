@@ -1,10 +1,12 @@
 import { Service, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { form, validate } from '@angular/forms/signals';
 import { TypeCode } from '../models/category';
+import { DraftModel } from '../models/draft-model';
 import { FrequencyCode, Occurrence } from '../models/transaction';
 import { Clock } from './clock';
 import { monthOf } from './dates';
-import { plain } from './money';
-import { View } from './view';
+import { parseAmount, plain } from './money';
 
 // Wat er al ingevuld is als het formulier opent, bv. de dag waarop getikt is
 export interface Prefill {
@@ -17,40 +19,56 @@ export interface Prefill {
 // zo blijft alles ingevuld als je tussendoor een categorie maakt.
 @Service()
 export class Draft {
-  private readonly view = inject(View);
-  private readonly clock = inject(Clock);
+  private clock = inject(Clock);
+  private router = inject(Router);
 
-  readonly type = signal<TypeCode>('expense');
-  readonly editing = signal<Occurrence | null>(null);   // null = iets nieuws
-  readonly amount = signal('');
-  readonly description = signal('');
-  readonly date = signal(this.clock.today());
-  readonly categoryId = signal<string | null>(null);
-  readonly rhythm = signal<FrequencyCode | null>(null);
+  type = signal<TypeCode>('expense');
+  editing = signal<Occurrence | null>(null);   // null = iets nieuws
+  model = signal<DraftModel>(this.emptyModel());
 
-  // Is dit een latere keer van een reeks? Dan kan je ook vanaf deze keer wijzigen.
-  readonly isLater = computed(() => {
-    const o = this.editing();
-    if (!o?.recurrence) return false;
-    return o.recurrence.frequencyCode === 'week' ? o.date > o.start : monthOf(o.date) > monthOf(o.start);
+  draftForm = form(this.model, (field) => {
+    validate(field.amount, ({ value }) => (parseAmount(value()) ? null : { kind: 'amount', message: 'Vul een bedrag in, bijvoorbeeld 12,50' }));
+    validate(field.categoryId, ({ value }) => (value() === null ? { kind: 'category', message: 'Kies een categorie' } : null));
   });
 
-  returnTo = 'home';                                     // de pagina waar je vandaan komt
-  categoryFrom: 'form' | 'settings' = 'form';            // van waar je de categorieen opende
+  // Is dit een latere keer van een reeks? Dan kan je ook vanaf deze keer wijzigen.
+  isLater = computed(() => {
+    const occurrence = this.editing();
+    if (!occurrence?.recurrence) {
+      return false;
+    }
+    return occurrence.recurrence.frequencyCode === 'week' ? occurrence.date > occurrence.start : monthOf(occurrence.date) > monthOf(occurrence.start);
+  });
 
+  returnTo = '/home';   // de pagina waar je vandaan komt, met het venster dat er open stond
+  formUrl = '';         // het adres van het formulier, om er vanuit een categorie naar terug te keren
+
+  private emptyModel(): DraftModel {
+    return { amount: '', categoryId: null, date: this.clock.today(), description: '', rhythm: null };
+  }
+
+  // Het formulier openen: leeg om iets toe te voegen, of met een bedrag dat er al staat
   open(type: TypeCode, editing: Occurrence | null = null, prefill: Prefill = {}) {
     this.fill(type, editing, prefill);
-    this.returnTo = ['home', 'maand', 'jaar', 'instellingen'].includes(this.view.page()) ? this.view.page() : 'home';
-    this.view.go(type === 'income' ? 'inkomsten' : 'uitgaven');
+    this.returnTo = this.router.url;
+    const page = ['/maand', type === 'income' ? 'inkomsten' : 'uitgaven'];
+    this.router.navigate(editing ? [...page, editing.id, editing.date] : page);
   }
 
   fill(type: TypeCode, editing: Occurrence | null = null, prefill: Prefill = {}) {
     this.type.set(type);
     this.editing.set(editing);
-    this.amount.set(editing ? plain(editing.amountCents) : '');
-    this.description.set(editing?.description ?? '');
-    this.date.set(prefill.date ?? editing?.date ?? this.clock.today());
-    this.categoryId.set(prefill.categoryId ?? editing?.categoryId ?? null);
-    this.rhythm.set(editing?.recurrence?.frequencyCode ?? prefill.rhythm ?? null);
+    this.model.set({
+      amount: editing ? plain(editing.amountCents) : '',
+      categoryId: prefill.categoryId ?? editing?.categoryId ?? null,
+      date: prefill.date ?? editing?.date ?? this.clock.today(),
+      description: editing?.description ?? '',
+      rhythm: editing?.recurrence?.frequencyCode ?? prefill.rhythm ?? null
+    });
+  }
+
+  // Een of meer velden wijzigen
+  change(values: Partial<DraftModel>) {
+    this.model.update((model) => ({ ...model, ...values }));
   }
 }

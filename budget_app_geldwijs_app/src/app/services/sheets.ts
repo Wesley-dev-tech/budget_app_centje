@@ -1,9 +1,9 @@
-import { Service, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Service, computed, inject, signal } from '@angular/core';
 import { Category, TypeCode } from '../models/category';
 import { Occurrence } from '../models/transaction';
 import { Clock } from './clock';
 import { addDays, addMonths, capitalize, dayOf, formatDate, weekNumber, weeksOf } from './dates';
-import { Draft, Prefill } from './draft';
+import { Prefill } from './draft';
 import { Group, byDay, byMonth, byType } from './groups';
 import { Ledger } from './ledger';
 import { euro } from './money';
@@ -35,38 +35,24 @@ interface Sheet {
   scroll: number;
 }
 
+const PAGES = ['/home', '/maand', '/jaar'];   // de pagina's met pop-ups
+
 // De pop-ups met details. Open je er een vanuit een andere, dan kan je terug: ze staan op een stapel.
 @Service()
 export class Sheets {
   private readonly ledger = inject(Ledger);
   private readonly clock = inject(Clock);
   private readonly view = inject(View);
-  private readonly draft = inject(Draft);
   private readonly notices = inject(Notices);
 
-  private readonly stack = signal<Sheet[]>([]);
-  private parked: Sheet[] = [];   // de pop-ups van waaruit een formulier geopend is
-  readonly isOpen = computed(() => this.stack().length > 0);
-  readonly hasPrevious = computed(() => this.stack().length > 1);
-  readonly content = computed(() => this.stack().at(-1)?.build() ?? null);
-  readonly current = computed(() => this.stack().at(-1)?.build ?? null);   // verandert enkel bij een andere pop-up
-  readonly scroll = computed(() => this.stack().at(-1)?.scroll ?? 0);
-
-  constructor() {
-    // Terug uit het formulier, en is de melding weg: dan staan de pop-ups van daarvoor er weer
-    effect(() => {
-      const onPage = ['home', 'maand', 'jaar'].includes(this.view.page());
-      const quiet = this.notices.current() === null;
-      untracked(() => {
-        if (!onPage) return;
-        if (this.view.page() !== this.draft.returnTo) this.parked = [];
-        if (quiet && this.parked.length) {
-          this.stack.set(this.parked);
-          this.parked = [];
-        }
-      });
-    });
-  }
+  // Op een formulier of onder een melding zijn de pop-ups even weg. Daarna staan ze er weer.
+  private stack = signal<Sheet[]>([]);
+  private visible = computed(() => (PAGES.includes(this.view.url()) && this.notices.current() === null ? this.stack() : []));
+  isOpen = computed(() => this.visible().length > 0);
+  hasPrevious = computed(() => this.visible().length > 1);
+  content = computed(() => this.visible().at(-1)?.build() ?? null);
+  current = computed(() => this.visible().at(-1)?.build ?? null);   // verandert enkel bij een andere pop-up
+  scroll = computed(() => this.visible().at(-1)?.scroll ?? 0);
 
   rememberScroll(scroll: number) {
     this.stack.update((stack) => stack.map((s, i) => (i === stack.length - 1 ? { ...s, scroll } : s)));
@@ -76,21 +62,8 @@ export class Sheets {
     this.stack.set([]);
   }
 
-  // Via de navigatie ergens anders naartoe: dan komt er niets meer terug
-  forget() {
-    this.parked = [];
-    this.close();
-  }
-
   back() {
     this.stack.update((stack) => stack.slice(0, -1));
-  }
-
-  // Het formulier openen vanuit een pop-up. Die sluit, maar komt daarna terug.
-  enter(type: TypeCode, occurrence: Occurrence | null = null, prefill: Prefill = {}) {
-    this.parked = this.stack();
-    this.close();
-    this.draft.open(type, occurrence, prefill);
   }
 
   private show(build: () => SheetContent) {
@@ -99,7 +72,7 @@ export class Sheets {
 
   // "Elke week" staat er niet bij vanaf Home
   private get rhythm() {
-    return this.view.page() !== 'home';
+    return this.view.url() !== '/home';
   }
 
   private groups(list: Occurrence[], period: Period, category = false) {

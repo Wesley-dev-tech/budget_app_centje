@@ -4,6 +4,7 @@ import { ScrollHint } from '../../directives/scroll-hint';
 import { Swipe, slideIn } from '../../directives/swipe';
 import { Category } from '../../models/category';
 import { Occurrence } from '../../models/transaction';
+import { Draft } from '../../services/draft';
 import { Ledger } from '../../services/ledger';
 import { SheetButton, Sheets } from '../../services/sheets';
 import { ShareList } from '../share-list/share-list';
@@ -48,6 +49,7 @@ import { TransactionGroups } from '../transaction-groups/transaction-groups';
 export class Sheet {
   protected readonly sheets = inject(Sheets);
   protected readonly ledger = inject(Ledger);
+  private readonly draft = inject(Draft);
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
 
   constructor() {
@@ -79,11 +81,11 @@ export class Sheet {
 
   protected edit(occurrence: Occurrence) {
     this.remember();
-    this.sheets.enter(occurrence.category.typeCode, occurrence);
+    this.draft.open(occurrence.category.typeCode, occurrence);
   }
 
   protected add(button: SheetButton) {
     this.remember();
-    this.sheets.enter(button.type, null, button.prefill);
+    this.draft.open(button.type, null, button.prefill);
   }
 }

@@ -1,22 +1,22 @@
 import { Service, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { Category, TypeCode } from '../models/category';
 import { Recurrence, Transaction } from '../models/transaction';
 import { Clock } from './clock';
 import { addDays, addMonths, dayOf, weekday } from './dates';
 import { Ledger, sortCategories } from './ledger';
-import { View } from './view';
 
 // Het voorbeeld voor wie nog niets invulde. Het staat apart van de eigen gegevens en wordt nooit bewaard.
 @Service()
 export class Example {
   private readonly ledger = inject(Ledger);
   private readonly clock = inject(Clock);
-  private readonly view = inject(View);
+  private readonly router = inject(Router);
 
   start() {
     const standard = this.ledger.ownData().categories.filter((c) => c.isStandard);
     this.ledger.startExample(makeExample(standard, this.clock.today()));
-    this.view.go('home');
+    this.router.navigate(['/home']);
   }
 
   stop() {

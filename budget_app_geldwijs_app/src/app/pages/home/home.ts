@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { ColumnChart, heights } from '../../components/column-chart/column-chart';
 import { ExampleBar } from '../../components/example-bar/example-bar';
 import { RecentTiles } from '../../components/recent-tiles/recent-tiles';
@@ -12,6 +12,7 @@ import { Ledger } from '../../services/ledger';
 import { euro, percent } from '../../services/money';
 import { Sheets } from '../../services/sheets';
 import { Share, breakdown, newestFirst, threeAndRest, total } from '../../services/totals';
+import { View } from '../../services/view';
 
 // De kleuren van de delen in de balk, van het thema
 const SHADES = ['wijn', 'staaf', 'roos', 'rest'];
@@ -70,12 +71,13 @@ const SHADES = ['wijn', 'staaf', 'roos', 'rest'];
     <app-example-bar />
   `,
 })
-export class Home {
+export class Home implements OnInit {
   protected readonly ledger = inject(Ledger);
   protected readonly clock = inject(Clock);
   protected readonly draft = inject(Draft);
   protected readonly sheets = inject(Sheets);
   protected readonly example = inject(Example);
+  private readonly view = inject(View);
   protected readonly euro = euro;
 
   // Deze maand
@@ -129,6 +131,11 @@ export class Home {
 
   // De 4 bedragen in de tegels zijn altijd even groot: het langste bepaalt de maat
   protected readonly longest = computed(() => Math.max(...[this.income(), this.expense(), this.weekTotal(), this.saved()].map((cents) => euro(cents).length)));
+
+  // Op Home begint Maand opnieuw bij de maand van vandaag
+  ngOnInit() {
+    this.view.chosenMonth.set(this.clock.month());
+  }
 
   protected shade(index: number) {
     return `var(--${SHADES[index]})`;
