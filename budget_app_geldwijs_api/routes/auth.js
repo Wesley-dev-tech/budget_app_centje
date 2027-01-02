@@ -10,6 +10,7 @@ import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 import { query, withUser } from '../db.js';
 import { assertValid, HttpError } from '../errors.js';
+import { assertNotLeaked } from '../leaked.js';
 import { auth, clearCookies, setCookies } from '../middleware/auth.js';
 import { clearAttempts, countAttempt, secretHash } from '../middleware/limit.js';
 import { RECOVERY_ALPHABET, RECOVERY_LENGTH, checkCode, checkEmail, checkName, checkPassword, cleanEmail, cleanRecoveryCode } from '../rules.js';
@@ -125,6 +126,7 @@ router.post('/register', async (req, res) => {
   assertValid(checkName(name) ?? checkEmail(email) ?? checkCode(code) ?? checkPassword(password));
   await countAttempt('code-ip', ipOf(req), 30, 60);
   await countAttempt('code', email, 5, 15);
+  await assertNotLeaked(password);
   await inviteFirst(email, code);
   const account = await isInvited(email, code) ? await makeAccount(email) : null;
   if (!account) {
@@ -184,6 +186,7 @@ router.post('/password/reset', async (req, res) => {
   assertValid(checkEmail(email) ?? (code ? null : 'Vul je herstelcode in') ?? checkPassword(password));
   await countAttempt('code-ip', ipOf(req), 30, 60);
   await countAttempt('code', email, 5, 15);
+  await assertNotLeaked(password);
   const [found] = await query('SELECT user_id AS id, code_hash AS hash FROM private.find_recovery($1)', [email]);
   if (!found || !sameHash(found.hash, `${found.id}|${code}`)) {
     return refuseCode(start);

@@ -4,6 +4,7 @@
 import express from 'express';
 import { withUser } from '../db.js';
 import { assertValid, HttpError } from '../errors.js';
+import { assertNotLeaked } from '../leaked.js';
 import { auth, clearCookies, setCookies } from '../middleware/auth.js';
 import { clearAttempts, countAttempt, secretHash } from '../middleware/limit.js';
 import { checkAvatar, checkEmail, checkName, checkPassword, checkTheme, cleanEmail } from '../rules.js';
@@ -104,6 +105,7 @@ router.put('/me/password', auth, async (req, res) => {
   if (currentPassword === newPassword) {
     throw new HttpError(400, 'Kies een ander wachtwoord dan het huidige');
   }
+  await assertNotLeaked(newPassword);
   const { session } = await startWithPassword(req.user, newPassword);
   const recoveryCode = await newRecoveryCode(req.user.id);
   setCookies(res, session);
