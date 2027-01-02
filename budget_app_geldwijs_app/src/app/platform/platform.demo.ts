@@ -126,10 +126,10 @@ const roleOf = (): RoleCode => profile?.roleCode ?? 'superadmin';
 const otherUsers = (): ListedUser[] => profile?.users ?? [
   { id: 'demo-1', email: 'lotte@voorbeeld.be', name: 'Lotte', roleCode: 'user', expiresAt: null },
   { id: 'demo-2', email: 'tom@voorbeeld.be', name: 'Tom', roleCode: 'user', expiresAt: null },
-  { id: null, email: 'emma@voorbeeld.be', name: null, roleCode: null, expiresAt: inDays(6) },
+  { id: null, email: 'emma@voorbeeld.be', name: null, roleCode: 'user', expiresAt: inDays(6) },
 ];
 const listUsers = (): ListedUser[] => {
-  const order = (u: ListedUser) => (u.roleCode === 'superadmin' ? 0 : u.id ? 1 : 2);
+  const order = (u: ListedUser) => (!u.id ? 2 : u.roleCode === 'superadmin' ? 0 : 1);
   const me: ListedUser = { id: 'demo', email: profile!.email, name: profile!.name, roleCode: roleOf(), expiresAt: null };
   return [me, ...otherUsers()].sort((a, b) => order(a) - order(b) || (a.name ?? a.email).localeCompare(b.name ?? b.email));
 };
@@ -199,7 +199,7 @@ export async function request(path: string, options: RequestInit = {}): Promise<
     case 'POST /users/invitations': {
       if (listUsers().some((u) => u.id && u.email === body.email)) return refuse(409, 'Dit e-mailadres heeft al een account');
       const invitation: Invitation = { email: body.email, code: String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e8).padStart(8, '0'), expiresAt: inDays(7) };
-      await saveProfile({ users: [...otherUsers().filter((u) => u.email !== body.email), { id: null, email: body.email, name: null, roleCode: null, expiresAt: invitation.expiresAt }] });
+      await saveProfile({ users: [...otherUsers().filter((u) => u.email !== body.email), { id: null, email: body.email, name: null, roleCode: body.roleCode, expiresAt: invitation.expiresAt }] });
       return reply(201, invitation);
     }
     case 'DELETE /users/invitations':

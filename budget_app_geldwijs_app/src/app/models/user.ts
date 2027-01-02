@@ -15,13 +15,13 @@ export interface User {
   avatarVersion: string | null;   // verandert bij elke nieuwe foto, null = geen foto
 }
 
-// Een regel uit de lijst van GET /users. Bij een uitnodiging zijn id, name en roleCode null,
+// Een regel uit de lijst van GET /users. Bij een uitnodiging zijn id en name null,
 // en zegt expiresAt tot wanneer de code werkt.
 export interface ListedUser {
   id: string | null;
   email: string;
   name: string | null;
-  roleCode: RoleCode | null;
+  roleCode: RoleCode;             // bij een uitnodiging: de rol die hij krijgt
   expiresAt: string | null;
 }
 

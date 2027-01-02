@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Modal } from '../../directives/modal';
 import { ScrollHint } from '../../directives/scroll-hint';
@@ -22,7 +23,7 @@ const ROLES: { code: RoleCode; name: string; text: string; icon: string }[] = [
 // Bedragen van iemand anders staan hier nergens, want de API geeft die nooit door.
 @Component({
   selector: 'app-users-dialog',
-  imports: [Field, Modal, ScrollHint],
+  imports: [Field, Modal, NgTemplateOutlet, ScrollHint],
   template: `
     <dialog class="venster blad" aria-labelledby="users-title" [appModal]="isOpen()" (closed)="dialogs.close()">
       <div class="venster-kop"><span class="vak"><i class="fa-solid" [class]="'fa-' + head().icon"></i></span><div class="tekst"><h2 id="users-title" tabindex="-1">{{ head().title }}</h2><small role="status" [class.mis]="error()">{{ error() || head().text }}</small></div>@if (canGoBack()) { <button type="button" class="rond" aria-label="Terug" (click)="step.set('list')"><i class="fa-solid fa-arrow-left"></i></button> }<button type="button" class="rond sluit" aria-label="Sluiten" (click)="dialogs.close()"><i class="fa-solid fa-xmark"></i></button></div>
@@ -43,20 +44,18 @@ const ROLES: { code: RoleCode; name: string; text: string; icon: string }[] = [
         @case ('add') {
           <form class="stapvorm" novalidate (submit)="invite($event)" (input)="error.set('')">
             <div class="stapvelden"><label appField icon="envelope" label="E-mailadres" type="email" [(value)]="email"></label></div>
-            <div class="stapbeeld"><p>Je krijgt een code om door te geven. Daarmee maakt de gebruiker zelf een account, met een eigen wachtwoord.</p></div>
+            <div class="rolkeuze" role="radiogroup" aria-label="Rol"><ng-container [ngTemplateOutlet]="roles" /></div>
             <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop licht" (click)="step.set('list')">Terug</button></div><div class="col"><button type="submit" class="knop framboos" [disabled]="busy()">Code maken</button></div></div>
           </form>
         }
         @case ('code') {
           <div class="donker codevak"><small>Geef deze code door</small><strong [class.lang]="given()?.rescue">{{ code() }}</strong><small>De code staat hier maar 1 keer</small></div>
-          <div class="codetegels"><div class="detailtegel"><i class="fa-solid fa-clock"></i><b>{{ given()?.rescue ? '1 uur' : '7 dagen' }}</b><small>Geldig</small></div>@if (given()?.rescue) { <div class="detailtegel"><i class="fa-solid fa-key"></i><b>1 keer</b><small>Te gebruiken</small></div> } @else { <div class="detailtegel"><i class="fa-solid fa-user"></i><b>User</b><small>Rol</small></div> }</div>
+          <div class="codetegels"><div class="detailtegel"><i class="fa-solid fa-clock"></i><b>{{ given()?.rescue ? '1 uur' : '7 dagen' }}</b><small>Geldig</small></div>@if (given()?.rescue) { <div class="detailtegel"><i class="fa-solid fa-key"></i><b>1 keer</b><small>Te gebruiken</small></div> } @else { <div class="detailtegel"><i class="fa-solid" [class]="given()?.role === 'superadmin' ? 'fa-user-shield' : 'fa-user'"></i><b>{{ nameOf(given()?.role) }}</b><small>Rol</small></div> }</div>
           <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop licht" (click)="copy()">Kopieer</button></div><div class="col"><button type="button" class="knop framboos" (click)="share()">Deel de code</button></div></div>
         }
         @case ('user') {
           <div class="rolkeuze" role="radiogroup" aria-label="Rol">
-            @for (role of ROLES; track role.code) {
-              <button type="button" class="keuzerij" role="radio" [attr.aria-checked]="role.code === chosen()" (click)="choose(role.code)"><span class="vak"><i class="fa-solid" [class]="'fa-' + role.icon"></i></span><span><b>{{ role.name }}</b><small>{{ role.text }}</small></span><span class="vink"><i class="fa-solid fa-check"></i></span></button>
-            }
+            <ng-container [ngTemplateOutlet]="roles" />
             @if (users.isMe(user()!)) {
               <div class="keuzerij"><span class="vak"><i class="fa-solid fa-eye-slash"></i></span><span><b>Bedragen blijven privé</b><small>Je ziet die van anderen niet</small></span></div>
             } @else {
@@ -73,10 +72,15 @@ const ROLES: { code: RoleCode; name: string; text: string; icon: string }[] = [
           </form>
         }
         @case ('invited') {
-          <div class="donker codevak"><small>Nog geen account gemaakt</small><strong class="tekst">{{ daysLeft(user()!) }}</strong><small>Is de code kwijt of vervallen, maak dan een nieuwe</small></div>
-          <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop licht" [disabled]="busy()" (click)="withdraw()">Intrekken</button></div><div class="col"><button type="button" class="knop framboos" [disabled]="busy()" (click)="newCode(user()!.email)">Nieuwe code</button></div></div>
+          <div class="donker codevak"><small>Uitgenodigd als {{ nameOf(user()?.roleCode) }}</small><strong class="tekst">{{ daysLeft(user()!) }}</strong><small>Is de code kwijt of vervallen, maak dan een nieuwe</small></div>
+          <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop licht" [disabled]="busy()" (click)="withdraw()">Intrekken</button></div><div class="col"><button type="button" class="knop framboos" [disabled]="busy()" (click)="newCode(user()!.email, user()!.roleCode)">Nieuwe code</button></div></div>
         }
       }
+      <ng-template #roles>
+        @for (role of ROLES; track role.code) {
+          <button type="button" class="keuzerij" role="radio" [attr.aria-checked]="role.code === chosen()" (click)="choose(role.code)"><span class="vak"><i class="fa-solid" [class]="'fa-' + role.icon"></i></span><span><b>{{ role.name }}</b><small>{{ role.text }}</small></span><span class="vink"><i class="fa-solid fa-check"></i></span></button>
+        }
+      </ng-template>
     </dialog>
   `,
 })
@@ -89,11 +93,11 @@ export class UsersDialog {
   protected readonly isOpen = computed(() => this.dialogs.open() === 'users');
   protected readonly step = signal<Step>('list');
   protected readonly user = signal<ListedUser | null>(null);
-  protected readonly chosen = signal<RoleCode | null>(null);
+  protected readonly chosen = signal<RoleCode>('user');
   protected readonly email = signal('');
   protected readonly password = signal('');
   // De code die nu in beeld staat: van een uitnodiging (8 cijfers), of om iemand te redden (een herstelcode)
-  protected readonly given = signal<{ email: string; code: string; rescue: boolean } | null>(null);
+  protected readonly given = signal<{ email: string; code: string; rescue: boolean; role?: RoleCode } | null>(null);
   protected readonly error = signal('');
   protected readonly busy = signal(false);
 
@@ -108,7 +112,7 @@ export class UsersDialog {
   protected readonly head = computed(() => {
     const user = this.user();
     switch (this.step()) {
-      case 'add': return { icon: 'user-plus', title: 'Gebruiker toevoegen', text: 'Voor wie is het account?' };
+      case 'add': return { icon: 'user-plus', title: 'Gebruiker toevoegen', text: 'Je krijgt een code om door te geven' };
       case 'code': return { icon: this.given()?.rescue ? 'life-ring' : 'user-plus', title: `Code voor ${this.given()?.rescue ? user!.name : this.given()?.email.split('@')[0]}`, text: this.given()?.email };
       case 'rescue': return { icon: 'life-ring', title: 'Toegang herstellen', text: user!.email };
       case 'user': return { icon: this.iconOf(user!), title: user!.name, text: user!.email };
@@ -141,7 +145,7 @@ export class UsersDialog {
     return !user.id ? 'envelope' : user.roleCode === 'superadmin' ? 'user-shield' : 'user';
   }
 
-  protected nameOf(code: RoleCode | null) {
+  protected nameOf(code: RoleCode | undefined) {
     return ROLES.find((role) => role.code === code)?.name;
   }
 
@@ -160,6 +164,7 @@ export class UsersDialog {
   protected add() {
     this.error.set('');
     this.email.set('');
+    this.chosen.set('user');
     this.step.set('add');
   }
 
@@ -169,13 +174,13 @@ export class UsersDialog {
     (document.activeElement as HTMLElement | null)?.blur();
     const email = this.email().trim().toLowerCase();
     if (!isEmail(email)) return this.error.set('Vul een geldig e-mailadres in');
-    this.newCode(email);
+    this.newCode(email, this.chosen());
   }
 
-  protected newCode(email: string) {
+  protected newCode(email: string, role: RoleCode) {
     this.run(async () => {
-      const { code } = await this.users.invite(email);
-      this.given.set({ email, code, rescue: false });
+      const { code } = await this.users.invite(email, role);
+      this.given.set({ email, code, role, rescue: false });
       this.step.set('code');
     });
   }
@@ -236,7 +241,7 @@ export class UsersDialog {
 
   protected saveRole() {
     const user = this.user()!;
-    const [before, after] = [user.roleCode!, this.chosen()!];
+    const [before, after] = [user.roleCode, this.chosen()];
     if (this.users.isMe(user)) return this.giveUpRole(user);
     this.run(async () => {
       await this.users.setRole(user, after);

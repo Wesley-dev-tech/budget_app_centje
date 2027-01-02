@@ -27,8 +27,8 @@ export class Users {
   }
 
   // Geeft een code die maar 1 keer te zien is. Nog eens uitnodigen geeft een nieuwe code.
-  async invite(email: string): Promise<Invitation> {
-    const invitation = await sendJson<Invitation>('POST', '/users/invitations', { email });
+  async invite(email: string, roleCode: RoleCode): Promise<Invitation> {
+    const invitation = await sendJson<Invitation>('POST', '/users/invitations', { email, roleCode });
     await this.load();
     return invitation;
   }

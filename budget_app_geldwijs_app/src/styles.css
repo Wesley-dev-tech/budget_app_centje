@@ -357,7 +357,8 @@ div.cijfer{padding:0 6px 0 15px}button.cijfer{transition:transform .12s}button.c
 .rolpil{padding:4px 10px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--glas-tint)}
 .codevak{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0 14px 10px;padding:0 14px;border-radius:14px;text-align:center}.codevak strong{font:700 38px/48px var(--kop);letter-spacing:3px;white-space:nowrap}.codevak .tekst{letter-spacing:0}.codevak .lang{font-size:min(30px,8.200cqw);letter-spacing:1px}.codevak small{font-size:14px;line-height:19px;text-wrap:balance}
 .codetegels{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 14px}.codetegels .detailtegel{height:58px}.codetegels .detailtegel b{align-self:end;font-size:15px;line-height:19px}.codetegels .detailtegel small{align-self:start;font-size:13px;line-height:17px}.codevak~.venster-voet,.rolkeuze+.venster-voet{padding-top:10px}.codevak+.venster-voet{padding-top:0}
-.rolkeuze{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;margin:0 14px}
+.rolkeuze{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:8px;margin:0 14px}
+@container venster (max-width:360px){.codetegels .detailtegel{padding:0 8px;gap:0 8px}}
 @container venster (max-height:379px){.codevak strong{font-size:32px;line-height:38px}.codetegels .detailtegel{height:48px}.rolkeuze{gap:6px}.rolkeuze .keuzerij small{display:block}}
 /* een formulier in een pop-up: de velden, eronder wat het betekent */
 .stapvorm{flex:1;min-height:0;display:flex;flex-direction:column}

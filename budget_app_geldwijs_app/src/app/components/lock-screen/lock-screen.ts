@@ -237,7 +237,11 @@ export class LockScreenView {
         this.lock.remember(email, name);
         return this.lock.show({ kind: 'code', email, name, password });
       case 'code': {
-        const { recoveryCode } = await this.account.register(screen.email, this.code().replace(/\D/g, ''), name, password);
+        const { recoveryCode } = await this.account.register(screen.email, this.code().replace(/\D/g, ''), name, password).catch((error) => {
+          // Het wachtwoord is geweigerd: terug naar het scherm waar je een ander kiest
+          if (/wachtwoord/i.test(messageOf(error))) this.lock.show({ kind: 'register', email: screen.email, name });
+          throw error;
+        });
         this.lock.forgetPending();
         return this.lock.show({ kind: 'recovery', code: recoveryCode });
       }
