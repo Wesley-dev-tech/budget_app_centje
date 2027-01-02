@@ -4,13 +4,12 @@ import { Account } from '../../services/account';
 import { messageOf } from '../../services/api';
 import { Dialogs } from '../../services/dialogs';
 import { Lock } from '../../services/lock';
-import { Notices } from '../../services/notices';
 import { passwordProblem } from '../../services/rules';
 import { Field } from '../field/field';
 import { PasswordStrength } from '../password-strength/password-strength';
 
 // Het wachtwoord wijzigen, met eronder hoe sterk het nieuwe is.
-// Daarna moeten andere toestellen zich opnieuw aanmelden.
+// Daarna moeten andere toestellen zich opnieuw aanmelden, en is er een nieuwe herstelcode.
 @Component({
   selector: 'app-password-dialog',
   imports: [Field, Modal, PasswordStrength],
@@ -32,7 +31,6 @@ export class PasswordDialog {
   protected readonly dialogs = inject(Dialogs);
   protected readonly account = inject(Account);
   private readonly lock = inject(Lock);
-  private readonly notices = inject(Notices);
 
   protected readonly isOpen = computed(() => this.dialogs.open() === 'password');
   protected readonly current = signal('');
@@ -62,9 +60,9 @@ export class PasswordDialog {
     if (this.error() || this.busy()) return;
     this.busy.set(true);
     try {
-      await this.account.changePassword(this.current(), this.next());
+      const { recoveryCode } = await this.account.changePassword(this.current(), this.next());
       this.dialogs.close();
-      this.notices.success('Wachtwoord gewijzigd', { lines: ['Je nieuwe wachtwoord geldt vanaf nu.'] });
+      this.lock.show({ kind: 'recovery', code: recoveryCode });
     } catch (error) {
       this.error.set(messageOf(error));
     } finally {

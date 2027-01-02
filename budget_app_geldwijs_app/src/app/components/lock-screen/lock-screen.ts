@@ -8,7 +8,8 @@ import { FaceId } from '../../services/face-id';
 import { Lock, LockScreen, PIN_LENGTH } from '../../services/lock';
 import { Notices } from '../../services/notices';
 import { isEmail, passwordProblem } from '../../services/rules';
-import { makeSecret, matches } from '../../services/secret';
+import { matches } from '../../services/secret';
+import { copyText } from '../../services/share';
 import { Face } from '../face/face';
 import { Field } from '../field/field';
 import { Logo } from '../logo/logo';
@@ -28,7 +29,7 @@ interface Hero {
   lines: string[];
 }
 const LOGO_TIME = 2600;   // zo lang beweegt het logo bij het openen
-type FieldName = 'name' | 'email' | 'password' | 'newPassword' | 'code';
+type FieldName = 'name' | 'email' | 'password' | 'newPassword' | 'code' | 'recoveryCode';
 
 // Het scherm over de hele app, tot de gebruiker binnen is: account maken, aanmelden, pincode en Face ID.
 // Welk scherm er staat, bepaalt services/lock.ts.
@@ -51,7 +52,7 @@ type FieldName = 'name' | 'email' | 'password' | 'newPassword' | 'code';
         @if (hero(); as hero) {
           <div class="donker held">
             @if (hero.icon) { <span class="berichtlogo"><i class="fa-solid" [class]="'fa-' + hero.icon"></i></span> } @else if (kind() !== 'welcome' && account.current()) { <app-face [photo]="account.avatar()" /> } @else { <app-logo /> }
-            <b>{{ hero.title }}</b>@for (line of hero.lines; track line) { <small [style.--lengte]="line.length">{{ line }}</small> }
+            <b [class.code]="kind() === 'recovery'">{{ hero.title }}</b>@for (line of hero.lines; track line) { <small [style.--lengte]="line.length">{{ line }}</small> }
           </div>
         }
         @if (fields().length) {
@@ -60,9 +61,10 @@ type FieldName = 'name' | 'email' | 'password' | 'newPassword' | 'code';
               @switch (field) {
                 @case ('name') { <label appField icon="user" label="Naam" autocomplete="given-name" [max]="30" [(value)]="name"></label> }
                 @case ('email') { <label appField icon="envelope" label="E-mailadres" type="email" autocomplete="username" [(value)]="email"></label> }
-                @case ('code') { <label appField icon="envelope-open-text" label="Code uit de mail" autocomplete="one-time-code" [max]="8" [numeric]="true" [(value)]="code"></label> }
+                @case ('code') { <label appField icon="ticket" label="Je code" [max]="9" [numeric]="true" [(value)]="code"></label> }
+                @case ('recoveryCode') { <label appField icon="life-ring" label="Je herstelcode" capitals="characters" [max]="20" [(value)]="code"></label> }
                 @case ('password') { <label appField icon="key" label="Wachtwoord" type="password" autocomplete="current-password" [max]="72" [(value)]="password"></label> }
-                @case ('newPassword') { <label appField icon="key" [label]="kind() === 'code' ? 'Nieuw wachtwoord' : 'Wachtwoord'" type="password" autocomplete="new-password" [max]="72" [(value)]="password"></label> }
+                @case ('newPassword') { <label appField icon="key" [label]="kind() === 'forgot' ? 'Nieuw wachtwoord' : 'Wachtwoord'" type="password" autocomplete="new-password" [max]="72" [(value)]="password"></label> }
               }
             }
           </div>
@@ -75,8 +77,12 @@ type FieldName = 'name' | 'email' | 'password' | 'newPassword' | 'code';
           }
           @case ('register') { <div class="slotknoppen"><button type="button" class="knop licht" (click)="back()">Terug</button><button type="submit" class="knop framboos" [disabled]="busy()">Account maken</button></div> }
           @case ('login') { <div class="slotknoppen"><button type="button" class="knop licht" (click)="lock.show({ kind: 'forgot', email: email().trim() })">Vergeten?</button><button type="submit" class="knop framboos" [disabled]="busy()">Aanmelden</button></div> }
-          @case ('forgot') { <div class="slotknoppen"><button type="button" class="knop licht" (click)="back()">Terug</button><button type="submit" class="knop framboos" [disabled]="busy()">Stuur een code</button></div> }
-          @case ('code') { <div class="slotknoppen"><button type="button" class="knop licht" [disabled]="busy()" (click)="sendAgain()">Nieuwe code</button><button type="submit" class="knop framboos" [disabled]="busy()">Bevestigen</button></div> }
+          @case ('forgot') { <div class="slotknoppen"><button type="button" class="knop licht" (click)="back()">Terug</button><button type="submit" class="knop framboos" [disabled]="busy()">Bewaren</button></div> }
+          @case ('recovery') {
+            @for (tile of recoveryTiles; track tile.title) { <div class="keuzerij laag"><span class="vak"><i class="fa-solid" [class]="'fa-' + tile.icon"></i></span><span><b>{{ tile.title }}</b><small>{{ tile.text }}</small></span></div> }
+            <div class="slotknoppen"><button type="button" class="knop licht" (click)="copyCode()">Kopieer</button><button type="button" class="knop framboos" [disabled]="busy()" (click)="saved()">Ik bewaarde ze</button></div>
+          }
+          @case ('code') { <div class="slotknoppen"><button type="button" class="knop licht" [disabled]="busy()" (click)="back()">Terug</button><button type="submit" class="knop framboos" [disabled]="busy()">Bevestigen</button></div> }
           @case ('choose') {
             <button type="button" class="keuzerij" role="checkbox" [attr.aria-checked]="usePin()" (click)="usePin.set(!usePin())"><span class="vak"><i class="fa-solid fa-lock"></i></span><span><b>Pincode</b><small>{{ pinLength }} cijfers</small></span><span class="vink"><i class="fa-solid fa-check"></i></span></button>
             <button type="button" class="keuzerij" role="checkbox" [attr.aria-checked]="useFaceId()" [disabled]="!faceId.available()" (click)="useFaceId.set(!useFaceId())"><span class="vak"><i class="fa-solid fa-face-smile"></i></span><span><b>Face ID</b><small>{{ faceId.available() ? 'Met je gezicht' : 'Kan niet in deze weergave' }}</small></span><span class="vink"><i class="fa-solid fa-check"></i></span></button>
@@ -135,10 +141,11 @@ export class LockScreenView {
     const hello = `Dag ${this.account.name()}`;
     switch (screen?.kind) {
       case 'welcome': return { title: APP_NAME, text: '' };
-      case 'register': return { title: 'Account maken', text: 'Je krijgt een code per mail' };
+      case 'register': return { title: 'Account maken', text: 'Daarna vul je je code in' };
       case 'login': return { title: 'Aanmelden', text: 'Met je e-mailadres en wachtwoord', back: true };
-      case 'forgot': return { title: 'Wachtwoord vergeten', text: 'Kies een nieuw met een code' };
-      case 'code': return { title: screen.purpose === 'reset' ? 'Nieuw wachtwoord' : 'Code uit de mail', text: this.hero() ? 'Bevestig je e-mailadres' : DEMO ? `Testversie: de code is ${DEMO_CODE}` : `Verstuurd naar ${screen.email}`, back: true };
+      case 'forgot': return { title: 'Wachtwoord vergeten', text: DEMO_CODE ? `In de demo is de code ${DEMO_CODE}` : 'Kies een nieuw met je herstelcode' };
+      case 'recovery': return { title: 'Je herstelcode', text: 'Bewaar ze goed' };
+      case 'code': return { title: 'Je code', text: 'Die kreeg je van de beheerder' };
       case 'choose': return { title: hello, text: `Hoe wil je ${APP_NAME} openen?` };
       case 'open': return { title: hello, text: this.lock.hasPin() ? 'Geef je pincode in' : 'Gebruik Face ID om te openen' };
       case 'newPin': return this.isAgain() ? { title: 'Nog een keer', text: 'Stap 2 van 2' } : { title: 'Nieuwe pincode', text: 'Stap 1 van 2' };
@@ -155,8 +162,8 @@ export class LockScreenView {
     switch (screen?.kind) {
       case 'welcome': return { title: APP_NAME, lines: ['Welkom'] };
       case 'login': return { title: this.account.current() ? `Dag ${this.account.name()}` : APP_NAME, lines: screen.message ? screen.message.split('\n') : ['Welkom terug'] };
-      case 'forgot': return { icon: 'envelope', title: 'Je krijgt een code per mail', lines: ['Je gegevens blijven bewaard'] };
-      case 'code': return this.fields().length > 1 ? null : { icon: 'envelope-open-text', title: 'Kijk in je mail', lines: DEMO ? ['In de testversie vertrekt er geen mail', `De code is ${DEMO_CODE}`] : [screen.email, 'Kijk ook bij je ongewenste mail'] };
+      case 'recovery': return { icon: 'life-ring', title: screen.code, lines: ['Hiermee kies je een nieuw wachtwoord,', 'als je het ooit vergeet'] };
+      case 'code': return this.fields().length > 1 ? null : { icon: 'ticket', title: 'Vul je code in', lines: DEMO_CODE ? [`In de demo is dat ${DEMO_CODE}`] : ['Nog geen code gekregen?', 'Vraag ze aan de beheerder'] };
       case 'choose': return { icon: 'lock', title: 'Kies er een of allebei', lines: ['Wijzigen kan altijd bij Instellingen'] };
       case 'open': return this.lock.hasPin() ? null : { icon: 'face-smile', title: 'Face ID', lines: ['Kijk naar je toestel'] };
       default: return null;
@@ -172,14 +179,19 @@ export class LockScreenView {
       : { icon: 'lock', title: 'Alleen voor jou', text: 'Open met pincode of Face ID' },
   ];
 
+  protected readonly recoveryTiles = [
+    { icon: 'eye', title: 'Je ziet ze maar 1 keer', text: 'Bewaar ze bij je wachtwoorden' },
+    { icon: 'rotate', title: 'Kwijt?', text: 'Wijzig je wachtwoord voor een nieuwe' },
+  ];
+
   // Welke velden er op dit scherm staan. Na het afsluiten van de app is het wachtwoord weg: dan vragen we het bij de code.
   protected readonly fields = computed<FieldName[]>(() => {
     const screen = this.screen();
     switch (screen?.kind) {
       case 'register': return ['name', 'email', 'newPassword'];
       case 'login': return ['email', 'password'];
-      case 'forgot': return ['email'];
-      case 'code': return ['code', ...(screen.purpose === 'register' && !screen.name ? ['name' as const] : []), ...(screen.purpose !== 'email' && !screen.password ? ['newPassword' as const] : [])];
+      case 'forgot': return ['email', 'recoveryCode', 'newPassword'];
+      case 'code': return ['code', ...(screen.name ? [] : ['name' as const]), ...(screen.password ? [] : ['newPassword' as const])];
       default: return [];
     }
   });
@@ -208,7 +220,8 @@ export class LockScreenView {
     for (const field of this.fields()) {
       if (field === 'name' && !this.name().trim()) return 'Vul je naam in';
       if (field === 'email' && !isEmail(this.email().trim())) return 'Vul een geldig e-mailadres in';
-      if (field === 'code' && this.code().replace(/\D/g, '').length < 6) return 'Vul de code uit de mail in';
+      if (field === 'code' && this.code().replace(/\D/g, '').length < 6) return 'Vul je code in';
+      if (field === 'recoveryCode' && !this.code().trim()) return 'Vul je herstelcode in';
       if (field === 'password' && !this.password()) return 'Vul je wachtwoord in';
       if (field === 'newPassword' && passwordProblem(this.password())) return passwordProblem(this.password());
     }
@@ -219,49 +232,34 @@ export class LockScreenView {
     const email = this.email().trim().toLowerCase();
     const name = this.name().trim();
     const password = this.password();
-    const code = this.code().replace(/\D/g, '');
     switch (screen.kind) {
       case 'register':
-        await this.account.requestRegistration(email);
-        this.lock.remember('register', email, name);
-        return this.lock.show({ kind: 'code', purpose: 'register', email, name, password });
-      case 'forgot':
-        await this.account.requestReset(email);
-        this.lock.remember('reset', email, '');
-        return this.lock.show({ kind: 'code', purpose: 'reset', email, name: '', password: '' });
+        this.lock.remember(email, name);
+        return this.lock.show({ kind: 'code', email, name, password });
+      case 'code': {
+        const { recoveryCode } = await this.account.register(screen.email, this.code().replace(/\D/g, ''), name, password);
+        this.lock.forgetPending();
+        return this.lock.show({ kind: 'recovery', code: recoveryCode });
+      }
+      case 'forgot': {
+        const { recoveryCode } = await this.account.resetPassword(email, this.code(), password);
+        return this.lock.show({ kind: 'recovery', code: recoveryCode });
+      }
       case 'login':
         await this.account.login(email, password);
-        return this.lock.afterLogin();
-      case 'code':
-        if (screen.purpose === 'email') {
-          await this.account.confirmEmail(screen.email, code);
-          this.lock.leave();
-          return this.notices.success('Gegevens bewaard', { lines: ['Meld je voortaan aan met', screen.email] });
-        }
-        try {
-          if (screen.purpose === 'register') await this.account.confirmRegistration(screen.email, code, name, password);
-          else await this.account.confirmReset(screen.email, code, password);
-        } catch (error) {
-          // Het wachtwoord is geweigerd: dan komt het veld erbij om een ander te kiezen
-          if (/wachtwoord/i.test(messageOf(error)) && screen.password) {
-            this.lock.show({ ...screen, name, password: '' });
-            this.code.set(code);
-          }
-          throw error;
-        }
         return this.lock.afterLogin();
     }
   }
 
-  protected sendAgain() {
+  // ---------- de herstelcode ----------
+  protected async copyCode() {
     const screen = this.screen();
-    if (screen?.kind !== 'code') return;
-    this.run(async () => {
-      if (screen.purpose === 'register') await this.account.requestRegistration(screen.email);
-      else if (screen.purpose === 'reset') await this.account.requestReset(screen.email);
-      else await this.account.requestEmail(screen.email, screen.password);
-      this.lock.message.set('Er is een nieuwe code onderweg');
-    });
+    if (screen?.kind !== 'recovery') return;
+    this.lock.message.set(await copyText(screen.code) ? 'Gekopieerd' : 'Kopieren lukt niet, schrijf ze over');
+  }
+
+  protected saved() {
+    this.run(() => this.lock.afterLogin());
   }
 
   private async run(action: () => Promise<unknown>) {
@@ -289,14 +287,8 @@ export class LockScreenView {
         this.lock.leave();
         return this.dialogs.open.set('password');
       case 'code':
-        if (screen.purpose === 'email') {
-          if (this.lock.unlocked()) this.dialogs.open.set('profile');
-          return this.lock.leave();
-        }
         this.lock.forgetPending();
-        return screen.purpose === 'register'
-          ? this.lock.show({ kind: 'register', email: screen.email, name: screen.name })
-          : this.lock.show({ kind: 'forgot', email: screen.email });
+        return this.lock.show({ kind: 'register', email: screen.email, name: screen.name });
     }
   }
 
@@ -318,6 +310,7 @@ export class LockScreenView {
   protected readonly checkPin = async (pin: string) => {
     if (await matches(pin, this.account.current()?.pin ?? null)) {
       if (this.account.current()?.failures) this.account.update({ failures: 0 });
+      await this.account.keepKey(pin);
       return this.lock.unlock();
     }
     const left = this.lock.countFailure();
@@ -335,7 +328,7 @@ export class LockScreenView {
       this.lock.show({ kind: 'newPin', first: '' });
       return this.refuse('Niet gelijk, kies opnieuw');
     }
-    this.account.update({ pin: await makeSecret(pin), failures: 0 });
+    await this.account.setPin(pin);
     this.lock.unlock();
   };
 

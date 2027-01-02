@@ -7,7 +7,6 @@ import { APP_NAME } from '../../services/brand';
 import { Clock } from '../../services/clock';
 import { shortDate } from '../../services/dates';
 import { Dialogs } from '../../services/dialogs';
-import { Lock } from '../../services/lock';
 import { Notices } from '../../services/notices';
 import { shrinkPhoto } from '../../services/photo';
 import { isEmail } from '../../services/rules';
@@ -16,16 +15,25 @@ import { Face } from '../face/face';
 import { Field } from '../field/field';
 import { Logo } from '../logo/logo';
 
-// Mijn gegevens: je foto, naam, e-mailadres en thema. De naam en het adres wijzig je in een tweede stap van dezelfde pop-up.
+type Step = 'all' | 'photo' | 'name' | 'email';
+const HEADS: Record<Step, { icon: string; title: string; text: string }> = {
+  all: { icon: 'user', title: 'Mijn gegevens', text: 'Tik op een tegel om te wijzigen' },
+  photo: { icon: 'camera', title: 'Je foto', text: 'Kies een andere of wis ze' },
+  name: { icon: 'pen', title: 'Naam', text: 'Hoe mogen we je noemen?' },
+  email: { icon: 'envelope', title: 'E-mailadres', text: 'Waarmee je je aanmeldt' },
+};
+
+// Mijn gegevens: je foto, naam, e-mailadres en thema. De foto, de naam en het adres wijzig je in een tweede stap van dezelfde pop-up.
 // Het thema zie je meteen, maar alles wordt pas met Bewaren bij het account bewaard.
-// Voor een nieuw e-mailadres is het wachtwoord nodig, en daarna een code uit de mail.
+// Voor een nieuw e-mailadres is het wachtwoord nodig.
 @Component({
   selector: 'app-profile-dialog',
   imports: [Face, Field, Logo, Modal],
   template: `
     <dialog class="venster" aria-labelledby="profile-title" [appModal]="isOpen()" (closed)="dialogs.close()">
       <div class="venster-kop">
-        <span class="vak"><i class="fa-solid" [class]="step() === 'name' ? 'fa-pen' : step() === 'email' ? 'fa-envelope' : 'fa-user'"></i></span><div class="tekst"><h2 id="profile-title" tabindex="-1">{{ step() === 'name' ? 'Naam' : step() === 'email' ? 'E-mailadres' : 'Mijn gegevens' }}</h2><small role="status" [class.mis]="error()">{{ error() || (step() === 'all' ? 'Tik op een tegel om te wijzigen' : step() === 'name' ? 'Hoe mogen we je noemen?' : 'Waarmee je je aanmeldt') }}</small></div>
+        <span class="vak"><i class="fa-solid" [class]="'fa-' + head().icon"></i></span><div class="tekst"><h2 id="profile-title" tabindex="-1">{{ head().title }}</h2><small role="status" [class.mis]="error()">{{ error() || head().text }}</small></div>
+        @if (step() === 'photo') { <button type="button" class="rond" aria-label="Terug" (click)="step.set('all')"><i class="fa-solid fa-arrow-left"></i></button> }
         <button type="button" class="rond sluit" aria-label="Sluiten" (click)="dialogs.close()"><i class="fa-solid fa-xmark"></i></button>
       </div>
       @switch (step()) {
@@ -33,8 +41,7 @@ import { Logo } from '../logo/logo';
           <div class="profieltegels">
             <div class="donker profielkaart">
               <app-face [photo]="photo()" /><span><b>{{ name() }}</b><small [style.--lengte]="newEmail().length || 1">{{ newEmail() }}</small></span>
-              @if (photo()) { <button type="button" class="rond" aria-label="Foto wissen" (click)="photo.set('')"><i class="fa-solid fa-trash-can"></i></button> }
-              <button type="button" class="rond" aria-label="Foto kiezen" (click)="file.click()"><i class="fa-solid fa-camera"></i></button>
+              <button type="button" class="rond" aria-label="Foto wijzigen" (click)="photo() ? edit('photo') : file.click()"><i class="fa-solid fa-camera"></i></button>
             </div>
             <button type="button" class="detailtegel" (click)="edit('name')"><i class="fa-solid fa-pen"></i><small>Naam</small><b>Wijzigen</b></button>
             <button type="button" class="detailtegel" (click)="edit('email')"><i class="fa-solid fa-envelope"></i><small>E-mailadres</small><b>Wijzigen</b></button>
@@ -42,6 +49,10 @@ import { Logo } from '../logo/logo';
             <div class="detailtegel wisseltegel"><small>Weergave</small><div class="wissel" role="group" aria-label="Weergave" [attr.data-stand]="theme.isDark() ? 1 : 0"><button type="button" [attr.aria-pressed]="!theme.isDark()" (click)="choose(theme.code(), false)">Licht</button><button type="button" [attr.aria-pressed]="theme.isDark()" (click)="choose(theme.code(), true)">Donker</button></div></div>
           </div>
           <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop framboos" [disabled]="busy()" (click)="save()"><i class="fa-solid fa-check"></i>Bewaren</button></div></div>
+        }
+        @case ('photo') {
+          <div class="donker fotovak"><app-face [photo]="photo()" /></div>
+          <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop licht" (click)="erasePhoto()"><i class="fa-solid fa-trash-can"></i>Foto wissen</button></div><div class="col"><button type="button" class="knop framboos" (click)="file.click()"><i class="fa-solid fa-camera"></i>Andere foto</button></div></div>
         }
         @case ('name') {
           <form class="stapvorm" novalidate (submit)="confirm($event)" (input)="error.set('')">
@@ -56,7 +67,7 @@ import { Logo } from '../logo/logo';
               <label appField icon="envelope" label="E-mailadres" type="email" autocomplete="email" [(value)]="draft"></label>
               <label appField icon="key" label="Je wachtwoord" type="password" autocomplete="current-password" [max]="72" [(value)]="password"></label>
             </div>
-            <div class="stapbeeld"><p>Na het bewaren krijg je een code op je nieuwe adres. Daarmee bevestig je dat het van jou is.</p></div>
+            <div class="stapbeeld"><p>Na het bewaren meld je je aan met je nieuwe adres. Kijk dus goed na of het juist is.</p></div>
             <div class="row g-2 venster-voet"><div class="col"><button type="button" class="knop licht" (click)="step.set('all')">Terug</button></div><div class="col"><button type="submit" class="knop framboos">Oké</button></div></div>
           </form>
         }
@@ -70,7 +81,6 @@ export class ProfileDialog {
   protected readonly theme = inject(Theme);
   private readonly account = inject(Account);
   private readonly clock = inject(Clock);
-  private readonly lock = inject(Lock);
   private readonly notices = inject(Notices);
   private readonly file = viewChild.required<ElementRef<HTMLInputElement>>('file');
   protected readonly APP_NAME = APP_NAME;
@@ -78,7 +88,8 @@ export class ProfileDialog {
   protected readonly CODES = Object.keys(THEMES) as ThemeCode[];
 
   protected readonly isOpen = computed(() => this.dialogs.open() === 'profile');
-  protected readonly step = signal<'all' | 'name' | 'email'>('all');
+  protected readonly step = signal<Step>('all');
+  protected readonly head = computed(() => HEADS[this.step()]);
   protected readonly draft = signal('');       // wat je in een stap typt, tot je op Oké tikt
   protected readonly name = signal('');
   protected readonly newEmail = signal('');
@@ -107,8 +118,8 @@ export class ProfileDialog {
     this.theme.preview.set({ theme, isDark });
   }
 
-  protected edit(step: 'name' | 'email') {
-    this.draft.set(step === 'name' ? this.name() : this.newEmail());
+  protected edit(step: Step) {
+    this.draft.set(step === 'email' ? this.newEmail() : this.name());
     this.error.set('');
     this.step.set(step);
   }
@@ -139,9 +150,15 @@ export class ProfileDialog {
     try {
       this.photo.set(await shrinkPhoto(file));
       this.error.set('');
+      this.step.set('all');
     } catch {
       this.error.set('Deze foto kan niet gelezen worden');
     }
+  }
+
+  protected erasePhoto() {
+    this.photo.set('');
+    this.step.set('all');
   }
 
   protected async save() {
@@ -152,11 +169,10 @@ export class ProfileDialog {
     this.busy.set(true);
     this.error.set('');
     try {
-      if (changed) await this.account.requestEmail(email, password);
+      if (changed) await this.account.changeEmail(email, password);
       await this.account.saveProfile({ name, avatar: photo, theme, isDark });
       this.dialogs.close();
-      if (changed) return this.lock.show({ kind: 'code', purpose: 'email', email, name, password });
-      this.notices.success('Gegevens bewaard', { lines: ['Je account is bijgewerkt.'] });
+      this.notices.success('Gegevens bewaard', { lines: changed ? ['Meld je voortaan aan met', email] : ['Je account is bijgewerkt.'] });
     } catch (error) {
       this.error.set(messageOf(error));
     } finally {

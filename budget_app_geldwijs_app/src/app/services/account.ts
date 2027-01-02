@@ -1,10 +1,10 @@
 import { Service, computed, signal } from '@angular/core';
-import { ThemeCode, User } from '../models/user';
-import { request } from '../platform/platform';
+import { RoleCode, ThemeCode, User } from '../models/user';
+import { DEMO_KEY, request } from '../platform/platform';
 import { api, sendJson } from './api';
 import { readDevice, removeDevice, writeDevice } from './device';
 import { blobToDataUrl, dataUrlToBlob } from './photo';
-import { Secret } from './secret';
+import { Sealed, Secret, makeSecret, matches, seal, unseal } from './secret';
 
 // Wat het toestel over de gebruiker onthoudt, zodat het slotscherm ook zonder internet werkt.
 // Van de pincode staat hier enkel een hash. De pincode en Face ID gaan nooit naar de server.
@@ -14,17 +14,21 @@ export interface DeviceAccount {
   avatar: string;                 // de foto als data-URL, '' = geen foto
   avatarVersion: string | null;
   pin: Secret | null;
+  pinKey: Sealed | null;          // de sleutel om een account te verwijderen, enkel leesbaar met de pincode
   faceId: string | null;          // het id van de passkey op dit toestel
   failures: number;               // foute pincodes na elkaar
   pinForgotten: boolean;          // na het wachtwoord meteen een nieuwe pincode kiezen
   signedIn: boolean;
+  role: RoleCode;
   theme: ThemeCode;
   isDark: boolean;
   autoLock: boolean;              // op slot na een tijdje buiten de app, standaard uit
 }
 
+interface Confirmed { confirmKey: string }
+interface NewCode { recoveryCode: string }
 type Look = Pick<DeviceAccount, 'theme' | 'isDark'>;
-const NEW_ACCOUNT: DeviceAccount = { name: '', email: '', avatar: '', avatarVersion: null, pin: null, faceId: null, failures: 0, pinForgotten: false, signedIn: false, theme: 'pink', isDark: false, autoLock: false };
+const NEW_ACCOUNT: DeviceAccount = { name: '', email: '', avatar: '', avatarVersion: null, pin: null, pinKey: null, faceId: null, failures: 0, pinForgotten: false, signedIn: false, role: 'user', theme: 'pink', isDark: false, autoLock: false };
 
 // De gebruiker: aanmelden, afmelden en het profiel
 @Service()
@@ -37,6 +41,8 @@ export class Account {
   readonly name = computed(() => this.state()?.name ?? '');
   readonly avatar = computed(() => this.state()?.avatar ?? '');
   readonly signedIn = computed(() => this.state()?.signedIn ?? false);
+  // Enkel om het beheer te tonen. Of iemand echt mag, kijkt de API telkens zelf na.
+  readonly isSuperadmin = computed(() => this.state()?.role === 'superadmin');
 
   update(change: Partial<DeviceAccount>) {
     const account = { ...NEW_ACCOUNT, ...this.look(), ...this.state(), ...change };
@@ -52,21 +58,47 @@ export class Account {
     this.state.set(null);
   }
 
-  // ---------- zonder aanmelding ----------
-  requestRegistration(email: string) {
-    return sendJson('POST', '/register', { email });
+  // ---------- de pincode ----------
+  // De sleutel van het laatste wachtwoord. Ze staat hier enkel zolang de app open is, tot er een pincode gekozen is.
+  private confirmKey: string | null = DEMO_KEY || null;
+  readonly canConfirmWithPin = computed(() => !!this.state()?.pin && !!this.state()?.pinKey);
+
+  // Zonder wachtwoord (bij een gewone wijziging) verhuist de sleutel van de vorige pincode naar de nieuwe
+  async setPin(pin: string, previous = '') {
+    const old = this.state()?.pinKey;
+    const key = this.confirmKey ?? (old && previous ? await unseal(old, previous) : null);
+    this.update({ pin: await makeSecret(pin), pinKey: key ? await seal(key, pin) : null, failures: 0 });
   }
-  confirmRegistration(email: string, code: string, name: string, password: string) {
-    return sendJson('POST', '/register/confirm', { email, code, name, password });
+
+  // De app ging open met de pincode. Is er intussen een sleutel, dan hoort ze voortaan bij die pincode.
+  async keepKey(pin: string) {
+    if (this.confirmKey && !this.state()?.pinKey) this.update({ pinKey: await seal(this.confirmKey, pin) });
+  }
+
+  // Bevestigen voor het verwijderen van een account. Geeft de sleutel voor de API, of null bij een foute pincode.
+  async confirmWithPin(pin: string): Promise<string | null> {
+    const account = this.state();
+    return account?.pinKey && await matches(pin, account.pin) ? unseal(account.pinKey, pin) : null;
+  }
+  async confirmWithPassword(password: string): Promise<string> {
+    return (await sendJson<Confirmed>('POST', '/me/confirm', { password })).confirmKey;
+  }
+
+  // ---------- zonder aanmelding ----------
+  // Een nieuw account of een nieuw wachtwoord geeft telkens een nieuwe herstelcode
+  register(email: string, code: string, name: string, password: string) {
+    return this.remember(sendJson<NewCode & Confirmed>('POST', '/register', { email, code, name, password }));
   }
   login(email: string, password: string) {
-    return sendJson('POST', '/login', { email, password });
+    return this.remember(sendJson<Confirmed>('POST', '/login', { email, password }));
   }
-  requestReset(email: string) {
-    return sendJson('POST', '/password/forgot', { email });
+  resetPassword(email: string, code: string, password: string) {
+    return this.remember(sendJson<NewCode & Confirmed>('POST', '/password/reset', { email, code, password }));
   }
-  confirmReset(email: string, code: string, password: string) {
-    return sendJson('POST', '/password/reset', { email, code, password });
+  private async remember<T extends Confirmed>(answer: Promise<T>) {
+    const data = await answer;
+    this.confirmKey = data.confirmKey;
+    return data;
   }
 
   // ---------- aangemeld ----------
@@ -77,7 +109,7 @@ export class Account {
     let avatar = known?.avatar ?? '';
     if (!user.avatarVersion) avatar = '';
     else if (user.avatarVersion !== known?.avatarVersion || !avatar) avatar = await this.loadAvatar();
-    this.update({ email: user.email, name: user.name ?? known?.name ?? user.email.split('@')[0], avatar, avatarVersion: user.avatarVersion, theme: user.themeCode, isDark: user.isDark });
+    this.update({ email: user.email, name: user.name ?? known?.name ?? user.email.split('@')[0], avatar, avatarVersion: user.avatarVersion, role: user.roleCode, theme: user.themeCode, isDark: user.isDark });
     return user;
   }
 
@@ -100,19 +132,17 @@ export class Account {
   }
 
   changePassword(currentPassword: string, newPassword: string) {
-    return sendJson('PUT', '/me/password', { currentPassword, newPassword });
+    return sendJson<NewCode>('PUT', '/me/password', { currentPassword, newPassword });
   }
-  requestEmail(email: string, password: string) {
-    return sendJson('POST', '/me/email', { email, password });
-  }
-  async confirmEmail(email: string, code: string) {
-    await sendJson('POST', '/me/email/confirm', { code });
+  async changeEmail(email: string, password: string) {
+    await sendJson('PUT', '/me/email', { email, password });
     this.update({ email });
   }
   logout() {
+    this.confirmKey = DEMO_KEY || null;
     return api('/logout', { method: 'POST' });
   }
-  deleteAccount(password: string) {
-    return sendJson('DELETE', '/me', { password });
+  deleteAccount(confirmKey: string) {
+    return sendJson('DELETE', '/me', { confirmKey });
   }
 }

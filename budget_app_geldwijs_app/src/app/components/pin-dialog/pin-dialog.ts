@@ -4,7 +4,7 @@ import { Account } from '../../services/account';
 import { Dialogs } from '../../services/dialogs';
 import { Lock, PIN_LENGTH } from '../../services/lock';
 import { Notices } from '../../services/notices';
-import { makeSecret, matches } from '../../services/secret';
+import { matches } from '../../services/secret';
 import { PinPad } from '../pin-pad/pin-pad';
 
 type Step = 'current' | 'new' | 'again';
@@ -42,6 +42,7 @@ export class PinDialog {
   protected readonly number = computed(() => this.steps().indexOf(this.step()) + 1);
   protected readonly subtitle = computed(() => (this.step() === 'current' ? `Een nieuwe in ${this.steps().length} stappen` : `Kies ${PIN_LENGTH} cijfers`));
   protected readonly error = signal('');
+  private previous = '';
   private chosen = '';
 
   constructor() {
@@ -52,6 +53,7 @@ export class PinDialog {
   }
 
   private restart() {
+    this.previous = '';
     this.chosen = '';
     this.error.set('');
     this.step.set(this.lock.hasPin() ? 'current' : 'new');
@@ -63,6 +65,7 @@ export class PinDialog {
     if (this.step() === 'current') {
       if (await matches(pin, current)) {
         this.account.update({ failures: 0 });
+        this.previous = pin;
         return this.step.set('new');
       }
       const left = this.lock.countFailure();   // na te veel fouten gaat de app op slot en sluit deze pop-up
@@ -77,7 +80,8 @@ export class PinDialog {
       this.step.set('new');
       return this.refuse('Niet gelijk, kies opnieuw');
     }
-    this.account.update({ pin: await makeSecret(pin), failures: 0 });
+    await this.account.setPin(pin, this.previous);
+    this.previous = this.chosen = '';
     this.dialogs.close();
     this.notices.success('Pincode bewaard', { lines: ['Gebruik voortaan je nieuwe pincode.'] });
   };

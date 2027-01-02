@@ -16,24 +16,24 @@ export const PIN_LENGTH = 6;
 export const MAX_FAILURES = 3;          // daarna is het wachtwoord nodig
 const AFTER_PASSWORD = 'Hierna kies je een nieuwe pincode';
 const LOCK_AFTER = 60 * 1000;           // met automatisch vergrendelen: zo lang buiten de app, dan gaat ze op slot
-const PENDING_TIME = 60 * 60 * 1000;    // zo lang werkt een code uit de mail
+const PENDING_TIME = 60 * 60 * 1000;    // zo lang onthouden we een half ingevuld account
 
 // Het scherm dat over de app ligt
 export type LockScreen =
   | { kind: 'loading' }
   | { kind: 'welcome' }
   | { kind: 'register'; email: string; name: string }
-  | { kind: 'code'; purpose: 'register' | 'reset' | 'email'; email: string; name: string; password: string }
+  | { kind: 'code'; email: string; name: string; password: string }
+  | { kind: 'recovery'; code: string }
   | { kind: 'login'; message: string }
   | { kind: 'forgot'; email: string }
   | { kind: 'choose' }
   | { kind: 'open' }
   | { kind: 'newPin'; first: string };
 
-// Halverwege een account of een nieuw wachtwoord: de app kan afgesloten zijn terwijl je de code in je mail opzocht.
+// Halverwege een nieuw account: de app kan afgesloten zijn terwijl je de code opzocht, bv. in WhatsApp.
 // Het wachtwoord staat hier nooit bij.
 interface Pending {
-  purpose: 'register' | 'reset';
   email: string;
   name: string;
   time: number;
@@ -85,7 +85,7 @@ export class Lock {
   showFirst() {
     if (this.unlocked()) return;
     const pending = readDevice<Pending | null>('pending', null);
-    if (pending && Date.now() - pending.time < PENDING_TIME) return this.show({ kind: 'code', purpose: pending.purpose, email: pending.email, name: pending.name, password: '' });
+    if (pending && Date.now() - pending.time < PENDING_TIME) return this.show({ kind: 'code', email: pending.email, name: pending.name, password: '' });
     const account = this.account.current();
     if (!account) return this.show({ kind: 'welcome' });
     if (account.failures >= MAX_FAILURES) return this.show({ kind: 'login', message: `${MAX_FAILURES} foute pogingen\n${AFTER_PASSWORD}` });
@@ -101,9 +101,9 @@ export class Lock {
 
   lock() {
     if (!this.unlocked()) return this.showFirst();
-    // Bezig met een code uit de mail: dat scherm blijft staan, want daarvoor moet je de app even verlaten
+    // Bezig met de herstelcode: dat scherm blijft staan, want om ze op te zoeken of te bewaren moet je de app even verlaten
     const kind = this.screen()?.kind;
-    if (kind === 'code' || kind === 'forgot') return this.unlocked.set(false);
+    if (kind === 'forgot' || kind === 'recovery') return this.unlocked.set(false);
     this.unlocked.set(false);
     (document.activeElement as HTMLElement | null)?.blur();
     this.sheets.close();
@@ -133,8 +133,8 @@ export class Lock {
     if (this.account.signedIn()) this.sync.soon();
   }
 
-  remember(purpose: 'register' | 'reset', email: string, name: string) {
-    writeDevice('pending', { purpose, email, name, time: Date.now() } satisfies Pending);
+  remember(email: string, name: string) {
+    writeDevice('pending', { email, name, time: Date.now() } satisfies Pending);
   }
   forgetPending() {
     removeDevice('pending');
@@ -185,8 +185,8 @@ export class Lock {
     this.wipe();
   }
 
-  async deleteAccount(password: string) {
-    await this.account.deleteAccount(password);
+  async deleteAccount(confirmKey: string) {
+    await this.account.deleteAccount(confirmKey);
     this.wipe();
   }
 

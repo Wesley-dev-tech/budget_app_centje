@@ -2,7 +2,8 @@
 // De testversie in Claude gebruikt in de plaats platform.demo.ts (zie "demo" in angular.json).
 
 export const DEMO = false;
-export const DEMO_CODE = '';
+export const DEMO_CODE: string = '';   // enkel de demo op de portfolio toont hier haar vaste code
+export const DEMO_KEY = '';
 
 // Alle adressen beginnen met /api: lokaal stuurt de proxy van Angular ze door naar http://localhost:3000,
 // online doet Vercel dat (vercel.json). Zo horen de app en de API bij hetzelfde adres en gaan de cookies vanzelf mee.

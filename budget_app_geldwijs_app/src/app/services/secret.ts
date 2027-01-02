@@ -21,3 +21,31 @@ export async function makeSecret(text: string): Promise<Secret> {
 export async function matches(text: string, secret: Secret | null) {
   return secret !== null && (await hash(text, secret.salt)) === secret.hash;
 }
+
+// Een tekst die enkel met de pincode weer leesbaar wordt (AES-GCM, met een sleutel uit PBKDF2)
+export interface Sealed {
+  salt: string;
+  iv: string;
+  data: string;
+}
+
+async function sealKey(pin: string, salt: string) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: fromBase64(salt), iterations: 210000 }, key, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+export async function seal(text: string, pin: string): Promise<Sealed> {
+  const [salt, iv] = [toBase64(randomBytes(16)), randomBytes(12)];
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await sealKey(pin, salt), new TextEncoder().encode(text));
+  return { salt, iv: toBase64(iv), data: toBase64(data) };
+}
+
+// null bij een verkeerde pincode
+export async function unseal(sealed: Sealed, pin: string): Promise<string | null> {
+  try {
+    const data = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(sealed.iv) }, await sealKey(pin, sealed.salt), fromBase64(sealed.data));
+    return new TextDecoder().decode(data);
+  } catch {
+    return null;
+  }
+}
