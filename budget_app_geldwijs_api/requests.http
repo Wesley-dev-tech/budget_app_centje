@@ -5,7 +5,9 @@
 # Vul hier je eigen testaccount in en bewaar dat niet in git.
 @email = vul-hier-je-e-mailadres-in
 @password = vul-hier-je-wachtwoord-in
-@code = vul-hier-de-code-uit-de-mail-in
+@code = vul-hier-de-code-van-de-uitnodiging-in
+@recoveryCode = vul-hier-je-herstelcode-in
+@confirmKey = vul-hier-de-sleutel-van-me-confirm-in
 
 # Zelf gekozen id's (UUID) voor de voorbeelden
 @category = 0a5b0f0e-5c0b-4c55-9a53-0d8f3a1f0001
@@ -19,14 +21,8 @@
 ### Zonder aanmelding (verwacht: 401)
 GET {{base}}/me
 
-### Code aanvragen voor een nieuw account (verwacht: 202, ook bij een adres zonder toegang)
+### Account maken met de code van een uitnodiging (verwacht: 201, met de herstelcode)
 POST {{base}}/register
-Content-Type: application/json
-
-{ "email": "{{email}}" }
-
-### Code bevestigen, met naam en wachtwoord (verwacht: 201)
-POST {{base}}/register/confirm
 Content-Type: application/json
 
 { "email": "{{email}}", "code": "{{code}}", "name": "Caroline", "password": "{{password}}" }
@@ -42,6 +38,13 @@ POST {{base}}/login
 Content-Type: application/json
 
 { "email": "{{email}}", "password": "{{password}}" }
+
+
+### Wachtwoord vergeten: een ander kiezen met de herstelcode (verwacht: 200, met een nieuwe herstelcode)
+POST {{base}}/password/reset
+Content-Type: application/json
+
+{ "email": "{{email}}", "code": "{{recoveryCode}}", "password": "Een-Ander-Wachtwoord-27" }
 
 
 #####################################################################
@@ -62,6 +65,39 @@ PUT {{base}}/me
 Content-Type: application/json
 
 { "name": "Caroline", "themeCode": "blue", "isDark": true }
+
+
+### Bevestigen met het wachtwoord, voor je een account verwijdert (verwacht: 200, met de sleutel)
+POST {{base}}/me/confirm
+Content-Type: application/json
+
+{ "password": "{{password}}" }
+
+
+#####################################################################
+# Gebruikers, enkel voor een superadmin (een gewone gebruiker krijgt 403)
+#####################################################################
+
+### Alle gebruikers en uitnodigingen (verwacht: 200)
+GET {{base}}/users
+
+### Iemand uitnodigen (verwacht: 201, met de code)
+POST {{base}}/users/invitations
+Content-Type: application/json
+
+{ "email": "emma@example.com" }
+
+### De uitnodiging intrekken (verwacht: 204)
+DELETE {{base}}/users/invitations
+Content-Type: application/json
+
+{ "email": "emma@example.com" }
+
+### Een gebruiker verwijderen zonder te bevestigen (verwacht: 400)
+DELETE {{base}}/users/0a5b0f0e-5c0b-4c55-9a53-0d8f3a1f0009
+Content-Type: application/json
+
+{}
 
 
 #####################################################################

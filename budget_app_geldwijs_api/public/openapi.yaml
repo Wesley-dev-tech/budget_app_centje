@@ -15,6 +15,9 @@ info:
     **Only your own data.** The user id always comes from the JWT. The database checks it again with row level security.
     A row of another user answers as if it does not exist.
 
+    **Roles.** A superadmin invites users, changes their role and deletes them. The role comes from the database on every request.
+    The app sends no e-mails: a code of a superadmin gives access, a personal recovery code replaces a forgotten password.
+
     **Changes** are only accepted from the Angular app (Origin check, next to SameSite=Strict cookies).
 
     Responses that can occur on every route: 400 invalid input, 401 not logged in, 403 another website,
@@ -29,13 +32,15 @@ security:
 
 tags:
   - name: Account
-    description: Sign up, log in, log out and a forgotten password
+    description: Make an account, log in, log out and a forgotten password
   - name: Profile
     description: The own details, photo, password and e-mail address
   - name: Categories
     description: Standard categories (for everyone) and own categories
   - name: Transactions
     description: Income and expenses, with an optional recurrence
+  - name: Users
+    description: Only for a superadmin, who never sees the amounts of other users
 
 components:
   securitySchemes:
@@ -51,6 +56,14 @@ components:
       in: path
       required: true
       description: A UUID, chosen by the app. This way the app can also create something while offline.
+      schema:
+        type: string
+        format: uuid
+    UserId:
+      name: id
+      in: path
+      required: true
+      description: The id of the user
       schema:
         type: string
         format: uuid
@@ -105,6 +118,14 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             error: Deze website mag dit niet
+    NoSuperadmin:
+      description: Only for a superadmin, or the request comes from another website
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Je hebt hier geen toegang toe
     TooLarge:
       description: The body is too large
       content:
@@ -143,20 +164,41 @@ components:
       properties:
         error:
           type: string
-    Message:
+    Confirmed:
       type: object
       properties:
-        message:
+        confirmKey:
           type: string
-    Email:
+          description: Proof of the password, needed to delete an account
+    NewCode:
+      allOf:
+        - $ref: '#/components/schemas/Confirmed'
+        - type: object
+          properties:
+            recoveryCode:
+              type: string
+              example: K7PM-4XQT-9RWD
+              description: Only readable in this answer
+    User:
       type: object
-      required:
-        - email
       properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
         email:
           type: string
-          format: email
-          maxLength: 80
+        name:
+          type: string
+          nullable: true
+        roleCode:
+          type: string
+          nullable: true
+          enum: [user, superadmin]
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
     CategoryInput:
       type: object
       required:
@@ -259,40 +301,13 @@ paths:
     post:
       tags:
         - Account
-      summary: Ask for a code to sign up
+      summary: Make an account with the code of an invitation
       description: |
-        400: "Vul een geldig e-mailadres in".
+        A superadmin gives the code (see POST /users/invitations). It works for 7 days and 1 time, with at most 5 attempts.
+        The very first account uses SETUP_EMAIL and SETUP_CODE of .env, and becomes superadmin.
+        The answer contains the recovery code. This is the only time it can be read.
+        400: "Vul een naam in (maximaal 30 tekens)", "Vul een geldig e-mailadres in", "Vul je code in", "Deze code klopt niet of is vervallen", "Het wachtwoord moet minstens 12 tekens lang zijn", "Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Kies een sterker wachtwoord".
       operationId: register
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Email'
-      responses:
-        '202':
-          description: A code is sent if the address has access
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '413':
-          $ref: '#/components/responses/TooLarge'
-        '429':
-          $ref: '#/components/responses/TooMany'
-        '500':
-          $ref: '#/components/responses/ServerError'
-
-  /register/confirm:
-    post:
-      tags:
-        - Account
-      summary: Confirm the code, choose a name and password
-      description: |
-        The code works for 1 hour, with at most 5 attempts in 15 minutes.
-        400: "Vul een naam in (maximaal 30 tekens)", "Vul een geldig e-mailadres in", "Vul de code uit de mail in", "Deze code klopt niet of is vervallen", "Het wachtwoord moet minstens 12 tekens lang zijn", "Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Kies een sterker wachtwoord".
-      operationId: confirmRegister
       security: []
       requestBody:
         required: true
@@ -309,6 +324,7 @@ paths:
                 email:
                   type: string
                   format: email
+                  maxLength: 80
                 code:
                   type: string
                   example: '12345678'
@@ -323,6 +339,10 @@ paths:
       responses:
         '201':
           description: Account created and logged in (sets the cookies)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewCode'
         '400':
           $ref: '#/components/responses/BadRequest'
         '403':
@@ -363,6 +383,10 @@ paths:
       responses:
         '200':
           description: Logged in (sets the cookies)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Confirmed'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -398,44 +422,15 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
 
-  /password/forgot:
-    post:
-      tags:
-        - Account
-      summary: Ask for a code to choose a new password
-      description: |
-        The answer is always the same, so it never reveals whether an account exists.
-        400: "Vul een geldig e-mailadres in".
-      operationId: forgotPassword
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Email'
-      responses:
-        '202':
-          description: A code is sent if the account exists
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '413':
-          $ref: '#/components/responses/TooLarge'
-        '429':
-          $ref: '#/components/responses/TooMany'
-        '500':
-          $ref: '#/components/responses/ServerError'
-
   /password/reset:
     post:
       tags:
         - Account
-      summary: Choose a new password with the code, logs out all other devices
+      summary: Choose a new password with the recovery code, logs out all other devices
       description: |
-        400: "Vul een geldig e-mailadres in", "Vul de code uit de mail in", "Deze code klopt niet of is vervallen", "Het wachtwoord moet minstens 12 tekens lang zijn", "Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Kies een ander wachtwoord dan je huidige", "Kies een sterker wachtwoord".
-        The new password cannot be the current one. That answer only comes after a correct code, and the same code can then be used again on this device.
+        The answer contains a new recovery code. The previous one no longer works.
+        The new password cannot be the current one. That answer only comes after a correct code.
+        400: "Vul een geldig e-mailadres in", "Vul je herstelcode in", "Deze code klopt niet of is vervallen", "Kies een ander wachtwoord dan je huidige", "Het wachtwoord moet minstens 12 tekens lang zijn", "Het wachtwoord heeft een hoofdletter, een cijfer en een speciaal teken nodig", "Het wachtwoord mag maximaal 72 tekens lang zijn", "Kies een sterker wachtwoord".
       operationId: resetPassword
       security: []
       requestBody:
@@ -452,13 +447,22 @@ paths:
                 email:
                   type: string
                   format: email
+                  maxLength: 80
                 code:
                   type: string
+                  example: K7PM-4XQT-9RWD
                 password:
                   type: string
+                  minLength: 12
+                  maxLength: 72
+                  description: At least one capital letter, one digit and one special character
       responses:
         '200':
           description: Password changed and logged in (sets the cookies)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewCode'
         '400':
           $ref: '#/components/responses/BadRequest'
         '403':
@@ -496,6 +500,9 @@ paths:
                   name:
                     type: string
                     nullable: true
+                  roleCode:
+                    type: string
+                    enum: [user, superadmin]
                   avatarVersion:
                     type: string
                     format: date-time
@@ -558,10 +565,10 @@ paths:
     delete:
       tags:
         - Profile
-      summary: Delete the account with all its data
+      summary: Delete the account with all data
       description: |
-        The profile, photo, categories and transactions are deleted as well (foreign keys with ON DELETE CASCADE).
-        400: "Je huidige wachtwoord klopt niet".
+        First confirm with the password or the PIN code (see POST /me/confirm).
+        400: "Bevestig eerst met je wachtwoord of je pincode".
       operationId: deleteMe
       requestBody:
         required: true
@@ -570,9 +577,9 @@ paths:
             schema:
               type: object
               required:
-                - password
+                - confirmKey
               properties:
-                password:
+                confirmKey:
                   type: string
       responses:
         '204':
@@ -691,8 +698,16 @@ paths:
                   maxLength: 72
                   description: At least one capital letter, one digit and one special character
       responses:
-        '204':
-          $ref: '#/components/responses/Done'
+        '200':
+          description: Password changed, with a new recovery code
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recoveryCode:
+                    type: string
+                    example: K7PM-4XQT-9RWD
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -709,14 +724,14 @@ paths:
           $ref: '#/components/responses/Unavailable'
 
   /me/email:
-    post:
+    put:
       tags:
         - Profile
-      summary: Ask for a code on a new e-mail address
+      summary: Change the e-mail address
       description: |
         400: "Vul een geldig e-mailadres in", "Dit is al je e-mailadres", "Je huidige wachtwoord klopt niet".
-        502: "De mail kon niet verstuurd worden".
-      operationId: requestEmail
+        409: "Dit e-mailadres kan je niet gebruiken".
+      operationId: updateEmail
       requestBody:
         required: true
         content:
@@ -730,56 +745,10 @@ paths:
                 email:
                   type: string
                   format: email
+                  maxLength: 80
                 password:
                   type: string
                   description: The current password
-      responses:
-        '202':
-          description: A code is sent to the new address
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '413':
-          $ref: '#/components/responses/TooLarge'
-        '429':
-          $ref: '#/components/responses/TooMany'
-        '500':
-          $ref: '#/components/responses/ServerError'
-        '502':
-          description: The mail could not be sent
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: De mail kon niet verstuurd worden
-        '503':
-          $ref: '#/components/responses/Unavailable'
-
-  /me/email/confirm:
-    post:
-      tags:
-        - Profile
-      summary: Confirm the new e-mail address
-      description: |
-        The code works for 1 hour, with at most 5 attempts. The previous address gets a notification.
-        400: "Vul de code uit de mail in", "Deze code klopt niet of is vervallen".
-        409: "Dit e-mailadres kan je niet gebruiken".
-      operationId: confirmEmail
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - code
-              properties:
-                code:
-                  type: string
       responses:
         '204':
           $ref: '#/components/responses/Done'
@@ -793,6 +762,52 @@ paths:
           $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /me/confirm:
+    post:
+      tags:
+        - Profile
+      summary: Confirm with the password before deleting an account
+      description: |
+        Gives the key that DELETE /me and DELETE /users/{id} ask for. The app also keeps this key on the device,
+        encrypted with the PIN code, so a user can confirm with the PIN code too.
+        400: "Je huidige wachtwoord klopt niet".
+      operationId: confirmPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - password
+              properties:
+                password:
+                  type: string
+                  description: The current password
+      responses:
+        '200':
+          description: The key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Confirmed'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
         '500':
           $ref: '#/components/responses/ServerError'
         '503':
@@ -1018,6 +1033,268 @@ paths:
           $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /users:
+    get:
+      tags:
+        - Users
+      summary: Everyone with an account or an invitation
+      description: |
+        Never contains amounts, categories or photos.
+        An invitation has no id, name or role. expiresAt tells until when its code works.
+      operationId: getUsers
+      responses:
+        '200':
+          description: The users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NoSuperadmin'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /users/invitations:
+    post:
+      tags:
+        - Users
+      summary: Invite someone, or make a new code for an invitation
+      description: |
+        The code is only in this answer. The database only has its hash. A new code replaces the previous one.
+        400: "Vul een geldig e-mailadres in".
+        409: "Dit e-mailadres heeft al een account".
+      operationId: inviteUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 80
+      responses:
+        '201':
+          description: The invitation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  email:
+                    type: string
+                  code:
+                    type: string
+                    example: '12345678'
+                  expiresAt:
+                    type: string
+                    format: date-time
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NoSuperadmin'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Users
+      summary: Withdraw an invitation
+      description: |
+        404: "Deze uitnodiging bestaat niet".
+      operationId: withdrawInvitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 80
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NoSuperadmin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /users/{id}:
+    delete:
+      tags:
+        - Users
+      summary: Delete a user with all their data
+      description: |
+        The superadmin confirms first with the password or the PIN code (see POST /me/confirm).
+        400: "Je eigen account verwijder je bij je eigen gegevens", "Bevestig eerst met je wachtwoord of je pincode".
+        404: "Deze gebruiker bestaat niet".
+      operationId: deleteUser
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - confirmKey
+              properties:
+                confirmKey:
+                  type: string
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NoSuperadmin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /users/{id}/role:
+    put:
+      tags:
+        - Users
+      summary: Give a user another role
+      description: |
+        There is always at least one superadmin left.
+        404: "Deze gebruiker bestaat niet".
+        409: "Er moet minstens 1 superadmin blijven".
+      operationId: updateRole
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - roleCode
+              properties:
+                roleCode:
+                  type: string
+                  enum: [user, superadmin]
+      responses:
+        '204':
+          $ref: '#/components/responses/Done'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NoSuperadmin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+
+  /users/{id}/recovery:
+    post:
+      tags:
+        - Users
+      summary: A new recovery code for someone who lost everything
+      description: |
+        The code works for 1 hour and 1 time. Using it changes the password and logs out all devices, so it never goes unnoticed.
+        400: "Je huidige wachtwoord klopt niet", "Een nieuwe herstelcode voor jezelf krijg je door je wachtwoord te wijzigen".
+        404: "Deze gebruiker bestaat niet".
+      operationId: rescueUser
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - password
+              properties:
+                password:
+                  type: string
+                  description: The current password of the superadmin
+      responses:
+        '200':
+          description: The recovery code
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    example: K7PM-4XQT-9RWD
+                  expiresAt:
+                    type: string
+                    format: date-time
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/NoSuperadmin'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '429':
+          $ref: '#/components/responses/TooMany'
         '500':
           $ref: '#/components/responses/ServerError'
         '503':
