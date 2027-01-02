@@ -23,7 +23,8 @@ interface Tile {
   run: () => void;
 }
 
-// Instellingen: bovenaan de gebruiker, daaronder tegels van dezelfde grootte, en onderaan het account verwijderen
+// Instellingen: bovenaan de gebruiker, daaronder tegels van dezelfde grootte, en onderaan het account verwijderen.
+// Een superadmin ziet daar de gebruikers. Zijn eigen account verwijdert hij via zijn naam in die lijst.
 @Component({
   selector: 'app-settings',
   imports: [Face],
@@ -37,7 +38,11 @@ interface Tile {
         <button type="button" class="insteltegel glas" [attr.aria-label]="tile.label" [disabled]="tile.disabled" (click)="tile.run()"><span class="vak"><i class="fa-solid" [class]="'fa-' + tile.icon"></i></span><i class="fa-solid fa-chevron-right pijltje"></i><span class="tekst"><b>{{ tile.name }}</b><small>{{ tile.detail }}</small></span></button>
       }
     </div>
-    <button type="button" class="glas wistegel" (click)="dialogs.open.set('delete')"><span class="vak"><i class="fa-solid fa-trash-can"></i></span><span>Account verwijderen</span><i class="fa-solid fa-chevron-right pijltje"></i></button>
+    @if (account.isSuperadmin()) {
+      <button type="button" class="glas wistegel" (click)="dialogs.open.set('users')"><span class="vak"><i class="fa-solid fa-users"></i></span><span>Gebruikers</span><i class="fa-solid fa-chevron-right pijltje"></i></button>
+    } @else {
+      <button type="button" class="glas wistegel" (click)="dialogs.open.set('delete')"><span class="vak"><i class="fa-solid fa-trash-can"></i></span><span>Account verwijderen</span><i class="fa-solid fa-chevron-right pijltje"></i></button>
+    }
   `,
 })
 export class Settings {
@@ -80,7 +85,7 @@ export class Settings {
   protected togglePin() {
     if (!this.lock.hasPin()) return this.dialogs.open.set('pin');
     if (!this.lock.hasFaceId()) return this.keepOne('Face ID');
-    this.account.update({ pin: null });
+    this.account.update({ pin: null, pinKey: null });
   }
 
   protected async toggleFaceId() {

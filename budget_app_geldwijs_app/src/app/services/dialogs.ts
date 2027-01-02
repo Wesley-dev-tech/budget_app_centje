@@ -2,9 +2,9 @@ import { Service, effect, inject, signal, untracked } from '@angular/core';
 import { Notices } from './notices';
 import { View } from './view';
 
-export type DialogName = 'pdf' | 'profile' | 'password' | 'pin' | 'delete' | 'fixed';
+export type DialogName = 'pdf' | 'profile' | 'password' | 'pin' | 'delete' | 'fixed' | 'users';
 
-// Welke pop-up met een formulier er open staat. Zo kan ook een ander scherm ze openen, bv. na de code uit de mail.
+// Welke pop-up met een formulier er open staat. Zo kan ook een ander scherm ze openen, bv. na Wachtwoord vergeten.
 @Service()
 export class Dialogs {
   private readonly view = inject(View);
@@ -31,8 +31,8 @@ export class Dialogs {
   }
 
   // Even naar een ander scherm: de pop-up sluit, maar komt daarna terug
-  park() {
-    this.parked = this.open();
+  park(name = this.open()) {
+    this.parked = name;
     this.close();
   }
 

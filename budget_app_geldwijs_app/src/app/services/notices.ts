@@ -32,8 +32,8 @@ export class Notices {
     this.current.set({ title, text, icon: 'exclamation', confirm: { label: 'Oké', run: nothing }, cancel: null });
   }
 
-  ask(title: string, text: NoticeText, label: string, run: () => void) {
-    this.current.set({ title, text, icon: 'exclamation', confirm: { label, run }, cancel: { label: 'Annuleren', run: nothing } });
+  ask(title: string, text: NoticeText, label: string, run: () => void, cancel = nothing) {
+    this.current.set({ title, text, icon: 'exclamation', confirm: { label, run }, cancel: { label: 'Annuleren', run: cancel } });
   }
 
   close() {

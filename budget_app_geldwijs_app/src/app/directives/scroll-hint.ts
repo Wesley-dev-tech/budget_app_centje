@@ -21,7 +21,9 @@ export class ScrollHint {
       const content = new MutationObserver(later);
       content.observe(this.box, { childList: true, subtree: true, characterData: true });
       this.update();
+      const parent = this.box.parentElement;
       destroyRef.onDestroy(() => {
+        parent?.classList.remove('rolvak');
         cancelAnimationFrame(frame);
         size.disconnect();
         content.disconnect();

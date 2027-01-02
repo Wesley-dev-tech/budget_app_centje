@@ -12,6 +12,7 @@ import { ProfileDialog } from './components/profile-dialog/profile-dialog';
 import { Sheet } from './components/sheet/sheet';
 import { Splash } from './components/splash/splash';
 import { TabBar } from './components/tab-bar/tab-bar';
+import { UsersDialog } from './components/users-dialog/users-dialog';
 import { APP_NAME } from './services/brand';
 import { FaceId } from './services/face-id';
 import { Keyboard } from './services/keyboard';
@@ -22,7 +23,7 @@ import { Theme } from './services/theme';
 // Zolang de app op slot is, is alles eronder verborgen en niet te bedienen.
 @Component({
   selector: 'app-root',
-  imports: [AppHeader, DeleteDialog, FixedDialog, LockScreenView, NoticeDialog, PasswordDialog, PdfDialog, PinDialog, ProfileDialog, RouterOutlet, Sheet, Splash, TabBar],
+  imports: [AppHeader, DeleteDialog, FixedDialog, UsersDialog, LockScreenView, NoticeDialog, PasswordDialog, PdfDialog, PinDialog, ProfileDialog, RouterOutlet, Sheet, Splash, TabBar],
   host: { '[class.dicht]': 'lock.visible()' },
   template: `
     <div class="app" [attr.inert]="lock.visible() ? '' : null">
@@ -31,7 +32,7 @@ import { Theme } from './services/theme';
       <nav appTabBar></nav>
       <footer class="voet">&copy; {{ year }} {{ APP_NAME }} &middot; Designed by Wesley Bogaerts</footer>
     </div>
-    <app-sheet /><app-pdf-dialog /><app-profile-dialog /><app-password-dialog /><app-pin-dialog /><app-delete-dialog /><app-fixed-dialog /><app-notice />
+    <app-sheet /><app-pdf-dialog /><app-profile-dialog /><app-password-dialog /><app-pin-dialog /><app-delete-dialog /><app-fixed-dialog /><app-users-dialog /><app-notice />
     <app-lock-screen />
     <app-splash />
   `,
