@@ -3,9 +3,9 @@ import { Router } from '@angular/router';
 import { form, validate } from '@angular/forms/signals';
 import { TypeCode } from '../models/category';
 import { DraftModel } from '../models/draft-model';
-import { FrequencyCode, Occurrence } from '../models/transaction';
+import { FrequencyCode, Occurrence, Recurrence } from '../models/transaction';
 import { Clock } from './clock';
-import { monthOf } from './dates';
+import { dayOf, monthOf } from './dates';
 import { parseAmount, plain } from './money';
 
 // Wat er al ingevuld is als het formulier opent, bv. de dag waarop getikt is
@@ -65,6 +65,21 @@ export class Draft {
       description: editing?.description ?? '',
       rhythm: editing?.recurrence?.frequencyCode ?? prefill.rhythm ?? null
     });
+  }
+
+  // Dag 31 blijft dag 31, ook als je een keer wijzigt die op de 28ste viel
+  private dayOfMonth = computed(() => {
+    const old = this.editing();
+    const date = this.model().date;
+    return old?.recurrence?.dayOfMonth && old.date === date ? old.recurrence.dayOfMonth : dayOf(date);
+  });
+
+  // De herhaling zoals ze in de database komt, of null als het bedrag niet terugkomt
+  recurrence(frequencyCode: FrequencyCode | null): Recurrence | null {
+    if (frequencyCode === null) {
+      return null;
+    }
+    return { frequencyCode: frequencyCode, dayOfMonth: frequencyCode === 'month' ? this.dayOfMonth() : null, endDate: null };
   }
 
   // Een of meer velden wijzigen

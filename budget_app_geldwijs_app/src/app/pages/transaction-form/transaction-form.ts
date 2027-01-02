@@ -5,85 +5,83 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faCheck, faChevronLeft, faPen, faRepeat, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { TypeCode } from '../../models/category';
 import { Change } from '../../models/change';
-import { FrequencyCode, Recurrence, Transaction } from '../../models/transaction';
+import { Transaction } from '../../models/transaction';
 import { CategoryStrip } from '../../components/category-strip/category-strip';
-import { Choice, ChoiceDialog } from '../../components/choice-dialog/choice-dialog';
 import { DescriptionDialog } from '../../components/description-dialog/description-dialog';
 import { MonthCalendar } from '../../components/month-calendar/month-calendar';
-import { YearMonths } from '../../components/year-months/year-months';
+import { RHYTHM, RhythmDialog } from '../../components/rhythm-dialog/rhythm-dialog';
+import { ScopeDialog } from '../../components/scope-dialog/scope-dialog';
 import { Changes } from '../../services/changes';
-import { dayOf, formatDate, monthName, monthOf, shortDate } from '../../services/dates';
+import { formatDate, monthOf } from '../../services/dates';
 import { Draft } from '../../services/draft';
 import { Ledger } from '../../services/ledger';
 import { euro, parseAmount, plain } from '../../services/money';
 import { NoticeText, Notices } from '../../services/notices';
-import { Scope, changeSeries, datesIn, newTransaction } from '../../services/series';
+import { Scope, changeSeries, newTransaction } from '../../services/series';
 import { View } from '../../services/view';
 
 type Values = Omit<Transaction, 'id' | 'createdAt'>;
 
-const RHYTHM = { never: 'Nooit', week: 'Elke week', month: 'Elke maand' };
-
 // Inkomsten of uitgaven toevoegen of wijzigen: het bedrag, de categorie, de datum, en twee tegels met de details
 @Component({
   selector: 'app-transaction-form',
-  imports: [CategoryStrip, ChoiceDialog, DescriptionDialog, FaIconComponent, FormField, MonthCalendar, YearMonths],
+  imports: [CategoryStrip, DescriptionDialog, FaIconComponent, FormField, MonthCalendar, RhythmDialog, ScopeDialog],
   host: { style: 'display:contents' },
   template: `
     <form class="scherm invoer" novalidate (submit)="save($event)">
       <div class="maandbalk glas">
-        <button type="button" aria-label="Terug" (click)="back()"><span class="gezicht"><fa-icon [icon]="faChevronLeft" /></span></button>
+        <button type="button" aria-label="Terug" (click)="back()">
+          <span class="gezicht"><fa-icon [icon]="faChevronLeft" /></span>
+        </button>
         <h1>{{ name() }} {{ draft.editing() ? 'wijzigen' : 'toevoegen' }}</h1>
       </div>
       <label class="donker bedragtegel">
         <small id="amount-error" aria-live="polite" [class.mis]="amountError()">{{ amountError() || 'Bedrag' }}</small>
         <span class="bedragveld">
           <span aria-hidden="true">€</span>
-          <input inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0,00" aria-label="Bedrag" aria-describedby="amount-error"
-                 [formField]="draft.draftForm.amount" (input)="amountError.set('')" (blur)="tidyAmount()" (keydown.enter)="finish($event)" />
+          <input inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0,00" aria-label="Bedrag"
+                 aria-describedby="amount-error" [formField]="draft.draftForm.amount" (input)="amountError.set('')" (blur)="tidyAmount()"
+                 (keydown.enter)="finish($event)" />
           <button type="button" class="klaar" aria-label="Bedrag bevestigen"><fa-icon [icon]="faCheck" /></button>
         </span>
       </label>
-      <app-category-strip [categories]="categories()" [chosen]="draft.model().categoryId" [error]="categoryError()" (picked)="chooseCategory($event)" (created)="newCategory()" />
+      <app-category-strip [categories]="categories()" [chosen]="draft.model().categoryId" [error]="categoryError()"
+                          (picked)="chooseCategory($event)" (created)="newCategory()" />
       <section class="kader glas datumkader" role="group" aria-label="Datum">
         <app-month-calendar [date]="draft.model().date" (picked)="draft.change({ date: $event })" />
       </section>
       <div class="detailtegels">
-        <button type="button" class="glas detailtegel" (click)="openRhythm()">
-          <fa-icon [icon]="faRepeat" /><small>Herhalen</small><b>{{ rhythmText() }}</b>
+        <button type="button" class="glas detailtegel" (click)="dialog.set('rhythm')">
+          <fa-icon [icon]="faRepeat" />
+          <small>Herhalen</small>
+          <b>{{ rhythmText() }}</b>
         </button>
         <button type="button" class="glas detailtegel" (click)="dialog.set('description')">
-          <fa-icon [icon]="faPen" /><small>Omschrijving</small><b [class.leeg]="!draft.model().description">{{ draft.model().description || 'Geen' }}</b>
+          <fa-icon [icon]="faPen" />
+          <small>Omschrijving</small>
+          <b [class.leeg]="!draft.model().description">{{ draft.model().description || 'Geen' }}</b>
         </button>
       </div>
       <div class="knoppen">
         @if (draft.editing()) {
-          <button type="button" class="knop licht" [disabled]="!ledger.isReady()" (click)="remove()"><fa-icon [icon]="faTrashCan" />Verwijderen</button>
+          <button type="button" class="knop licht" [disabled]="!ledger.isReady()" (click)="remove()">
+            <fa-icon [icon]="faTrashCan" />
+            Verwijderen
+          </button>
         }
-        <button type="submit" class="knop framboos" [disabled]="!ledger.isReady()"><fa-icon [icon]="faCheck" />Bewaren</button>
+        <button type="submit" class="knop framboos" [disabled]="!ledger.isReady()">
+          <fa-icon [icon]="faCheck" />
+          Bewaren
+        </button>
       </div>
     </form>
 
-    <app-description-dialog [open]="dialog() === 'description'" [text]="draft.model().description" (saved)="saveDescription($event)" (closed)="dialog.set(null)" />
-
-    <!-- Hoe vaak komt het terug? De kalender toont meteen op welke dagen -->
-    <app-choice-dialog icon="repeat" title="Herhalen" subtitle="Hoe vaak komt dit bedrag terug?" [open]="dialog() === 'rhythm'"
-                       [choices]="rhythms" [(chosen)]="rhythm" (confirmed)="saveRhythm()" (closed)="dialog.set(null)">
-      <app-month-calendar [date]="draft.model().date" [marked]="repeated()" [readOnly]="true" />
-    </app-choice-dialog>
-
+    <app-description-dialog [open]="dialog() === 'description'" [text]="draft.model().description" (saved)="saveDescription($event)"
+                            (closed)="dialog.set(null)" />
+    <app-rhythm-dialog [open]="dialog() === 'rhythm'" (closed)="dialog.set(null)" />
     <!-- Bij iets dat terugkomt: waarvoor geldt de wijziging? -->
-    <app-choice-dialog [icon]="next() ? 'pen' : 'trash-can'" [title]="name() + (next() ? ' wijzigen' : ' verwijderen')" [subtitle]="scopeQuestion()"
-                       [button]="next() ? 'Bewaren' : 'Verwijderen'" [buttonIcon]="next() ? 'check' : 'trash-can'" [open]="dialog() === 'scope'"
-                       [choices]="scopes()" [(chosen)]="scope" (confirmed)="complete(next(), scope())" (closed)="dialog.set(null)">
-      @if (draft.editing(); as occurrence) {
-        @if (isWeekly()) {
-          <app-month-calendar [date]="occurrence.date" [marked]="affected()" [readOnly]="true" />
-        } @else {
-          <app-year-months [date]="occurrence.date" [marked]="affected()" />
-        }
-      }
-    </app-choice-dialog>
+    <app-scope-dialog [open]="dialog() === 'scope'" [name]="name()" [isDelete]="next() === null" (confirmed)="complete(next(), $event)"
+                      (closed)="dialog.set(null)" />
   `,
 })
 export class TransactionForm implements OnInit {
@@ -118,53 +116,6 @@ export class TransactionForm implements OnInit {
 
   rhythmText = computed(() => RHYTHM[this.draft.model().rhythm ?? 'never']);
 
-  // Dag 31 blijft dag 31, ook als je een keer wijzigt die op de 28ste viel
-  private dayOfMonth = computed(() => {
-    const old = this.draft.editing();
-    const date = this.draft.model().date;
-    return old?.recurrence?.dayOfMonth && old.date === date ? old.recurrence.dayOfMonth : dayOf(date);
-  });
-
-  rhythms: Choice<FrequencyCode | null>[] = [
-    { value: null, icon: 'calendar-day', name: RHYTHM.never },
-    { value: 'week', icon: 'calendar-week', name: RHYTHM.week },
-    { value: 'month', icon: 'calendar', name: RHYTHM.month },
-  ];
-
-  // De keuze in de pop-up, met de dagen waarop het bedrag dan terugkomt
-  rhythm = signal<FrequencyCode | null>(null);
-  repeated = computed(() => {
-    const rule = this.recurrence(this.rhythm());
-    return (month: string) => datesIn(month, this.draft.model().date, rule);
-  });
-
-  // Waarvoor geldt de wijziging? Enkel bij iets dat terugkomt.
-  scope = signal<Scope>('one');
-  isWeekly = computed(() => this.draft.editing()?.recurrence?.frequencyCode === 'week');
-  scopeQuestion = computed(() => {
-    const periods = this.isWeekly() ? 'weken' : 'maanden';
-    return this.next() ? `Voor welke ${periods} geldt dit?` : `Welke ${periods} wil je verwijderen?`;
-  });
-  scopes = computed<Choice<Scope>[]>(() => {
-    const occurrence = this.draft.editing();
-    if (!occurrence?.recurrence) {
-      return [];
-    }
-    const when = this.isWeekly() ? shortDate(occurrence.date, { day: 'numeric', month: 'short' }) : monthName(occurrence.date);
-    const one = { value: 'one' as const, icon: 'calendar-day', name: 'Alleen ' + when };
-    const later = { icon: 'forward', name: 'Vanaf ' + when };
-    if (!this.draft.isLater()) {
-      return [one, { ...later, value: 'all' }];
-    }
-    return [one, { ...later, value: 'from' }, { value: 'all', icon: 'layer-group', name: this.isWeekly() ? 'Alle weken' : 'Alle maanden' }];
-  });
-  affected = computed(() => {
-    const occurrence = this.draft.editing()!;
-    const scope = this.scope();
-    return (month: string) => datesIn(month, occurrence.start, occurrence.recurrence)
-      .filter((date) => scope === 'all' || (scope === 'from' ? date >= occurrence.date : date === occurrence.date));
-  });
-
   // Is het adres rechtstreeks geopend, bv. met de terugknop, dan is het formulier nog niet ingevuld.
   // Bestaat het bedrag uit het adres niet meer, dan terug naar Maand.
   ngOnInit() {
@@ -198,20 +149,10 @@ export class TransactionForm implements OnInit {
     this.dialog.set(null);
   }
 
-  saveRhythm() {
-    this.draft.change({ rhythm: this.rhythm() });
-    this.dialog.set(null);
-  }
-
   // De toets Gereed sluit het toetsenbord en bewaart nog niet
   finish(event: Event) {
     event.preventDefault();
     (event.target as HTMLElement).blur();
-  }
-
-  openRhythm() {
-    this.rhythm.set(this.draft.model().rhythm);
-    this.dialog.set('rhythm');
   }
 
   newCategory() {
@@ -238,7 +179,7 @@ export class TransactionForm implements OnInit {
     }
 
     const { amount, categoryId, date, description, rhythm } = this.draft.model();
-    this.ask({ categoryId: categoryId!, amountCents: parseAmount(amount)!, description: description, date: date, recurrence: this.recurrence(rhythm) });
+    this.ask({ categoryId: categoryId!, amountCents: parseAmount(amount)!, description: description, date: date, recurrence: this.draft.recurrence(rhythm) });
   }
 
   remove() {
@@ -252,12 +193,7 @@ export class TransactionForm implements OnInit {
       this.complete(next, 'all');
       return;
     }
-    this.scope.set('one');
     this.dialog.set('scope');
-  }
-
-  private recurrence(frequencyCode: FrequencyCode | null): Recurrence | null {
-    return frequencyCode && { frequencyCode: frequencyCode, dayOfMonth: frequencyCode === 'month' ? this.dayOfMonth() : null, endDate: null };
   }
 
   complete(next: Values | null, scope: Scope) {
