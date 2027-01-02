@@ -41,7 +41,7 @@ The app is being built screen by screen. The four tabs are finished: **Home**, *
 
 ![Two pages of the PDF: a month on one page, and the first page of a year](docs/pdf.webp)
 
-Coming next: a layout for the desktop.
+The app is made for the iPhone first, but it also runs on a computer. There, Home uses the full width of a laptop or a large screen. Coming next: the same for the other pages.
 
 Amounts are stored in whole cents, so nothing ever gets lost in rounding. Old accounting habits die hard.
 
