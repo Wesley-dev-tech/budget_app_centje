@@ -166,6 +166,58 @@
   .instelbord .wissel { width: 168px; }
   .instelbord .wissel button { font-size: 14px; }
 
+  /* ---------- de formulieren: een groot venster met 2 kolommen, boven de pagina waar je vandaan komt ---------- */
+  .venster.groot { --hoog: min(680px, 100dvh - 48px); width: min(1000px, 100vw - 48px); max-width: none; height: var(--hoog); border-radius: 24px; }
+  /* komt er nog een pop-up bovenop, dan wordt ook dit venster onscherp */
+  body:has(.venster[open]:not(.groot)) .venster.groot { filter: blur(7px); }
+  .groot .venster-kop { gap: 12px; padding: 18px 20px 14px; }
+  .groot .venster-kop .vak { width: 42px; height: 42px; border-radius: 12px; font-size: 16px; }
+  .groot h2 { font-size: 19px; }
+  .groot .venster-kop small { font-size: 14px; }
+  .groot h3 { margin: 0 4px 8px; font: 700 16px/20px var(--kop); }
+  .grootvak { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 20px; padding: 0 20px 20px; }
+  .formkolom { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .groot .bedragtegel { height: 92px; margin-bottom: 14px; padding: 0 20px; border-radius: 18px; }
+  .groot .bedragveld { font-size: 32px; }
+  .groot .bedragtegel small { font-size: 14px; }
+  .groot .klaar { display: none; }
+  .groot .naamtegel { padding-left: 16px; }
+  .groot .naamtegel .bedragveld { font-size: 26px; }
+  .groot .naamtegel > fa-icon { width: 56px; height: 56px; font-size: 22px; }
+  /* de tegels zijn overal even hoog, tot 3 rijen. Met een vierde rij worden ze wat lager, en daarna scroll je. */
+  .catkeuze { --hoogte: calc((var(--hoog) - 334px) / 3.7); flex: none; display: flex; flex-direction: column; margin-bottom: 14px; }
+  .catkeuze .kopje { height: 20px; margin: 0 4px 8px; }
+  .catkeuze h3 { margin: 0; }
+  .catkeuze .mis { color: var(--accent); }
+  .catkeuze .alles { font-size: 14px; }
+  .catrol { height: calc(3 * var(--hoogte) + 20px); container-type: size; scroll-snap-type: y mandatory; }
+  .catrooster {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    grid-auto-rows: calc((100cqh - (var(--rijen) - 1) * 10px) / var(--rijen));
+  }
+  .catrooster .tegel { gap: min(10px, 4cqh); font-size: 15px; font-weight: 600; transition: none; scroll-snap-align: start; }
+  .catrooster .tegel fa-icon { font-size: 20px; }
+  .catrooster .leeg { opacity: 0.45; }
+  .catkeuze.eigen { flex: 1; min-height: 0; margin: 0; }
+  .catkeuze.eigen .catrol { flex: 1; height: auto; min-height: 0; }
+  .cattekst {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 20px; text-align: center;
+    border-radius: 14px; background: var(--glas-binnen); box-shadow: var(--licht-binnen);
+  }
+  .cattekst .vak { width: 56px; height: 56px; margin-bottom: 8px; border-radius: 18px; font-size: 21px; }
+  .cattekst b { font-size: 17px; }
+  .cattekst p { max-width: 320px; margin: 0; font-size: 15px; line-height: 1.45; text-wrap: balance; }
+  .groot .tekstvak { margin: 0; padding: 4px 16px 8px; border-radius: 14px; }
+  .kalenderkader {
+    flex: 1; min-height: 0; display: flex; flex-direction: column; margin-bottom: 14px; padding: 14px 14px 8px; border-radius: 16px;
+    background: var(--glas-binnen); box-shadow: var(--licht-binnen);
+  }
+  .groot .keuzetegels { gap: 10px; margin-bottom: 16px; padding: 0; }
+  .groot .keuzetegels .tegel { height: 76px; gap: 8px; font-size: 15px; font-weight: 600; }
+  .groot .keuzetegels .tegel fa-icon { font-size: 18px; }
+  .groot .iconenkader { margin-bottom: 16px; border-radius: 16px; background: var(--glas-binnen); box-shadow: var(--licht-binnen); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .groot .knoppen { gap: 10px; }
+
   /* ---------- de muis ---------- */
   /* bij het openen staat de focus op de titel, voor wie laat voorlezen: daar hoort geen rand bij */
   .venster h2:focus-visible { outline: 0; }
@@ -177,12 +229,12 @@
     .instelregel:hover b, button.instelkop:hover b, .alles:hover, .balklijst button:hover span { text-decoration: underline; text-underline-offset: 3px; }
     .agenda button.dag-cel:hover, .staaftegel:hover { background: var(--glas-binnen); }
     .balkrij:hover span:first-child, .catrij:hover span:nth-child(2), .weeknr:hover, .daggroep .regel:hover b { text-decoration: underline; text-underline-offset: 3px; }
-    .recent .tegel:hover, .blader:not(:disabled):hover { background: var(--wit); }
-    [data-bs-theme='dark'] :is(.recent .tegel, .blader:not(:disabled)):hover { background: var(--glas-tint); }
+    .recent .tegel:hover, .groot .tegel:not(.leeg, [aria-pressed='true']):hover, .blader:not(:disabled):hover { background: var(--wit); }
+    [data-bs-theme='dark'] :is(.recent .tegel, .groot .tegel:not(.leeg, [aria-pressed='true']), .blader:not(:disabled)):hover { background: var(--glas-tint); }
   }
 
   /* ---------- nog in de maat van de iPhone, tot hun eigen desktopversie er is ---------- */
-  .midden-vak:not(:has(app-home, app-month, app-year, app-settings)) { width: 480px; justify-self: center; }
+  .midden-vak:not(:has(app-home, app-month, app-year, app-settings, app-settings-board)) { width: 480px; justify-self: center; }
   .venster { inset: 0; margin: auto; width: 448px; height: min(560px, calc(100dvh - 48px)); }
 }
 
@@ -237,6 +289,20 @@
   .catrij { font-size: 14px; }
   .catrij b { font-size: 15px; }
   .instelbord .kader { padding: 12px; }
+  .groot .venster-kop { padding: 12px 18px 10px; }
+  .groot .venster-kop .vak { width: 36px; height: 36px; }
+  .grootvak { gap: 16px; padding: 0 18px 16px; }
+  .groot .bedragtegel { height: 74px; margin-bottom: 10px; }
+  .groot .bedragveld { height: 34px; font-size: 26px; }
+  .groot .naamtegel .bedragveld { font-size: 22px; }
+  .groot .naamtegel > fa-icon { width: 48px; height: 48px; }
+  .catkeuze { --hoogte: calc((var(--hoog) - 290px) / 3.7); margin-bottom: 10px; }
+  .kalenderkader { --lucht: 6px; margin-bottom: 10px; padding-top: 10px; }
+  .groot h3, .catkeuze .kopje { margin-bottom: 5px; }
+  .catkeuze h3 { margin-bottom: 0; }
+  .groot .keuzetegels { margin-bottom: 10px; }
+  .groot .keuzetegels .tegel { height: 60px; gap: 5px; }
+  .groot .iconenkader { margin-bottom: 10px; }
   .instelkop { height: 74px; margin-bottom: 2px; padding: 0 14px; }
   .instelkop .gezicht { width: 46px; height: 46px; font-size: 18px; }
   .instelregel { gap: 12px; }
@@ -324,6 +390,8 @@
   .agenda .dag-cel b { font-size: 17px; }
   .maandvak .balken { grid-auto-rows: minmax(34px, 76px); }
   .daggroep .regel { height: 52px; }
+  .venster.groot { --hoog: 800px; width: 1180px; }
+  .groot .bedragtegel { height: 108px; }
   .instelkop { height: 128px; padding: 0 26px; }
   .instelkop .gezicht { width: 72px; height: 72px; font-size: 27px; }
   .instelregel { gap: 18px; padding: 0 16px 0 10px; }
